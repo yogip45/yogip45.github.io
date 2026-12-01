@@ -679,11 +679,28 @@ import Footer from "../components/Footer.astro";
       const enc = (document.getElementById("inputWifiEnc") as HTMLSelectElement)?.value || "WPA";
       return `WIFI:T:${enc};S:${ssid};P:${pass};;`;
     }
-    const name = (document.getElementById("inputVcardName") as HTMLInputElement)?.value || "";
-    const phone = (document.getElementById("inputVcardPhone") as HTMLInputElement)?.value || "";
-    const email = (document.getElementById("inputVcardEmail") as HTMLInputElement)?.value || "";
-    const web = (document.getElementById("inputVcardWeb") as HTMLInputElement)?.value || "";
-    return `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTEL:${phone}\nEMAIL:${email}\nURL:${web}\nEND:VCARD`;
+    const name =
+      (document.getElementById("inputVcardName") as HTMLInputElement)?.value.trim() || "";
+    const phone =
+      (document.getElementById("inputVcardPhone") as HTMLInputElement)?.value.trim() || "";
+    const email =
+      (document.getElementById("inputVcardEmail") as HTMLInputElement)?.value.trim() || "";
+    const web = (document.getElementById("inputVcardWeb") as HTMLInputElement)?.value.trim() || "";
+
+    // Pecah nama untuk memenuhi struktur wajib N: (LastName;FirstName;;;) di vCard 3.0
+    const parts = name.split(/\s+/);
+    const firstName = parts[0] || "";
+    const lastName = parts.slice(1).join(" ");
+
+    const lines = ["BEGIN:VCARD", "VERSION:3.0", `N:${lastName};${firstName};;;`, `FN:${name}`];
+
+    if (phone) lines.push(`TEL;TYPE=CELL,VOICE:${phone}`);
+    if (email) lines.push(`EMAIL;TYPE=WORK:${email}`);
+    if (web) lines.push(`URL:${web}`);
+
+    lines.push("END:VCARD");
+
+    return lines.join("\r\n");
   }
 
   function redraw(targetCanvas: HTMLCanvasElement = canvas, exportSize = 720) {
