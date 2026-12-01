@@ -48,18 +48,27 @@ import Footer from "../components/Footer.astro";
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 -mt-[48px] relative z-10 items-start">
       <!-- LEFT: Sticky Live Canvas Preview -->
       <div class="lg:col-span-5 lg:sticky lg:top-6 bg-bg-card border border-border-warm border-t-4 border-t-amber-eye rounded-2xl p-6 shadow-xl">
-        <div class="flex items-center justify-between font-mono text-xs mb-4">
-          <span class="text-brown-muted font-bold uppercase tracking-wider">LIVE PREVIEW</span>
+        <div class="flex items-center justify-between font-mono text-xs mb-4 gap-2">
+          <span class="text-brown-muted font-bold uppercase tracking-wider shrink-0">
+            LIVE PREVIEW
+          </span>
           <span
             id="qrMatrixMeta"
-            class="px-2 py-0.5 rounded bg-bg-warm border border-border-warm text-amber-eye font-semibold">
-            ECC-H • 33x33
+            class="px-2.5 py-0.5 rounded bg-bg-warm border border-border-warm text-amber-eye font-semibold truncate text-[0.68rem]">
+            33x33 • OPTIMAL LOCK
           </span>
         </div>
 
-        <!-- Canvas Frame -->
-        <div class="relative aspect-square w-full max-w-[360px] mx-auto rounded-xl overflow-hidden border border-border-warm bg-[#181413] shadow-inner flex items-center justify-center mb-5">
-          <canvas id="qrPreviewCanvas" class="w-full h-full block"></canvas>
+        <!-- Canvas Frame (Supports Direct Drag-to-Pan & Scroll-Zoom in Art Mode) -->
+        <div
+          id="qrCanvasWrapper"
+          class="relative aspect-square w-full max-w-[360px] mx-auto rounded-xl overflow-hidden border border-border-warm bg-[#181413] shadow-inner flex items-center justify-center mb-4 select-none">
+          <canvas id="qrPreviewCanvas" class="w-full h-full block touch-none"></canvas>
+          <div
+            id="qrDragHint"
+            class="hidden pointer-events-none absolute bottom-2.5 right-2.5 px-2 py-1 rounded bg-black/70 text-white/90 font-mono text-[0.64rem] backdrop-blur-xs">
+            <i class="fa-solid fa-up-down-left-right mr-1 text-amber-eye"></i>Drag / Scroll to frame
+          </div>
         </div>
 
         <!-- Scanability Tip -->
@@ -72,21 +81,30 @@ import Footer from "../components/Footer.astro";
         </div>
 
         <!-- Export Buttons -->
-        <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-wrap gap-2.5">
           <button
             type="button"
             id="qrDownloadBtn"
-            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-brown-dark text-white dark:bg-accent dark:text-[#181413] hover:bg-accent hover:text-white transition-all cursor-pointer shadow-sm">
+            class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-brown-dark text-white dark:bg-accent dark:text-[#181413] hover:bg-accent hover:text-white transition-all cursor-pointer shadow-sm active:scale-95">
             <i class="fa-solid fa-download"></i>
-            <span>EXPORT PNG</span>
+            <span>PNG 1024</span>
+          </button>
+
+          <button
+            type="button"
+            id="qrDownloadSvgBtn"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-mono text-xs font-bold bg-bg-warm border border-border-warm text-brown-dark hover:border-amber-eye hover:text-amber-eye transition-all cursor-pointer active:scale-95"
+            title="Download infinite-resolution Vector SVG">
+            <i class="fa-solid fa-bezier-curve"></i>
+            <span>SVG</span>
           </button>
 
           <button
             type="button"
             id="qrCopyBtn"
-            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-bg-warm border border-border-warm text-brown-dark hover:border-amber-eye hover:text-amber-eye transition-all cursor-pointer">
+            class="flex-1 min-w-[115px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-bg-warm border border-border-warm text-brown-dark hover:border-amber-eye hover:text-amber-eye transition-all cursor-pointer active:scale-95">
             <i class="fa-regular fa-copy"></i>
-            <span id="qrCopyLabel">COPY IMAGE</span>
+            <span id="qrCopyLabel">COPY</span>
           </button>
         </div>
       </div>
@@ -137,36 +155,6 @@ import Footer from "../components/Footer.astro";
               placeholder="https://example.com"
               class="w-full px-3.5 py-2.5 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"
             />
-            <!-- <div class="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                data-url-preset="https://yogip45.github.io"
-                class="url-preset font-mono text-[0.68rem] px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-muted hover:border-amber-eye hover:text-amber-eye cursor-pointer"
-              >
-                Portfolio
-              </button>
-              <button
-                type="button"
-                data-url-preset="https://yogip45.github.io/audio-showcase"
-                class="url-preset font-mono text-[0.68rem] px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-muted hover:border-amber-eye hover:text-amber-eye cursor-pointer"
-              >
-                /audio-showcase
-              </button>
-              <button
-                type="button"
-                data-url-preset="https://yogip45.github.io/now"
-                class="url-preset font-mono text-[0.68rem] px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-muted hover:border-amber-eye hover:text-amber-eye cursor-pointer"
-              >
-                /now
-              </button>
-              <button
-                type="button"
-                data-url-preset="https://github.com/yogip45"
-                class="url-preset font-mono text-[0.68rem] px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-muted hover:border-amber-eye hover:text-amber-eye cursor-pointer"
-              >
-                GitHub
-              </button>
-            </div> -->
           </div>
 
           <!-- Plain Text Panel -->
@@ -174,7 +162,7 @@ import Footer from "../components/Footer.astro";
             <textarea
               id="inputText"
               rows="3"
-              placeholder="Entre text"
+              placeholder="Enter text"
               class="w-full px-3.5 py-2.5 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"></textarea>
           </div>
 
@@ -332,7 +320,7 @@ import Footer from "../components/Footer.astro";
                     Default Tactical Gradient (Upload Your Image)
                   </div>
                   <div class="font-mono text-[0.68rem] text-brown-muted">
-                    Supports PNG, JPG, WEBP — processed 100% locally
+                    Supports PNG, JPG, WEBP — drag preview to pan
                   </div>
                 </div>
               </div>
@@ -523,88 +511,137 @@ import Footer from "../components/Footer.astro";
           </div>
         </div>
 
-        <!-- 3. Matrix Geometry & Blending Fine-Tuning -->
-        <div class="bg-bg-card border border-border-warm rounded-2xl p-6 shadow-md">
-          <div class="font-mono text-xs font-bold uppercase tracking-wider text-brown-dark mb-4">
-            MATRIX GEOMETRY & BLEND
+        <!-- 3. Matrix Geometry, Center Emblem & Blending -->
+        <div class="bg-bg-card border border-border-warm rounded-2xl p-6 shadow-md space-y-5">
+          <div>
+            <div class="font-mono text-xs font-bold uppercase tracking-wider text-brown-dark mb-4">
+              MATRIX GEOMETRY & BLEND
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <label class="block">
+                <span class="font-mono text-[0.7rem] text-brown-muted block mb-1.5">
+                  DATA DOT SHAPE
+                </span>
+                <select
+                  id="ctrlDotShape"
+                  class="w-full px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs">
+                  <option value="circle" selected>
+                    Micro Circle (Best Art Blend)
+                  </option>
+                  <option value="rounded">Rounded Pixel</option>
+                  <option value="diamond">Tactical Diamond</option>
+                  <option value="square">Sharp Square</option>
+                </select>
+              </label>
+
+              <label class="block">
+                <span class="font-mono text-[0.7rem] text-brown-muted block mb-1.5">
+                  FINDER EYE STYLE
+                </span>
+                <select
+                  id="ctrlEyeShape"
+                  class="w-full px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs">
+                  <option value="rounded" selected>
+                    Rounded Tactical
+                  </option>
+                  <option value="circle">Circular Target</option>
+                  <option value="square">Classic Square</option>
+                </select>
+              </label>
+
+              <label class="block">
+                <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                  <span>DOT SCALE</span>
+                  <span id="valDotScale" class="text-brown-dark font-bold">
+                    42%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  id="ctrlDotScale"
+                  min="25"
+                  max="95"
+                  value="42"
+                  class="w-full accent-[#d47633]"
+                />
+              </label>
+
+              <label class="block">
+                <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                  <span>DARK DOT OPACITY</span>
+                  <span id="valDarkOpacity" class="text-brown-dark font-bold">
+                    88%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  id="ctrlDarkOpacity"
+                  min="40"
+                  max="100"
+                  value="88"
+                  class="w-full accent-[#d47633]"
+                />
+              </label>
+            </div>
+
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none font-mono text-xs text-brown-mid">
+              <input
+                type="checkbox"
+                id="ctrlAdaptiveTint"
+                checked
+                class="w-4 h-4 accent-[#d47633] rounded"
+              />
+              <span>Adaptive Color Tint (sample underlying artwork colors into QR dots)</span>
+            </label>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-            <label class="block">
-              <span class="font-mono text-[0.7rem] text-brown-muted block mb-1.5">
-                DATA DOT SHAPE
+          <!-- Center Emblem / Logo Overlay -->
+          <div class="pt-4 border-t border-border-warm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-amber-eye">
+                CENTER EMBLEM / LOGO
               </span>
-              <select
-                id="ctrlDotShape"
-                class="w-full px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs">
-                <option value="circle" selected>
-                  Micro Circle (Best Art Blend)
-                </option>
-                <option value="rounded">Rounded Pixel</option>
-                <option value="diamond">Tactical Diamond</option>
-                <option value="square">Sharp Square</option>
-              </select>
-            </label>
 
-            <label class="block">
-              <span class="font-mono text-[0.7rem] text-brown-muted block mb-1.5">
-                FINDER EYE STYLE
-              </span>
-              <select
-                id="ctrlEyeShape"
-                class="w-full px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs">
-                <option value="rounded" selected>
-                  Rounded Tactical
-                </option>
-                <option value="circle">Circular Target</option>
-                <option value="square">Classic Square</option>
-              </select>
-            </label>
-
-            <label class="block">
-              <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
-                <span>DOT SCALE</span>
-                <span id="valDotScale" class="text-brown-dark font-bold">
-                  42%
-                </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  data-logo-preset="none"
+                  class="logo-preset active font-mono text-[0.66rem] font-semibold px-2.5 py-1 rounded bg-accent-soft border border-amber-eye text-amber-eye cursor-pointer transition-all active:scale-95">
+                  None
+                </button>
+                <button
+                  type="button"
+                  data-logo-preset="404"
+                  class="logo-preset font-mono text-[0.66rem] font-semibold px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-dark hover:border-amber-eye cursor-pointer transition-all active:scale-95">
+                  404 Badge
+                </button>
+                <label class="font-mono text-[0.66rem] font-semibold px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-dark hover:border-amber-eye cursor-pointer transition-all active:scale-95">
+                  <i class="fa-solid fa-upload mr-1 text-amber-eye"></i>Custom Logo
+                  <input type="file" id="logoImageInput" accept="image/*" class="hidden" />
+                </label>
               </div>
-              <input
-                type="range"
-                id="ctrlDotScale"
-                min="25"
-                max="95"
-                value="42"
-                class="w-full accent-[#d47633]"
-              />
-            </label>
+            </div>
 
-            <label class="block">
-              <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
-                <span>DARK DOT OPACITY</span>
-                <span id="valDarkOpacity" class="text-brown-dark font-bold">
-                  88%
-                </span>
-              </div>
-              <input
-                type="range"
-                id="ctrlDarkOpacity"
-                min="40"
-                max="100"
-                value="88"
-                class="w-full accent-[#d47633]"
-              />
-            </label>
+            <div id="logoScaleWrap" class="hidden">
+              <label class="block">
+                <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                  <span>EMBLEM SIZE</span>
+                  <span id="valLogoScale" class="text-brown-dark font-bold">
+                    18%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  id="ctrlLogoScale"
+                  min="12"
+                  max="24"
+                  value="18"
+                  class="w-full accent-[#d47633]"
+                />
+              </label>
+            </div>
           </div>
-
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none font-mono text-xs text-brown-mid">
-            <input
-              type="checkbox"
-              id="ctrlAdaptiveTint"
-              checked
-              class="w-4 h-4 accent-[#d47633] rounded"
-            />
-            <span>Adaptive Color Tint (sample underlying artwork colors into QR dots)</span>
-          </label>
         </div>
       </div>
     </div>
@@ -616,19 +653,23 @@ import Footer from "../components/Footer.astro";
 <script>
   import {
     renderQrToCanvas,
+    generateQrSvg,
     type DotShape,
     type EyeShape,
     type QrMode,
+    type QrRenderOptions,
   } from "../utils/qrArtEngine";
 
   const canvas = document.getElementById("qrPreviewCanvas") as HTMLCanvasElement;
   const metaBadge = document.getElementById("qrMatrixMeta");
+  const dragHint = document.getElementById("qrDragHint");
+  const svgExportBtn = document.getElementById("qrDownloadSvgBtn");
 
   let activePayloadTab = "url";
   let activeMode: QrMode = "standard";
   let uploadedImage: HTMLImageElement | null = null;
+  let activeLogoImage: HTMLImageElement | null = null;
 
-  // Generate built-in UMP45 tactical default artwork so Art Blend works immediately
   function createDefaultArtwork(): Promise<HTMLImageElement> {
     return new Promise((resolve) => {
       const off = document.createElement("canvas");
@@ -643,7 +684,6 @@ import Footer from "../components/Footer.astro";
       c.fillStyle = grad;
       c.fillRect(0, 0, 800, 800);
 
-      // Subtle geometric rings
       c.strokeStyle = "rgba(255, 245, 235, 0.16)";
       c.lineWidth = 6;
       c.beginPath();
@@ -655,6 +695,36 @@ import Footer from "../components/Footer.astro";
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.fillText("404", 400, 415);
+
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.src = off.toDataURL("image/png");
+    });
+  }
+
+  function create404BadgeLogo(): Promise<HTMLImageElement> {
+    return new Promise((resolve) => {
+      const off = document.createElement("canvas");
+      off.width = 256;
+      off.height = 256;
+      const c = off.getContext("2d")!;
+
+      c.fillStyle = "#181413";
+      c.fillRect(0, 0, 256, 256);
+
+      c.strokeStyle = "#d47633";
+      c.lineWidth = 10;
+      c.strokeRect(14, 14, 228, 228);
+
+      c.fillStyle = "#f2ece9";
+      c.font = "900 84px monospace";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("404", 128, 122);
+
+      c.fillStyle = "#d47633";
+      c.font = "700 24px monospace";
+      c.fillText("SECTOR", 128, 184);
 
       const img = new Image();
       img.onload = () => resolve(img);
@@ -687,25 +757,20 @@ import Footer from "../components/Footer.astro";
       (document.getElementById("inputVcardEmail") as HTMLInputElement)?.value.trim() || "";
     const web = (document.getElementById("inputVcardWeb") as HTMLInputElement)?.value.trim() || "";
 
-    // Pecah nama untuk memenuhi struktur wajib N: (LastName;FirstName;;;) di vCard 3.0
     const parts = name.split(/\s+/);
     const firstName = parts[0] || "";
     const lastName = parts.slice(1).join(" ");
 
     const lines = ["BEGIN:VCARD", "VERSION:3.0", `N:${lastName};${firstName};;;`, `FN:${name}`];
-
     if (phone) lines.push(`TEL;TYPE=CELL,VOICE:${phone}`);
-    if (email) lines.push(`EMAIL;TYPE=WORK:${email}`);
+    if (email) lines.push(`EMAIL;TYPE=PREF,INTERNET:${email}`);
     if (web) lines.push(`URL:${web}`);
-
     lines.push("END:VCARD");
 
     return lines.join("\r\n");
   }
 
-  function redraw(targetCanvas: HTMLCanvasElement = canvas, exportSize = 720) {
-    if (!targetCanvas) return;
-
+  function getCurrentRenderOptions(exportSize = 720): QrRenderOptions {
     const zoom = Number((document.getElementById("ctrlZoom") as HTMLInputElement).value);
     const rotate = Number((document.getElementById("ctrlRotate") as HTMLInputElement).value);
     const offsetX = Number((document.getElementById("ctrlOffsetX") as HTMLInputElement).value);
@@ -725,8 +790,9 @@ import Footer from "../components/Footer.astro";
     const darkOpacity = Number(
       (document.getElementById("ctrlDarkOpacity") as HTMLInputElement).value,
     );
+    const logoScale = Number((document.getElementById("ctrlLogoScale") as HTMLInputElement).value);
 
-    // Update numeric labels
+    // Sync labels
     document.getElementById("valZoom")!.textContent = `${zoom}%`;
     document.getElementById("valRotate")!.textContent = `${rotate}°`;
     document.getElementById("valOffsetX")!.textContent = `${offsetX}%`;
@@ -739,18 +805,21 @@ import Footer from "../components/Footer.astro";
     document.getElementById("valOverlay")!.textContent = `${overlay > 0 ? "+" : ""}${overlay}%`;
     document.getElementById("valDotScale")!.textContent = `${dotScale}%`;
     document.getElementById("valDarkOpacity")!.textContent = `${darkOpacity}%`;
+    document.getElementById("valLogoScale")!.textContent = `${logoScale}%`;
 
     const fgColor = (document.getElementById("stdFgColor") as HTMLInputElement).value;
     const bgColor = (document.getElementById("stdBgColor") as HTMLInputElement).value;
     document.getElementById("stdFgHex")!.textContent = fgColor;
     document.getElementById("stdBgHex")!.textContent = bgColor;
 
-    const { moduleCount } = renderQrToCanvas(targetCanvas, {
+    return {
       text: buildPayloadString(),
       mode: activeMode,
       size: exportSize,
       fgColor,
       bgColor,
+      logoImage: activeLogoImage,
+      logoScale: logoScale / 100,
       image: uploadedImage,
       imgZoom: zoom / 100,
       imgOffsetX: offsetX,
@@ -767,12 +836,79 @@ import Footer from "../components/Footer.astro";
       darkOpacity: darkOpacity / 100,
       lightOpacity: 0.72,
       adaptiveTint: (document.getElementById("ctrlAdaptiveTint") as HTMLInputElement).checked,
-    });
+    };
+  }
+
+  function redraw(targetCanvas: HTMLCanvasElement = canvas, exportSize = 720) {
+    if (!targetCanvas) return;
+    const opts = getCurrentRenderOptions(exportSize);
+    const { moduleCount, scanStatus, scanMessage } = renderQrToCanvas(targetCanvas, opts);
 
     if (metaBadge && targetCanvas === canvas) {
-      metaBadge.textContent = `ECC-H • ${moduleCount}x${moduleCount}`;
+      metaBadge.textContent = `${moduleCount}x${moduleCount} • ${scanMessage}`;
+      metaBadge.classList.remove("text-amber-eye", "text-yellow-500", "text-red-500");
+      if (scanStatus === "danger") {
+        metaBadge.classList.add("text-red-500");
+      } else if (scanStatus === "warning") {
+        metaBadge.classList.add("text-yellow-500");
+      } else {
+        metaBadge.classList.add("text-amber-eye");
+      }
     }
   }
+
+  // Interactive Canvas Drag-to-Pan & Wheel-Zoom (Art Mode)
+  let isDraggingCanvas = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let startOffsetX = 0;
+  let startOffsetY = 0;
+
+  canvas?.addEventListener("pointerdown", (e) => {
+    if (activeMode !== "art") return;
+    isDraggingCanvas = true;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add("cursor-grabbing");
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    startOffsetX = Number((document.getElementById("ctrlOffsetX") as HTMLInputElement).value);
+    startOffsetY = Number((document.getElementById("ctrlOffsetY") as HTMLInputElement).value);
+  });
+
+  canvas?.addEventListener("pointermove", (e) => {
+    if (!isDraggingCanvas || activeMode !== "art") return;
+    const rect = canvas.getBoundingClientRect();
+    const deltaX = ((e.clientX - dragStartX) / rect.width) * 160;
+    const deltaY = ((e.clientY - dragStartY) / rect.height) * 160;
+
+    const nextX = Math.max(-100, Math.min(100, Math.round(startOffsetX + deltaX)));
+    const nextY = Math.max(-100, Math.min(100, Math.round(startOffsetY + deltaY)));
+
+    (document.getElementById("ctrlOffsetX") as HTMLInputElement).value = String(nextX);
+    (document.getElementById("ctrlOffsetY") as HTMLInputElement).value = String(nextY);
+    redraw();
+  });
+
+  const endCanvasDrag = () => {
+    isDraggingCanvas = false;
+    canvas?.classList.remove("cursor-grabbing");
+  };
+  canvas?.addEventListener("pointerup", endCanvasDrag);
+  canvas?.addEventListener("pointercancel", endCanvasDrag);
+
+  canvas?.addEventListener(
+    "wheel",
+    (e) => {
+      if (activeMode !== "art") return;
+      e.preventDefault();
+      const zoomInput = document.getElementById("ctrlZoom") as HTMLInputElement;
+      const step = e.deltaY < 0 ? 6 : -6;
+      const nextZoom = Math.max(50, Math.min(250, Number(zoomInput.value) + step));
+      zoomInput.value = String(nextZoom);
+      redraw();
+    },
+    { passive: false },
+  );
 
   // Payload Tab Switching
   document.querySelectorAll<HTMLButtonElement>(".payload-tab").forEach((btn) => {
@@ -792,17 +928,6 @@ import Footer from "../components/Footer.astro";
     });
   });
 
-  // URL Presets
-  document.querySelectorAll<HTMLButtonElement>(".url-preset").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const urlInput = document.getElementById("inputUrl") as HTMLInputElement;
-      if (urlInput && btn.dataset.urlPreset) {
-        urlInput.value = btn.dataset.urlPreset;
-        redraw();
-      }
-    });
-  });
-
   // Render Mode Switching (Art Blend vs Standard)
   document.querySelectorAll<HTMLButtonElement>(".render-mode-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -813,11 +938,13 @@ import Footer from "../components/Footer.astro";
       btn.classList.add("active", "bg-accent", "text-white");
       btn.classList.remove("text-brown-muted");
 
-      activeMode = (btn.dataset.renderMode as QrMode) || "art";
-      document.getElementById("artControls")?.classList.toggle("hidden", activeMode !== "art");
-      document
-        .getElementById("standardControls")
-        ?.classList.toggle("hidden", activeMode !== "standard");
+      activeMode = (btn.dataset.renderMode as QrMode) || "standard";
+      const isArt = activeMode === "art";
+      document.getElementById("artControls")?.classList.toggle("hidden", !isArt);
+      document.getElementById("standardControls")?.classList.toggle("hidden", isArt);
+      dragHint?.classList.toggle("hidden", !isArt);
+      svgExportBtn?.classList.toggle("hidden", isArt);
+      canvas?.classList.toggle("cursor-grab", isArt);
       redraw();
     });
   });
@@ -846,7 +973,6 @@ import Footer from "../components/Footer.astro";
     });
   }
 
-  // Color Presets
   document.querySelectorAll<HTMLButtonElement>(".color-preset").forEach((btn) => {
     btn.addEventListener("click", () => {
       const [fg, bg] = (btn.dataset.colorPreset || "#000000,#ffffff").split(",");
@@ -857,7 +983,6 @@ import Footer from "../components/Footer.astro";
     });
   });
 
-  // Sinkronkan juga saat warna diubah manual lewat color picker
   ["stdFgColor", "stdBgColor"].forEach((id) => {
     document.getElementById(id)?.addEventListener("input", () => {
       const fg = (document.getElementById("stdFgColor") as HTMLInputElement).value;
@@ -866,7 +991,49 @@ import Footer from "../components/Footer.astro";
     });
   });
 
-  // Image File Upload
+  // Center Logo Presets & Custom Upload
+  function setActiveLogoButton(activeBtn: HTMLElement | null) {
+    document.querySelectorAll<HTMLElement>(".logo-preset").forEach((b) => {
+      b.classList.remove(...ACTIVE_PRESET_CLASSES);
+      b.classList.add(...INACTIVE_PRESET_CLASSES);
+    });
+    if (activeBtn) {
+      activeBtn.classList.remove(...INACTIVE_PRESET_CLASSES);
+      activeBtn.classList.add(...ACTIVE_PRESET_CLASSES);
+    }
+    document.getElementById("logoScaleWrap")?.classList.toggle("hidden", !activeLogoImage);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>(".logo-preset").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const preset = btn.dataset.logoPreset;
+      if (preset === "404") {
+        activeLogoImage = await create404BadgeLogo();
+      } else {
+        activeLogoImage = null;
+      }
+      setActiveLogoButton(btn);
+      redraw();
+    });
+  });
+
+  document.getElementById("logoImageInput")?.addEventListener("change", (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        activeLogoImage = img;
+        setActiveLogoButton(null);
+        redraw();
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Art Background Upload
   document.getElementById("artImageInput")?.addEventListener("change", (e) => {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
@@ -903,7 +1070,7 @@ import Footer from "../components/Footer.astro";
 
   // Live Input Listeners
   document.querySelectorAll("input, textarea, select").forEach((el) => {
-    if (el.id === "artImageInput" || el.id === "cmdInput") return;
+    if (el.id === "artImageInput" || el.id === "logoImageInput" || el.id === "cmdInput") return;
     el.addEventListener("input", () => redraw());
     el.addEventListener("change", () => redraw());
   });
@@ -918,6 +1085,18 @@ import Footer from "../components/Footer.astro";
     link.click();
   });
 
+  // Vector SVG Export (Standard Mode)
+  svgExportBtn?.addEventListener("click", () => {
+    const svgString = generateQrSvg(getCurrentRenderOptions(1024));
+    const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = `qr-vector-${Date.now()}.svg`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+
   // Copy PNG to Clipboard
   document.getElementById("qrCopyBtn")?.addEventListener("click", () => {
     const exportCanvas = document.createElement("canvas");
@@ -929,7 +1108,7 @@ import Footer from "../components/Footer.astro";
         const label = document.getElementById("qrCopyLabel");
         if (label) {
           label.textContent = "COPIED!";
-          setTimeout(() => (label.textContent = "COPY IMAGE"), 1800);
+          setTimeout(() => (label.textContent = "COPY"), 1800);
         }
       } catch {}
     });

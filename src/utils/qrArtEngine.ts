@@ -11,32 +11,38 @@ export interface QrRenderOptions {
   // Standard colors
   fgColor: string;
   bgColor: string;
+  // Center Logo
+  logoImage: HTMLImageElement | null;
+  logoScale: number; // 0.12 - 0.24
   // Art Blend controls
   image: HTMLImageElement | null;
-  imgZoom: number; // 0.5 - 2.5
-  imgOffsetX: number; // -100 to 100 (%)
-  imgOffsetY: number; // -100 to 100 (%)
-  imgRotate: number; // -180 to 180 (deg)
-  brightness: number; // 50 - 150 (%)
-  contrast: number; // 50 - 150 (%)
-  highlights: number; // -50 to 50
-  saturation: number; // 0 - 200 (%)
-  bgOverlay: number; // 0 - 60 (% dark/light tint)
+  imgZoom: number;
+  imgOffsetX: number;
+  imgOffsetY: number;
+  imgRotate: number;
+  brightness: number;
+  contrast: number;
+  highlights: number;
+  saturation: number;
+  bgOverlay: number;
   // Matrix styling
-  dotScale: number; // 0.25 - 0.95
+  dotScale: number;
   dotShape: DotShape;
   eyeShape: EyeShape;
-  darkOpacity: number; // 0.4 - 1.0
-  lightOpacity: number; // 0.2 - 1.0
-  adaptiveTint: boolean; // Blend dot colors subtly with underlying image pixels
+  darkOpacity: number;
+  lightOpacity: number;
+  adaptiveTint: boolean;
+}
+
+export interface QrRenderResult {
+  moduleCount: number;
+  scanStatus: "optimal" | "warning" | "danger";
+  scanMessage: string;
 }
 
 function isFinderPattern(row: number, col: number, count: number): boolean {
-  // Top-left 7x7
   if (row < 7 && col < 7) return true;
-  // Top-right 7x7
   if (row < 7 && col >= count - 7) return true;
-  // Bottom-left 7x7
   if (row >= count - 7 && col < 7) return true;
   return false;
 }
@@ -97,7 +103,6 @@ function drawFinderEye(
   const midSize = cellSize * 5;
   const innerSize = cellSize * 3;
 
-  // Quiet backing plate for reliable camera lock
   ctx.fillStyle = lightColor;
   if (eyeShape === "circle") {
     ctx.beginPath();
@@ -122,17 +127,10 @@ function drawFinderEye(
     ctx.fill();
   }
 
-  // Outer 7x7 ring
   ctx.fillStyle = darkColor;
   if (eyeShape === "circle") {
     ctx.beginPath();
-    ctx.arc(
-      startX + outerSize / 2,
-      startY + outerSize / 2,
-      outerSize / 2,
-      0,
-      Math.PI * 2,
-    );
+    ctx.arc(startX + outerSize / 2, startY + outerSize / 2, outerSize / 2, 0, Math.PI * 2);
     ctx.fill();
   } else {
     drawRoundedRect(
@@ -146,17 +144,10 @@ function drawFinderEye(
     ctx.fill();
   }
 
-  // Middle 5x5 cutout
   ctx.fillStyle = lightColor;
   if (eyeShape === "circle") {
     ctx.beginPath();
-    ctx.arc(
-      startX + outerSize / 2,
-      startY + outerSize / 2,
-      midSize / 2,
-      0,
-      Math.PI * 2,
-    );
+    ctx.arc(startX + outerSize / 2, startY + outerSize / 2, midSize / 2, 0, Math.PI * 2);
     ctx.fill();
   } else {
     drawRoundedRect(
@@ -170,17 +161,10 @@ function drawFinderEye(
     ctx.fill();
   }
 
-  // Inner 3x3 core
   ctx.fillStyle = darkColor;
   if (eyeShape === "circle") {
     ctx.beginPath();
-    ctx.arc(
-      startX + outerSize / 2,
-      startY + outerSize / 2,
-      innerSize / 2,
-      0,
-      Math.PI * 2,
-    );
+    ctx.arc(startX + outerSize / 2, startY + outerSize / 2, innerSize / 2, 0, Math.PI * 2);
     ctx.fill();
   } else {
     drawRoundedRect(
@@ -195,10 +179,54 @@ function drawFinderEye(
   }
 }
 
-export function renderQrToCanvas(
-  canvas: HTMLCanvasElement,
-  opts: QrRenderOptions,
-): { moduleCount: number } {
+function hexLuminance(hex: string): number {
+  const clean = hex.replace("#", "");
+  const num = parseInt(clean.length === 3 ? clean.replace(/(.)/g, "$1$1") : clean, 16);
+  const r = ((num >> 16) & 255) / 255;
+  const g = ((num >> 8) & 255) / 255;
+  const b = (num & 255) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function evaluateScanability(opts: QrRenderOptions): {
+  scanStatus: "optimal" | "warning" | "danger";
+  scanMessage: string;
+} {
+  if (opts.mode === "standard") {
+    const fgLum = hexLuminance(opts.fgColor);
+    const bgLum = hexLuminance(opts.bgColor);
+    const diff = Math.abs(bgLum - fgLum);
+    if (diff < 0.28 || fgLum > bgLum) {
+      return {
+        scanStatus: "danger",
+        scanMessage: "LOW CONTRAST // INVERTED OR FAINT",
+      };
+    }
+    return { scanStatus: "optimal", scanMessage: "OPTIMAL LOCK" };
+  }
+
+  // Art Blend risk evaluation
+  if (opts.darkOpacity < 0.52 || opts.dotScale < 0.28) {
+    return {
+      scanStatus: "danger",
+      scanMessage: "RISK SCAN FAIL // BOOST OPACITY/SCALE",
+    };
+  }
+  if (
+    opts.darkOpacity < 0.72 ||
+    opts.dotScale < 0.34 ||
+    opts.brightness > 138 ||
+    opts.brightness < 65
+  ) {
+    return {
+      scanStatus: "warning",
+      scanMessage: "MODERATE CONTRAST // TEST SCAN",
+    };
+  }
+  return { scanStatus: "optimal", scanMessage: "ECC-H LOCK READY" };
+}
+
+export function renderQrToCanvas(canvas: HTMLCanvasElement, opts: QrRenderOptions): QrRenderResult {
   const payload = opts.text.trim() || "https://yogip45.github.io";
   const qr = QRCode.create(payload, { errorCorrectionLevel: "H" });
   const moduleCount = qr.modules.size;
@@ -208,7 +236,9 @@ export function renderQrToCanvas(
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return { moduleCount };
+  if (!ctx) {
+    return { moduleCount, scanStatus: "optimal", scanMessage: "ECC-H" };
+  }
 
   const marginModules = 2;
   const totalModules = moduleCount + marginModules * 2;
@@ -223,13 +253,9 @@ export function renderQrToCanvas(
     ctx.fillStyle = "#181413";
     ctx.fillRect(0, 0, size, size);
 
-    // Apply CSS-like tone filters + highlight curve approximation
     const highlightBoost = opts.highlights * 0.45;
     const effectiveBrightness = Math.max(20, opts.brightness + highlightBoost);
-    const effectiveContrast = Math.max(
-      30,
-      opts.contrast + Math.abs(opts.highlights) * 0.15,
-    );
+    const effectiveContrast = Math.max(30, opts.contrast + Math.abs(opts.highlights) * 0.15);
 
     ctx.filter = `brightness(${effectiveBrightness}%) contrast(${effectiveContrast}%) saturate(${opts.saturation}%)`;
 
@@ -246,7 +272,6 @@ export function renderQrToCanvas(
     ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
     ctx.restore();
 
-    // Optional subtle contrast overlay for busy photos
     if (opts.bgOverlay !== 0) {
       ctx.fillStyle =
         opts.bgOverlay > 0
@@ -259,15 +284,19 @@ export function renderQrToCanvas(
     ctx.fillRect(0, 0, size, size);
   }
 
-  // Sample underlying image pixels if adaptive tint is active
   let sampledPixels: Uint8ClampedArray | null = null;
   if (opts.mode === "art" && opts.image && opts.adaptiveTint) {
     sampledPixels = ctx.getImageData(0, 0, size, size).data;
   }
 
-  // 2. Render Data Modules
-  const effectiveScale =
-    opts.mode === "art" ? opts.dotScale : Math.max(0.75, opts.dotScale);
+  // Center Logo Safe Zone (skip modules directly behind the center emblem)
+  const hasLogo = Boolean(opts.logoImage);
+  const logoBoxSize = size * opts.logoScale;
+  const logoHalf = logoBoxSize / 2 + cellSize * 0.45;
+  const centerCoord = size / 2;
+
+  // 2. Data Modules
+  const effectiveScale = opts.mode === "art" ? opts.dotScale : Math.max(0.75, opts.dotScale);
   const dotDiameter = cellSize * effectiveScale;
 
   for (let row = 0; row < moduleCount; row++) {
@@ -277,6 +306,14 @@ export function renderQrToCanvas(
       const isDark = Boolean(data[row * moduleCount + col]);
       const cx = offset + (col + 0.5) * cellSize;
       const cy = offset + (row + 0.5) * cellSize;
+
+      if (
+        hasLogo &&
+        Math.abs(cx - centerCoord) < logoHalf &&
+        Math.abs(cy - centerCoord) < logoHalf
+      ) {
+        continue;
+      }
 
       if (opts.mode === "art" && opts.image) {
         if (sampledPixels) {
@@ -288,10 +325,8 @@ export function renderQrToCanvas(
           const b = sampledPixels[idx + 2];
 
           if (isDark) {
-            // Deepen sampled color for high luminance contrast while preserving hue
             ctx.fillStyle = `rgba(${Math.round(r * 0.22)}, ${Math.round(g * 0.22)}, ${Math.round(b * 0.22)}, ${opts.darkOpacity})`;
           } else {
-            // Brighten sampled color for light modules
             ctx.fillStyle = `rgba(${Math.min(255, Math.round(r * 0.35 + 175))}, ${Math.min(255, Math.round(g * 0.35 + 175))}, ${Math.min(255, Math.round(b * 0.35 + 175))}, ${opts.lightOpacity})`;
           }
         } else {
@@ -308,22 +343,11 @@ export function renderQrToCanvas(
     }
   }
 
-  // 3. Render 3 Finder Eyes (High-Contrast Anchor Points)
+  // 3. Finder Eyes
   const eyeDark = opts.mode === "art" && opts.image ? "#181413" : opts.fgColor;
-  const eyeLight =
-    opts.mode === "art" && opts.image
-      ? "rgba(255, 252, 249, 0.92)"
-      : opts.bgColor;
+  const eyeLight = opts.mode === "art" && opts.image ? "rgba(255, 252, 249, 0.92)" : opts.bgColor;
 
-  drawFinderEye(
-    ctx,
-    offset,
-    offset,
-    cellSize,
-    opts.eyeShape,
-    eyeDark,
-    eyeLight,
-  );
+  drawFinderEye(ctx, offset, offset, cellSize, opts.eyeShape, eyeDark, eyeLight);
   drawFinderEye(
     ctx,
     offset + (moduleCount - 7) * cellSize,
@@ -343,5 +367,118 @@ export function renderQrToCanvas(
     eyeLight,
   );
 
-  return { moduleCount };
+  // 4. Center Logo / Emblem Overlay
+  if (opts.logoImage) {
+    const pad = cellSize * 0.45;
+    const badgeSize = logoBoxSize + pad * 2;
+    const badgeX = centerCoord - badgeSize / 2;
+    const badgeY = centerCoord - badgeSize / 2;
+
+    ctx.save();
+    ctx.fillStyle = opts.mode === "standard" ? opts.bgColor : "#faf6f2";
+    drawRoundedRect(ctx, badgeX, badgeY, badgeSize, badgeSize, badgeSize * 0.22);
+    ctx.fill();
+
+    ctx.strokeStyle = opts.mode === "standard" ? opts.fgColor : "#d47633";
+    ctx.lineWidth = Math.max(2, cellSize * 0.16);
+    ctx.stroke();
+
+    // Clip & draw logo image inside badge
+    drawRoundedRect(
+      ctx,
+      centerCoord - logoBoxSize / 2,
+      centerCoord - logoBoxSize / 2,
+      logoBoxSize,
+      logoBoxSize,
+      logoBoxSize * 0.16,
+    );
+    ctx.clip();
+    ctx.drawImage(
+      opts.logoImage,
+      centerCoord - logoBoxSize / 2,
+      centerCoord - logoBoxSize / 2,
+      logoBoxSize,
+      logoBoxSize,
+    );
+    ctx.restore();
+  }
+
+  const status = evaluateScanability(opts);
+  return { moduleCount, ...status };
+}
+
+// Pure Vector SVG Generator (Standard Mode)
+export function generateQrSvg(opts: QrRenderOptions): string {
+  const payload = opts.text.trim() || "https://yogip45.github.io";
+  const qr = QRCode.create(payload, { errorCorrectionLevel: "H" });
+  const count = qr.modules.size;
+  const data = qr.modules.data;
+
+  const margin = 2;
+  const total = count + margin * 2;
+  const scale = Math.max(0.75, opts.dotScale);
+  const elements: string[] = [];
+
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (isFinderPattern(r, c, count)) continue;
+      if (!data[r * count + c]) continue;
+
+      const x = margin + c + (1 - scale) / 2;
+      const y = margin + r + (1 - scale) / 2;
+      const cx = margin + c + 0.5;
+      const cy = margin + r + 0.5;
+
+      if (opts.dotShape === "circle") {
+        elements.push(
+          `<circle cx="${cx.toFixed(3)}" cy="${cy.toFixed(3)}" r="${(scale / 2).toFixed(3)}" fill="${opts.fgColor}" />`,
+        );
+      } else if (opts.dotShape === "diamond") {
+        const h = scale / 2;
+        elements.push(
+          `<polygon points="${cx},${cy - h} ${cx + h},${cy} ${cx},${cy + h} ${cx - h},${cy}" fill="${opts.fgColor}" />`,
+        );
+      } else {
+        const rx = opts.dotShape === "rounded" ? (scale * 0.3).toFixed(3) : "0";
+        elements.push(
+          `<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${scale.toFixed(3)}" height="${scale.toFixed(3)}" rx="${rx}" fill="${opts.fgColor}" />`,
+        );
+      }
+    }
+  }
+
+  // 3 Finder Eyes in Vector
+  const eyeCoords = [
+    [margin, margin],
+    [margin + count - 7, margin],
+    [margin, margin + count - 7],
+  ];
+
+  for (const [ex, ey] of eyeCoords) {
+    if (opts.eyeShape === "circle") {
+      const ecx = ex + 3.5;
+      const ecy = ey + 3.5;
+      elements.push(`<circle cx="${ecx}" cy="${ecy}" r="3.5" fill="${opts.fgColor}" />`);
+      elements.push(`<circle cx="${ecx}" cy="${ecy}" r="2.5" fill="${opts.bgColor}" />`);
+      elements.push(`<circle cx="${ecx}" cy="${ecy}" r="1.5" fill="${opts.fgColor}" />`);
+    } else {
+      const r1 = opts.eyeShape === "rounded" ? "1.2" : "0";
+      const r2 = opts.eyeShape === "rounded" ? "0.8" : "0";
+      const r3 = opts.eyeShape === "rounded" ? "0.5" : "0";
+      elements.push(
+        `<rect x="${ex}" y="${ey}" width="7" height="7" rx="${r1}" fill="${opts.fgColor}" />`,
+      );
+      elements.push(
+        `<rect x="${ex + 1}" y="${ey + 1}" width="5" height="5" rx="${r2}" fill="${opts.bgColor}" />`,
+      );
+      elements.push(
+        `<rect x="${ex + 2}" y="${ey + 2}" width="3" height="3" rx="${r3}" fill="${opts.fgColor}" />`,
+      );
+    }
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="1024" height="1024" shape-rendering="geometricPrecision">
+  <rect width="${total}" height="${total}" fill="${opts.bgColor}" />
+  ${elements.join("\n  ")}
+</svg>`;
 }
