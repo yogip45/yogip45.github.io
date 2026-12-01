@@ -1,0 +1,926 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<BaseLayout
+  title="QR Art Studio — Narindra Yogi Pradana"
+  description="Tactical QR Code & Halftone Art Blend Generator with live image lighting, pan/zoom, and multi-payload support."
+  canonical="https://yogip45.github.io/qr">
+  <!-- Floating Back Button (Top Left) -->
+  <a
+    href="/"
+    aria-label="Back to Portfolio"
+    class="fixed top-3.5 left-3.5 sm:top-[22px] sm:left-[22px] z-50 inline-flex items-center gap-2 py-2 px-3.5 rounded-full bg-bg-card text-brown-dark border border-border-warm font-mono text-[0.7rem] sm:text-[0.74rem] font-bold tracking-wider no-underline shadow-lg transition-all duration-300 hover:-translate-x-0.5 hover:border-accent hover:text-amber-eye">
+    <i class="fa-solid fa-arrow-left"></i>
+    <span>HOME</span>
+  </a>
+
+  <!-- Hero Section -->
+  <section
+    class="bg-bg-warm border-b border-border-warm pt-[95px] pb-[95px] relative overflow-hidden"
+    style="background-image: radial-gradient(circle at 80% 25%, rgba(212, 118, 51, 0.08), transparent 48%);">
+    <div
+      class="absolute font-jp font-black text-jp-text select-none pointer-events-none leading-none z-0"
+      style="font-size: 13rem; top: 8%; right: -3%;">
+      暗号生成
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
+      <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[1.6px] text-brown-mid bg-bg-main border border-border-warm px-3.5 py-1.5 rounded-full mb-3">
+        <span class="w-[7px] h-[7px] rounded-full bg-amber-eye shadow-[0_0_0_3px_rgba(212,118,51,0.16)]"></span>
+        <span>OPTICAL ENCODER // ECC-H 30%</span>
+      </div>
+
+      <h1 class="font-extrabold text-[clamp(2.4rem,5.5vw,3.7rem)] leading-[1.08] tracking-[-1.5px] text-brown-dark mb-2">
+        QR Art <span class="text-accent">Studio.</span>
+      </h1>
+
+      <p class="text-brown-muted text-[1.02rem] max-w-[560px] mx-auto mb-0">
+        Generate standard tactical QR codes or blend halftone data modules seamlessly into custom
+        artwork with real-time lighting and geometry controls.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 -mt-[48px] relative z-10 items-start">
+      <!-- LEFT: Sticky Live Canvas Preview -->
+      <div class="lg:col-span-5 lg:sticky lg:top-6 bg-bg-card border border-border-warm border-t-4 border-t-amber-eye rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between font-mono text-xs mb-4">
+          <span class="text-brown-muted font-bold uppercase tracking-wider">LIVE PREVIEW</span>
+          <span
+            id="qrMatrixMeta"
+            class="px-2 py-0.5 rounded bg-bg-warm border border-border-warm text-amber-eye font-semibold">
+            ECC-H • 33x33
+          </span>
+        </div>
+
+        <!-- Canvas Frame -->
+        <div class="relative aspect-square w-full max-w-[360px] mx-auto rounded-xl overflow-hidden border border-border-warm bg-[#181413] shadow-inner flex items-center justify-center mb-5">
+          <canvas id="qrPreviewCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- Scanability Tip -->
+        <div class="bg-bg-warm/80 border border-border-warm rounded-xl p-3 mb-5 font-mono text-[0.72rem] text-brown-muted flex items-start gap-2.5">
+          <i class="fa-solid fa-camera text-amber-eye mt-0.5"></i>
+          <span>
+            Test scan with your phone camera before exporting. Keep Dot Scale around{" "}
+            <strong class="text-brown-dark">35%-50%</strong> for best art visibility & scan speed.
+          </span>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            id="qrDownloadBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-brown-dark text-white dark:bg-accent dark:text-[#181413] hover:bg-accent hover:text-white transition-all cursor-pointer shadow-sm">
+            <i class="fa-solid fa-download"></i>
+            <span>EXPORT PNG</span>
+          </button>
+
+          <button
+            type="button"
+            id="qrCopyBtn"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-bg-warm border border-border-warm text-brown-dark hover:border-amber-eye hover:text-amber-eye transition-all cursor-pointer">
+            <i class="fa-regular fa-copy"></i>
+            <span id="qrCopyLabel">COPY IMAGE</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Configuration Controls -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- 1. Payload Category & Data Input -->
+        <div class="bg-bg-card border border-border-warm rounded-2xl p-6 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-brown-dark">
+              PAYLOAD DATA
+            </span>
+
+            <!-- Payload Type Tabs -->
+            <div class="inline-flex bg-bg-warm border border-border-warm rounded-lg p-1 gap-1">
+              <button
+                type="button"
+                data-payload-tab="url"
+                class="payload-tab active bg-accent text-white font-mono text-[0.7rem] font-bold px-2.5 py-1 rounded cursor-pointer">
+                URL
+              </button>
+              <button
+                type="button"
+                data-payload-tab="text"
+                class="payload-tab text-brown-muted font-mono text-[0.7rem] font-bold px-2.5 py-1 rounded cursor-pointer">
+                TEXT
+              </button>
+              <button
+                type="button"
+                data-payload-tab="wifi"
+                class="payload-tab text-brown-muted font-mono text-[0.7rem] font-bold px-2.5 py-1 rounded cursor-pointer">
+                WI-FI
+              </button>
+              <button
+                type="button"
+                data-payload-tab="vcard"
+                class="payload-tab text-brown-muted font-mono text-[0.7rem] font-bold px-2.5 py-1 rounded cursor-pointer">
+                VCARD
+              </button>
+            </div>
+          </div>
+
+          <!-- URL Panel -->
+          <div data-payload-panel="url" class="payload-panel space-y-3">
+            <input
+              type="url"
+              id="inputUrl"
+              placeholder="https://example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"
+            />
+            <!-- <div class="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                data-url-preset="https://yogip45.github.io"
+                class="url-preset font-mono text-[0.68rem] px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-muted hover:border-amber-eye hover:text-amber-eye cursor-pointer"
+              >
+                Portfolio
+              </button>
+              <button
+                type="button"
+                data-url-preset="https://yogip45.github.io/audio-showcase"
+                class="url-preset font-mono text-[0.68rem] px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-muted hover:border-amber-eye hover:text-amber-eye cursor-pointer"
+              >
+                /audio-showcase
+              </button>
+              <button
+                type="button"
+                data-url-preset="https://yogip45.github.io/now"
+                class="url-preset font-mono text-[0.68rem] px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-muted hover:border-amber-eye hover:text-amber-eye cursor-pointer"
+              >
+                /now
+              </button>
+              <button
+                type="button"
+                data-url-preset="https://github.com/yogip45"
+                class="url-preset font-mono text-[0.68rem] px-2.5 py-1 rounded bg-bg-warm border border-border-warm text-brown-muted hover:border-amber-eye hover:text-amber-eye cursor-pointer"
+              >
+                GitHub
+              </button>
+            </div> -->
+          </div>
+
+          <!-- Plain Text Panel -->
+          <div data-payload-panel="text" class="payload-panel hidden">
+            <textarea
+              id="inputText"
+              rows="3"
+              placeholder="Entre text"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"></textarea>
+          </div>
+
+          <!-- Wi-Fi Panel -->
+          <div
+            data-payload-panel="wifi"
+            class="payload-panel hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="text"
+              id="inputWifiSsid"
+              placeholder="Network Name (SSID)"
+              class="px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"
+            />
+            <input
+              type="text"
+              id="inputWifiPass"
+              placeholder="Password"
+              class="px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"
+            />
+            <select
+              id="inputWifiEnc"
+              class="px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye">
+              <option value="WPA">WPA / WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">Open (No Pass)</option>
+            </select>
+          </div>
+
+          <!-- vCard Panel -->
+          <div
+            data-payload-panel="vcard"
+            class="payload-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              id="inputVcardName"
+              placeholder="Name"
+              class="px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"
+            />
+            <input
+              type="tel"
+              id="inputVcardPhone"
+              placeholder="Phone (+62...)"
+              class="px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"
+            />
+            <input
+              type="email"
+              id="inputVcardEmail"
+              placeholder="Email Address"
+              class="px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"
+            />
+            <input
+              type="url"
+              id="inputVcardWeb"
+              placeholder="Website URL"
+              class="px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-amber-eye"
+            />
+          </div>
+        </div>
+
+        <!-- 2. Render Mode Switcher -->
+        <div class="bg-bg-card border border-border-warm rounded-2xl p-6 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-brown-dark">
+              RENDER STYLE
+            </span>
+
+            <div class="inline-flex bg-bg-warm border border-border-warm rounded-xl p-1 gap-1">
+              <button
+                type="button"
+                data-render-mode="art"
+                class="render-mode-btn text-brown-muted font-mono text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer transition-colors">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>ART BLEND
+              </button>
+              <button
+                type="button"
+                data-render-mode="standard"
+                class="render-mode-btn active bg-accent text-white font-mono text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer transition-colors">
+                <i class="fa-solid fa-qrcode mr-1.5"></i>STANDARD
+              </button>
+            </div>
+          </div>
+
+          <!-- STANDARD MODE COLOR PRESETS -->
+          <div id="standardControls" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <label class="block">
+                <span class="font-mono text-[0.7rem] text-brown-muted block mb-1.5">
+                  FOREGROUND
+                </span>
+                <div class="flex items-center gap-2 bg-bg-warm border border-border-warm rounded-xl px-3 py-1.5">
+                  <input
+                    type="color"
+                    id="stdFgColor"
+                    value="#000000"
+                    class="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
+                  />
+                  <span id="stdFgHex" class="font-mono text-xs text-brown-dark">
+                    #000000
+                  </span>
+                </div>
+              </label>
+
+              <label class="block">
+                <span class="font-mono text-[0.7rem] text-brown-muted block mb-1.5">
+                  BACKGROUND
+                </span>
+                <div class="flex items-center gap-2 bg-bg-warm border border-border-warm rounded-xl px-3 py-1.5">
+                  <input
+                    type="color"
+                    id="stdBgColor"
+                    value="#ffffff"
+                    class="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
+                  />
+                  <span id="stdBgHex" class="font-mono text-xs text-brown-dark">
+                    #ffffff
+                  </span>
+                </div>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-color-preset="#000000,#ffffff"
+                class="color-preset active font-mono text-[0.68rem] font-semibold px-3 py-1 rounded-lg bg-accent-soft border border-amber-eye text-amber-eye shadow-xs transition-all duration-150 active:scale-95 cursor-pointer">
+                Classic High-Contrast
+              </button>
+              <button
+                type="button"
+                data-color-preset="#241b18,#faf6f2"
+                class="color-preset font-mono text-[0.68rem] font-semibold px-3 py-1 rounded-lg bg-bg-warm border border-border-warm text-brown-dark hover:border-amber-eye transition-all duration-150 active:scale-95 cursor-pointer">
+                Warm Paper
+              </button>
+              <button
+                type="button"
+                data-color-preset="#d47633,#181413"
+                class="color-preset font-mono text-[0.68rem] font-semibold px-3 py-1 rounded-lg bg-bg-warm border border-border-warm text-brown-dark hover:border-amber-eye transition-all duration-150 active:scale-95 cursor-pointer">
+                UMP45 Amber
+              </button>
+            </div>
+          </div>
+
+          <!-- ART BLEND CONTROLS -->
+          <div id="artControls" class="hidden space-y-5">
+            <!-- Image Upload Box -->
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-bg-warm border border-dashed border-border-warm">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-lg bg-accent-soft text-accent inline-flex items-center justify-center shrink-0">
+                  <i class="fa-regular fa-image text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                  <div
+                    id="artFileName"
+                    class="font-mono text-xs font-bold text-brown-dark truncate">
+                    Default Tactical Gradient (Upload Your Image)
+                  </div>
+                  <div class="font-mono text-[0.68rem] text-brown-muted">
+                    Supports PNG, JPG, WEBP — processed 100% locally
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="px-3.5 py-1.5 rounded-lg bg-accent text-white font-mono text-xs font-bold hover:bg-accent-hover cursor-pointer transition-colors">
+                  <i class="fa-solid fa-upload mr-1"></i>CHOOSE IMAGE
+                  <input type="file" id="artImageInput" accept="image/*" class="hidden" />
+                </label>
+                <button
+                  type="button"
+                  id="artResetAllBtn"
+                  title="Reset all image & tone sliders"
+                  class="px-2.5 py-1.5 rounded-lg bg-bg-card border border-border-warm text-brown-muted hover:text-amber-eye font-mono text-xs cursor-pointer">
+                  RESET
+                </button>
+              </div>
+            </div>
+
+            <!-- Position & Framing Sliders -->
+            <div>
+              <div class="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-amber-eye mb-3">
+                POSITION & FRAMING
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                    <span>ZOOM</span>
+                    <span id="valZoom" class="text-brown-dark font-bold">
+                      100%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrlZoom"
+                    min="50"
+                    max="250"
+                    value="100"
+                    class="w-full accent-[#d47633]"
+                  />
+                </label>
+
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                    <span>ROTATION</span>
+                    <span id="valRotate" class="text-brown-dark font-bold">
+                      0°
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrlRotate"
+                    min="-180"
+                    max="180"
+                    value="0"
+                    class="w-full accent-[#d47633]"
+                  />
+                </label>
+
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                    <span>PAN X (HORIZONTAL)</span>
+                    <span id="valOffsetX" class="text-brown-dark font-bold">
+                      0%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrlOffsetX"
+                    min="-100"
+                    max="100"
+                    value="0"
+                    class="w-full accent-[#d47633]"
+                  />
+                </label>
+
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                    <span>PAN Y (VERTICAL)</span>
+                    <span id="valOffsetY" class="text-brown-dark font-bold">
+                      0%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrlOffsetY"
+                    min="-100"
+                    max="100"
+                    value="0"
+                    class="w-full accent-[#d47633]"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <!-- Lighting & Color Grading Sliders -->
+            <div class="pt-4 border-t border-border-warm">
+              <div class="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-amber-eye mb-3">
+                TONE, HIGHLIGHTS & LIGHTING
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                    <span>BRIGHTNESS</span>
+                    <span id="valBrightness" class="text-brown-dark font-bold">
+                      100%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrlBrightness"
+                    min="50"
+                    max="160"
+                    value="100"
+                    class="w-full accent-[#d47633]"
+                  />
+                </label>
+
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                    <span>CONTRAST</span>
+                    <span id="valContrast" class="text-brown-dark font-bold">
+                      105%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrlContrast"
+                    min="50"
+                    max="160"
+                    value="105"
+                    class="w-full accent-[#d47633]"
+                  />
+                </label>
+
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                    <span>HIGHLIGHTS</span>
+                    <span id="valHighlights" class="text-brown-dark font-bold">
+                      0
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrlHighlights"
+                    min="-50"
+                    max="50"
+                    value="0"
+                    class="w-full accent-[#d47633]"
+                  />
+                </label>
+
+                <label class="block">
+                  <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                    <span>SATURATION</span>
+                    <span id="valSaturation" class="text-brown-dark font-bold">
+                      110%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrlSaturation"
+                    min="0"
+                    max="200"
+                    value="110"
+                    class="w-full accent-[#d47633]"
+                  />
+                </label>
+
+                <label class="block sm:col-span-2">
+                  <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                    <span>BACKDROP TINT (DARKEN < 0 < LIGHTEN)</span>
+                    <span id="valOverlay" class="text-brown-dark font-bold">
+                      0%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrlOverlay"
+                    min="-60"
+                    max="60"
+                    value="0"
+                    class="w-full accent-[#d47633]"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Matrix Geometry & Blending Fine-Tuning -->
+        <div class="bg-bg-card border border-border-warm rounded-2xl p-6 shadow-md">
+          <div class="font-mono text-xs font-bold uppercase tracking-wider text-brown-dark mb-4">
+            MATRIX GEOMETRY & BLEND
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <label class="block">
+              <span class="font-mono text-[0.7rem] text-brown-muted block mb-1.5">
+                DATA DOT SHAPE
+              </span>
+              <select
+                id="ctrlDotShape"
+                class="w-full px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs">
+                <option value="circle" selected>
+                  Micro Circle (Best Art Blend)
+                </option>
+                <option value="rounded">Rounded Pixel</option>
+                <option value="diamond">Tactical Diamond</option>
+                <option value="square">Sharp Square</option>
+              </select>
+            </label>
+
+            <label class="block">
+              <span class="font-mono text-[0.7rem] text-brown-muted block mb-1.5">
+                FINDER EYE STYLE
+              </span>
+              <select
+                id="ctrlEyeShape"
+                class="w-full px-3 py-2 rounded-xl bg-bg-warm border border-border-warm text-brown-dark font-mono text-xs">
+                <option value="rounded" selected>
+                  Rounded Tactical
+                </option>
+                <option value="circle">Circular Target</option>
+                <option value="square">Classic Square</option>
+              </select>
+            </label>
+
+            <label class="block">
+              <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                <span>DOT SCALE</span>
+                <span id="valDotScale" class="text-brown-dark font-bold">
+                  42%
+                </span>
+              </div>
+              <input
+                type="range"
+                id="ctrlDotScale"
+                min="25"
+                max="95"
+                value="42"
+                class="w-full accent-[#d47633]"
+              />
+            </label>
+
+            <label class="block">
+              <div class="flex justify-between font-mono text-[0.7rem] text-brown-muted mb-1">
+                <span>DARK DOT OPACITY</span>
+                <span id="valDarkOpacity" class="text-brown-dark font-bold">
+                  88%
+                </span>
+              </div>
+              <input
+                type="range"
+                id="ctrlDarkOpacity"
+                min="40"
+                max="100"
+                value="88"
+                class="w-full accent-[#d47633]"
+              />
+            </label>
+          </div>
+
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none font-mono text-xs text-brown-mid">
+            <input
+              type="checkbox"
+              id="ctrlAdaptiveTint"
+              checked
+              class="w-4 h-4 accent-[#d47633] rounded"
+            />
+            <span>Adaptive Color Tint (sample underlying artwork colors into QR dots)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  import {
+    renderQrToCanvas,
+    type DotShape,
+    type EyeShape,
+    type QrMode,
+  } from "../utils/qrArtEngine";
+
+  const canvas = document.getElementById("qrPreviewCanvas") as HTMLCanvasElement;
+  const metaBadge = document.getElementById("qrMatrixMeta");
+
+  let activePayloadTab = "url";
+  let activeMode: QrMode = "standard";
+  let uploadedImage: HTMLImageElement | null = null;
+
+  // Generate built-in UMP45 tactical default artwork so Art Blend works immediately
+  function createDefaultArtwork(): Promise<HTMLImageElement> {
+    return new Promise((resolve) => {
+      const off = document.createElement("canvas");
+      off.width = 800;
+      off.height = 800;
+      const c = off.getContext("2d")!;
+
+      const grad = c.createLinearGradient(0, 0, 800, 800);
+      grad.addColorStop(0, "#2c221f");
+      grad.addColorStop(0.5, "#6b4430");
+      grad.addColorStop(1, "#d47633");
+      c.fillStyle = grad;
+      c.fillRect(0, 0, 800, 800);
+
+      // Subtle geometric rings
+      c.strokeStyle = "rgba(255, 245, 235, 0.16)";
+      c.lineWidth = 6;
+      c.beginPath();
+      c.arc(400, 400, 260, 0, Math.PI * 2);
+      c.stroke();
+
+      c.fillStyle = "rgba(255, 255, 255, 0.14)";
+      c.font = "900 180px monospace";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("404", 400, 415);
+
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.src = off.toDataURL("image/png");
+    });
+  }
+
+  function buildPayloadString(): string {
+    if (activePayloadTab === "url") {
+      return (
+        (document.getElementById("inputUrl") as HTMLInputElement)?.value ||
+        "https://yogip45.github.io"
+      );
+    }
+    if (activePayloadTab === "text") {
+      return (document.getElementById("inputText") as HTMLTextAreaElement)?.value || "SECTOR 404";
+    }
+    if (activePayloadTab === "wifi") {
+      const ssid =
+        (document.getElementById("inputWifiSsid") as HTMLInputElement)?.value || "Squad404";
+      const pass = (document.getElementById("inputWifiPass") as HTMLInputElement)?.value || "";
+      const enc = (document.getElementById("inputWifiEnc") as HTMLSelectElement)?.value || "WPA";
+      return `WIFI:T:${enc};S:${ssid};P:${pass};;`;
+    }
+    const name = (document.getElementById("inputVcardName") as HTMLInputElement)?.value || "";
+    const phone = (document.getElementById("inputVcardPhone") as HTMLInputElement)?.value || "";
+    const email = (document.getElementById("inputVcardEmail") as HTMLInputElement)?.value || "";
+    const web = (document.getElementById("inputVcardWeb") as HTMLInputElement)?.value || "";
+    return `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTEL:${phone}\nEMAIL:${email}\nURL:${web}\nEND:VCARD`;
+  }
+
+  function redraw(targetCanvas: HTMLCanvasElement = canvas, exportSize = 720) {
+    if (!targetCanvas) return;
+
+    const zoom = Number((document.getElementById("ctrlZoom") as HTMLInputElement).value);
+    const rotate = Number((document.getElementById("ctrlRotate") as HTMLInputElement).value);
+    const offsetX = Number((document.getElementById("ctrlOffsetX") as HTMLInputElement).value);
+    const offsetY = Number((document.getElementById("ctrlOffsetY") as HTMLInputElement).value);
+    const brightness = Number(
+      (document.getElementById("ctrlBrightness") as HTMLInputElement).value,
+    );
+    const contrast = Number((document.getElementById("ctrlContrast") as HTMLInputElement).value);
+    const highlights = Number(
+      (document.getElementById("ctrlHighlights") as HTMLInputElement).value,
+    );
+    const saturation = Number(
+      (document.getElementById("ctrlSaturation") as HTMLInputElement).value,
+    );
+    const overlay = Number((document.getElementById("ctrlOverlay") as HTMLInputElement).value);
+    const dotScale = Number((document.getElementById("ctrlDotScale") as HTMLInputElement).value);
+    const darkOpacity = Number(
+      (document.getElementById("ctrlDarkOpacity") as HTMLInputElement).value,
+    );
+
+    // Update numeric labels
+    document.getElementById("valZoom")!.textContent = `${zoom}%`;
+    document.getElementById("valRotate")!.textContent = `${rotate}°`;
+    document.getElementById("valOffsetX")!.textContent = `${offsetX}%`;
+    document.getElementById("valOffsetY")!.textContent = `${offsetY}%`;
+    document.getElementById("valBrightness")!.textContent = `${brightness}%`;
+    document.getElementById("valContrast")!.textContent = `${contrast}%`;
+    document.getElementById("valHighlights")!.textContent =
+      `${highlights > 0 ? "+" : ""}${highlights}`;
+    document.getElementById("valSaturation")!.textContent = `${saturation}%`;
+    document.getElementById("valOverlay")!.textContent = `${overlay > 0 ? "+" : ""}${overlay}%`;
+    document.getElementById("valDotScale")!.textContent = `${dotScale}%`;
+    document.getElementById("valDarkOpacity")!.textContent = `${darkOpacity}%`;
+
+    const fgColor = (document.getElementById("stdFgColor") as HTMLInputElement).value;
+    const bgColor = (document.getElementById("stdBgColor") as HTMLInputElement).value;
+    document.getElementById("stdFgHex")!.textContent = fgColor;
+    document.getElementById("stdBgHex")!.textContent = bgColor;
+
+    const { moduleCount } = renderQrToCanvas(targetCanvas, {
+      text: buildPayloadString(),
+      mode: activeMode,
+      size: exportSize,
+      fgColor,
+      bgColor,
+      image: uploadedImage,
+      imgZoom: zoom / 100,
+      imgOffsetX: offsetX,
+      imgOffsetY: offsetY,
+      imgRotate: rotate,
+      brightness,
+      contrast,
+      highlights,
+      saturation,
+      bgOverlay: overlay,
+      dotScale: dotScale / 100,
+      dotShape: (document.getElementById("ctrlDotShape") as HTMLSelectElement).value as DotShape,
+      eyeShape: (document.getElementById("ctrlEyeShape") as HTMLSelectElement).value as EyeShape,
+      darkOpacity: darkOpacity / 100,
+      lightOpacity: 0.72,
+      adaptiveTint: (document.getElementById("ctrlAdaptiveTint") as HTMLInputElement).checked,
+    });
+
+    if (metaBadge && targetCanvas === canvas) {
+      metaBadge.textContent = `ECC-H • ${moduleCount}x${moduleCount}`;
+    }
+  }
+
+  // Payload Tab Switching
+  document.querySelectorAll<HTMLButtonElement>(".payload-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".payload-tab").forEach((b) => {
+        b.classList.remove("active", "bg-accent", "text-white");
+        b.classList.add("text-brown-muted");
+      });
+      btn.classList.add("active", "bg-accent", "text-white");
+      btn.classList.remove("text-brown-muted");
+
+      activePayloadTab = btn.dataset.payloadTab || "url";
+      document.querySelectorAll<HTMLElement>(".payload-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.dataset.payloadPanel !== activePayloadTab);
+      });
+      redraw();
+    });
+  });
+
+  // URL Presets
+  document.querySelectorAll<HTMLButtonElement>(".url-preset").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const urlInput = document.getElementById("inputUrl") as HTMLInputElement;
+      if (urlInput && btn.dataset.urlPreset) {
+        urlInput.value = btn.dataset.urlPreset;
+        redraw();
+      }
+    });
+  });
+
+  // Render Mode Switching (Art Blend vs Standard)
+  document.querySelectorAll<HTMLButtonElement>(".render-mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".render-mode-btn").forEach((b) => {
+        b.classList.remove("active", "bg-accent", "text-white");
+        b.classList.add("text-brown-muted");
+      });
+      btn.classList.add("active", "bg-accent", "text-white");
+      btn.classList.remove("text-brown-muted");
+
+      activeMode = (btn.dataset.renderMode as QrMode) || "art";
+      document.getElementById("artControls")?.classList.toggle("hidden", activeMode !== "art");
+      document
+        .getElementById("standardControls")
+        ?.classList.toggle("hidden", activeMode !== "standard");
+      redraw();
+    });
+  });
+
+  // Color Presets
+  const ACTIVE_PRESET_CLASSES = [
+    "active",
+    "bg-accent-soft",
+    "border-amber-eye",
+    "text-amber-eye",
+    "shadow-xs",
+  ];
+  const INACTIVE_PRESET_CLASSES = ["bg-bg-warm", "border-border-warm", "text-brown-dark"];
+
+  function syncActiveColorPreset(fg: string, bg: string) {
+    const currentPair = `${fg.toLowerCase()},${bg.toLowerCase()}`;
+    document.querySelectorAll<HTMLButtonElement>(".color-preset").forEach((btn) => {
+      const isMatch = (btn.dataset.colorPreset || "").toLowerCase() === currentPair;
+      if (isMatch) {
+        btn.classList.remove(...INACTIVE_PRESET_CLASSES);
+        btn.classList.add(...ACTIVE_PRESET_CLASSES);
+      } else {
+        btn.classList.remove(...ACTIVE_PRESET_CLASSES);
+        btn.classList.add(...INACTIVE_PRESET_CLASSES);
+      }
+    });
+  }
+
+  // Color Presets
+  document.querySelectorAll<HTMLButtonElement>(".color-preset").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [fg, bg] = (btn.dataset.colorPreset || "#000000,#ffffff").split(",");
+      (document.getElementById("stdFgColor") as HTMLInputElement).value = fg;
+      (document.getElementById("stdBgColor") as HTMLInputElement).value = bg;
+      syncActiveColorPreset(fg, bg);
+      redraw();
+    });
+  });
+
+  // Sinkronkan juga saat warna diubah manual lewat color picker
+  ["stdFgColor", "stdBgColor"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", () => {
+      const fg = (document.getElementById("stdFgColor") as HTMLInputElement).value;
+      const bg = (document.getElementById("stdBgColor") as HTMLInputElement).value;
+      syncActiveColorPreset(fg, bg);
+    });
+  });
+
+  // Image File Upload
+  document.getElementById("artImageInput")?.addEventListener("change", (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        uploadedImage = img;
+        const nameEl = document.getElementById("artFileName");
+        if (nameEl) nameEl.textContent = file.name;
+        redraw();
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Reset Sliders
+  document.getElementById("artResetAllBtn")?.addEventListener("click", () => {
+    (document.getElementById("ctrlZoom") as HTMLInputElement).value = "100";
+    (document.getElementById("ctrlRotate") as HTMLInputElement).value = "0";
+    (document.getElementById("ctrlOffsetX") as HTMLInputElement).value = "0";
+    (document.getElementById("ctrlOffsetY") as HTMLInputElement).value = "0";
+    (document.getElementById("ctrlBrightness") as HTMLInputElement).value = "100";
+    (document.getElementById("ctrlContrast") as HTMLInputElement).value = "105";
+    (document.getElementById("ctrlHighlights") as HTMLInputElement).value = "0";
+    (document.getElementById("ctrlSaturation") as HTMLInputElement).value = "110";
+    (document.getElementById("ctrlOverlay") as HTMLInputElement).value = "0";
+    (document.getElementById("ctrlDotScale") as HTMLInputElement).value = "42";
+    (document.getElementById("ctrlDarkOpacity") as HTMLInputElement).value = "88";
+    redraw();
+  });
+
+  // Live Input Listeners
+  document.querySelectorAll("input, textarea, select").forEach((el) => {
+    if (el.id === "artImageInput" || el.id === "cmdInput") return;
+    el.addEventListener("input", () => redraw());
+    el.addEventListener("change", () => redraw());
+  });
+
+  // High-Res 1024x1024 PNG Export
+  document.getElementById("qrDownloadBtn")?.addEventListener("click", () => {
+    const exportCanvas = document.createElement("canvas");
+    redraw(exportCanvas, 1024);
+    const link = document.createElement("a");
+    link.download = `qr-${activeMode}-${Date.now()}.png`;
+    link.href = exportCanvas.toDataURL("image/png");
+    link.click();
+  });
+
+  // Copy PNG to Clipboard
+  document.getElementById("qrCopyBtn")?.addEventListener("click", () => {
+    const exportCanvas = document.createElement("canvas");
+    redraw(exportCanvas, 1024);
+    exportCanvas.toBlob(async (blob) => {
+      if (!blob) return;
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        const label = document.getElementById("qrCopyLabel");
+        if (label) {
+          label.textContent = "COPIED!";
+          setTimeout(() => (label.textContent = "COPY IMAGE"), 1800);
+        }
+      } catch {}
+    });
+  });
+
+  // Init
+  createDefaultArtwork().then((img) => {
+    uploadedImage = img;
+    redraw();
+  });
+</script>
