@@ -5,13 +5,7 @@ import GitHubTelemetry from "../components/GitHubTelemetry.astro";
 import Navbar from "../components/Navbar.astro";
 import Hero from "../components/Hero.astro";
 import Footer from "../components/Footer.astro";
-import {
-  experiences,
-  services,
-  showcaseItems,
-  techStack,
-  hobbies,
-} from "../data/portofolio";
+import { experiences, services, showcaseItems, techStack, hobbies } from "../data/portofolio";
 
 const badgeStyles = {
   Project: {
@@ -27,6 +21,25 @@ const badgeStyles = {
     icon: "fa-solid fa-id-card",
   },
 };
+
+const educations = [
+  {
+    institution: "Politeknik Negeri Cilacap",
+    degree: "Diploma III in Informatics Engineering — Cum Laude",
+    period: "2021 - 2024",
+    badge: "GPA 3.75 / 4.00",
+    description:
+      "Developed a foundation in software development, database management, and information technology. Active member of the Programmer and English Clubs. Earned Bronze and Silver Certificates in the Cisco NetAcad Riders competitions (2023 & 2024).",
+  },
+  {
+    institution: "SMK Negeri 1 Gombong",
+    degree: "Computer and Network Engineering (TKJ)",
+    period: "2018 - 2021",
+    badge: null,
+    description:
+      "Built foundational knowledge in computer networking, network administration, server configuration, and hardware troubleshooting. Gained practical experience in configuring and maintaining network infrastructure.",
+  },
+];
 ---
 
 <BaseLayout title="Yog's Web Portfolio">
@@ -45,18 +58,15 @@ const badgeStyles = {
           href="https://technomedic.id"
           target="_blank"
           rel="noopener"
-          class="text-brown-dark font-bold no-underline border-b-[1.5px] border-dashed border-accent hover:text-accent transition-colors"
-        >
+          class="text-brown-dark font-bold no-underline border-b-[1.5px] border-dashed border-accent hover:text-accent transition-colors">
           PT Indo Techno Medic
         </a>{" "}
-        and an <strong>Information Technology</strong> graduate from Politeknik
-        Negeri Cilacap. With a strong foundation in <strong>Networking</strong>{" "}
-        and <strong>Cybersecurity</strong>, I specialize in building and
-        optimizing multi-user{" "}
-        <strong>Hospital Management Systems (SIMRS)</strong>, handling API
-        integrations, and leading on-site technical rollouts and user training
-        for partner hospitals—bringing a practical, security-first mindset
-        backed by hands-on experience in application security auditing.
+        and an <strong>Information Technology</strong> graduate from Politeknik Negeri Cilacap. With
+        a strong foundation in <strong>Networking</strong> and <strong>Cybersecurity</strong>, I
+        specialize in building and optimizing multi-user{" "}
+        <strong>Hospital Management Systems (SIMRS)</strong>, handling API integrations, and leading
+        on-site technical rollouts and user training for partner hospitals—bringing a practical,
+        security-first mindset backed by hands-on experience in application security auditing.
       </p>
     </div>
   </section>
@@ -75,17 +85,14 @@ const badgeStyles = {
             {experiences.map((exp) => (
               <div class="relative before:content-[''] before:absolute before:-left-[31px] before:top-1.5 before:w-3 before:h-3 before:rounded-full before:bg-accent before:border-[3px] before:border-bg-main before:ring-2 before:ring-accent">
                 <div class="flex flex-wrap justify-between items-baseline gap-2">
-                  <h6 class="font-bold text-base uppercase text-brown-dark mb-0">
-                    {exp.role}
-                  </h6>
+                  <h6 class="font-bold text-base uppercase text-brown-dark mb-0">{exp.role}</h6>
                   <span
                     class:list={[
                       "text-[0.72rem] font-bold px-2.5 py-0.5 rounded-full",
                       exp.isCurrent
                         ? "bg-accent-soft text-accent"
                         : "bg-bg-warm text-brown-muted border border-border-warm",
-                    ]}
-                  >
+                    ]}>
                     {exp.period}
                   </span>
                 </div>
@@ -93,44 +100,45 @@ const badgeStyles = {
                   class:list={[
                     "font-bold block mt-1 text-sm",
                     exp.isCurrent ? "text-accent" : "text-brown-muted",
-                  ]}
-                >
+                  ]}>
                   {exp.company}
                 </small>
-                <p class="text-brown-muted mt-2 mb-0 text-[0.95rem]">
-                  {exp.description}
-                </p>
+                <p class="text-brown-muted mt-2 mb-0 text-[0.95rem]">{exp.description}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <!-- Education -->
+        <!-- Education (Unified Timeline Style) -->
         <div class="lg:col-span-5 reveal-up" data-delay="120">
           <h2 class="section-title font-extrabold text-[1.65rem] uppercase tracking-[1.8px] text-brown-dark mb-8">
             Education
           </h2>
 
-          <div class="bg-bg-warm border border-border-warm border-l-4 border-l-accent p-6 rounded-2xl mt-4">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[0.72rem] font-bold px-2.5 py-0.5 rounded-full bg-accent-soft text-accent">
-                2021 - 2024
-              </span>
-              <span class="text-[0.72rem] font-bold text-brown-dark bg-bg-card border border-border-warm px-2.5 py-0.5 rounded-full">
-                GPA 3.75 / 4.00
-              </span>
-            </div>
-            <h6 class="font-bold text-base text-brown-dark mb-1">
-              Politeknik Negeri Cilacap
-            </h6>
-            <p class="text-accent font-bold text-sm mb-2">
-              D3 Information Technology • Cum Laude
-            </p>
-            <p class="text-brown-muted text-[0.95rem] mb-0">
-              Active member of the Programmer and English Clubs. Awarded Bronze
-              & Silver Certificates in the Cisco NetAcad Riders competitions
-              (2023 & 2024).
-            </p>
+          <div class="border-l-2 border-border-warm pl-6 mt-4 space-y-8">
+            {educations.map((edu) => (
+              <div class="relative before:content-[''] before:absolute before:-left-[31px] before:top-1.5 before:w-3 before:h-3 before:rounded-full before:bg-accent before:border-[3px] before:border-bg-main before:ring-2 before:ring-accent">
+                <div class="flex flex-wrap justify-between items-baseline gap-2">
+                  <h6 class="font-bold text-base uppercase text-brown-dark mb-0">
+                    {edu.institution}
+                  </h6>
+                  <span class="text-[0.72rem] font-bold px-2.5 py-0.5 rounded-full bg-bg-warm text-brown-muted border border-border-warm">
+                    {edu.period}
+                  </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                  <small class="font-bold text-sm text-accent">{edu.degree}</small>
+                  {edu.badge && (
+                    <span class="font-mono text-[0.68rem] font-bold text-brown-dark bg-bg-warm border border-border-warm px-2 py-0.5 rounded-md">
+                      {edu.badge}
+                    </span>
+                  )}
+                </div>
+
+                <p class="text-brown-muted mt-2 mb-0 text-[0.95rem]">{edu.description}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -145,24 +153,18 @@ const badgeStyles = {
           What I Do
         </h2>
         <p class="text-brown-muted">
-          Bridging clinical and operational needs with dependable web
-          engineering
+          Bridging clinical and operational needs with dependable web engineering
         </p>
       </div>
 
       <div class="flex flex-wrap justify-center gap-6">
         {services.map((srv) => (
-          <div
-            class="w-full md:w-[calc(33.333%-1rem)] reveal-up"
-            data-delay={srv.delay}
-          >
+          <div class="w-full md:w-[calc(33.333%-1rem)] reveal-up" data-delay={srv.delay}>
             <div class="group h-full bg-bg-card border border-border-warm rounded-2xl p-6 text-center transition-all duration-300 hover:-translate-y-1.5 hover:border-accent hover:shadow-xl">
               <div class="w-[54px] h-[54px] mx-auto mb-4 rounded-[14px] bg-accent-soft text-accent inline-flex items-center justify-center transition-colors duration-300 group-hover:bg-accent group-hover:text-white">
                 <i class={`${srv.icon} text-xl`}></i>
               </div>
-              <h5 class="font-bold text-lg text-brown-dark mb-2">
-                {srv.title}
-              </h5>
+              <h5 class="font-bold text-lg text-brown-dark mb-2">{srv.title}</h5>
               <p class="text-brown-muted text-sm mb-0">{srv.description}</p>
             </div>
           </div>
@@ -179,8 +181,7 @@ const badgeStyles = {
           Showcase
         </h2>
         <p class="text-brown-muted">
-          A curated selection of my professional milestones, projects, and
-          credentials.
+          A curated selection of my professional milestones, projects, and credentials.
         </p>
       </div>
 
@@ -203,16 +204,11 @@ const badgeStyles = {
                     class:list={[
                       "inline-block text-[0.7rem] font-bold px-2.5 py-1 rounded-md tracking-wide mb-2",
                       badge.class,
-                    ]}
-                  >
+                    ]}>
                     <i class={`${badge.icon} mr-1`}></i> {item.type}
                   </span>
-                  <h6 class="font-bold text-base text-brown-dark mb-1">
-                    {item.title}
-                  </h6>
-                  <p class="text-brown-muted text-sm mb-0">
-                    {item.description}
-                  </p>
+                  <h6 class="font-bold text-base text-brown-dark mb-1">{item.title}</h6>
+                  <p class="text-brown-muted text-sm mb-0">{item.description}</p>
                 </div>
               </div>
             </div>
@@ -237,9 +233,7 @@ const badgeStyles = {
         {techStack.map((tech) => (
           <div class="py-5 px-2.5 bg-bg-card rounded-xl border border-border-warm transition-all duration-300 hover:border-accent hover:-translate-y-1 hover:shadow-md">
             <i class={`${tech.icon} text-[2.6rem] block mb-2.5`}></i>
-            <p class="font-bold text-sm tracking-wide text-brown-dark mb-0">
-              {tech.name}
-            </p>
+            <p class="font-bold text-sm tracking-wide text-brown-dark mb-0">{tech.name}</p>
           </div>
         ))}
       </div>
@@ -254,8 +248,7 @@ const badgeStyles = {
           Beyond Coding
         </h2>
         <p class="text-brown-muted mb-12">
-          When I'm away from the terminal, you'll usually find me exploring
-          these:
+          When I'm away from the terminal, you'll usually find me exploring these:
         </p>
       </div>
 
@@ -266,9 +259,7 @@ const badgeStyles = {
               <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-bg-card border border-border-warm text-accent inline-flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
                 <i class={`${hobby.icon} text-xl`}></i>
               </div>
-              <h6 class="font-bold text-base text-brown-dark mb-2">
-                {hobby.title}
-              </h6>
+              <h6 class="font-bold text-base text-brown-dark mb-2">{hobby.title}</h6>
               <p class="text-brown-muted text-sm mb-0">{hobby.description}</p>
             </div>
           </div>
@@ -284,22 +275,19 @@ const badgeStyles = {
         Let's Connect
       </h2>
       <p class="text-brown-muted mb-3">
-        Have a project in mind, want to discuss web systems, or just want to say
-        hello?
+        Have a project in mind, want to discuss web systems, or just want to say hello?
         <br />
         Reach out through any of the channels below.
       </p>
 
       <p class="text-brown-muted mb-6">
-        <i class="fa-solid fa-location-dot mr-2 text-accent"></i>Kebumen,
-        Central Java, Indonesia
+        <i class="fa-solid fa-location-dot mr-2 text-accent"></i>Kebumen, Central Java, Indonesia
       </p>
 
       <div class="flex justify-center flex-wrap gap-3 mb-10">
         <a
           href="mailto:narindrayogipradana@gmail.com"
-          class="inline-flex items-center px-6 py-2 rounded-full text-sm font-semibold bg-brown-dark text-white dark:bg-accent dark:text-[#181413] border-[1.5px] border-brown-dark dark:border-accent hover:bg-accent hover:border-accent transition-all duration-300 hover:-translate-y-0.5"
-        >
+          class="inline-flex items-center px-6 py-2 rounded-full text-sm font-semibold bg-brown-dark text-white dark:bg-accent dark:text-[#181413] border-[1.5px] border-brown-dark dark:border-accent hover:bg-accent hover:border-accent transition-all duration-300 hover:-translate-y-0.5">
           <i class="fa-solid fa-envelope mr-2"></i>Email
         </a>
 
@@ -307,8 +295,7 @@ const badgeStyles = {
           href="https://linkedin.com/in/narindra-yogi"
           target="_blank"
           rel="noopener"
-          class="inline-flex items-center px-6 py-2 rounded-full text-sm font-semibold bg-transparent text-brown-dark border-[1.5px] border-[#d5cbc3] dark:border-[#423734] hover:bg-brown-dark hover:border-brown-dark hover:text-white dark:hover:bg-accent-soft dark:hover:border-accent dark:hover:text-brown-dark transition-all duration-300 hover:-translate-y-0.5"
-        >
+          class="inline-flex items-center px-6 py-2 rounded-full text-sm font-semibold bg-transparent text-brown-dark border-[1.5px] border-[#d5cbc3] dark:border-[#423734] hover:bg-brown-dark hover:border-brown-dark hover:text-white dark:hover:bg-accent-soft dark:hover:border-accent dark:hover:text-brown-dark transition-all duration-300 hover:-translate-y-0.5">
           <i class="fa-brands fa-linkedin mr-2"></i>LinkedIn
         </a>
 
@@ -316,8 +303,7 @@ const badgeStyles = {
           href="https://discordapp.com/users/450547182131478530"
           target="_blank"
           rel="noopener"
-          class="inline-flex items-center px-6 py-2 rounded-full text-sm font-semibold bg-transparent text-brown-dark border-[1.5px] border-[#d5cbc3] dark:border-[#423734] hover:bg-brown-dark hover:border-brown-dark hover:text-white dark:hover:bg-accent-soft dark:hover:border-accent dark:hover:text-brown-dark transition-all duration-300 hover:-translate-y-0.5"
-        >
+          class="inline-flex items-center px-6 py-2 rounded-full text-sm font-semibold bg-transparent text-brown-dark border-[1.5px] border-[#d5cbc3] dark:border-[#423734] hover:bg-brown-dark hover:border-brown-dark hover:text-white dark:hover:bg-accent-soft dark:hover:border-accent dark:hover:text-brown-dark transition-all duration-300 hover:-translate-y-0.5">
           <i class="fa-brands fa-discord mr-2"></i>Discord
         </a>
       </div>
@@ -326,10 +312,7 @@ const badgeStyles = {
         <div class="bg-bg-card border border-border-warm p-6 sm:p-10 rounded-2xl shadow-sm">
           <form action="https://formspree.io/f/mdabvlwe" method="POST">
             <div class="mb-4">
-              <label
-                for="name"
-                class="block font-bold text-sm text-brown-dark mb-1.5"
-              >
+              <label for="name" class="block font-bold text-sm text-brown-dark mb-1.5">
                 Name
               </label>
               <input
@@ -343,10 +326,7 @@ const badgeStyles = {
             </div>
 
             <div class="mb-4">
-              <label
-                for="email"
-                class="block font-bold text-sm text-brown-dark mb-1.5"
-              >
+              <label for="email" class="block font-bold text-sm text-brown-dark mb-1.5">
                 Email Address
               </label>
               <input
@@ -360,10 +340,7 @@ const badgeStyles = {
             </div>
 
             <div class="mb-6">
-              <label
-                for="message"
-                class="block font-bold text-sm text-brown-dark mb-1.5"
-              >
+              <label for="message" class="block font-bold text-sm text-brown-dark mb-1.5">
                 Message
               </label>
               <textarea
@@ -372,15 +349,13 @@ const badgeStyles = {
                 rows="4"
                 placeholder="Hi Yogi, let's collaborate!"
                 required
-                class="w-full rounded-xl border border-[#ded5ce] dark:border-[#3a302d] bg-white dark:bg-[#1b1615] px-3.5 py-2.5 text-sm text-brown-dark placeholder:text-brown-muted/60 focus:outline-none focus:border-accent focus:ring-3 focus:ring-accent-soft"
-              ></textarea>
+                class="w-full rounded-xl border border-[#ded5ce] dark:border-[#3a302d] bg-white dark:bg-[#1b1615] px-3.5 py-2.5 text-sm text-brown-dark placeholder:text-brown-muted/60 focus:outline-none focus:border-accent focus:ring-3 focus:ring-accent-soft"></textarea>
             </div>
 
             <div class="text-center">
               <button
                 type="submit"
-                class="w-full sm:w-auto px-8 py-2.5 rounded-full text-sm font-semibold bg-accent text-white border-[1.5px] border-accent hover:bg-accent-hover hover:border-accent-hover transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
-              >
+                class="w-full sm:w-auto px-8 py-2.5 rounded-full text-sm font-semibold bg-accent text-white border-[1.5px] border-accent hover:bg-accent-hover hover:border-accent-hover transition-all duration-300 hover:-translate-y-0.5 cursor-pointer">
                 Send Message <i class="fa-solid fa-paper-plane ml-2"></i>
               </button>
             </div>
