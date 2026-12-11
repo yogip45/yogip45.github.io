@@ -5,7 +5,14 @@ import GitHubTelemetry from "../components/GitHubTelemetry.astro";
 import Navbar from "../components/Navbar.astro";
 import Hero from "../components/Hero.astro";
 import Footer from "../components/Footer.astro";
-import { experiences, services, showcaseItems, techStack, hobbies } from "../data/portofolio";
+import {
+  experiences,
+  educations,
+  services,
+  showcaseItems,
+  techStack,
+  hobbies,
+} from "../data/portofolio";
 
 const badgeStyles = {
   Project: {
@@ -21,25 +28,6 @@ const badgeStyles = {
     icon: "fa-solid fa-id-card",
   },
 };
-
-const educations = [
-  {
-    institution: "Politeknik Negeri Cilacap",
-    degree: "Diploma III in Informatics Engineering - Cum Laude",
-    period: "2021 - 2024",
-    badge: "GPA 3.75 / 4.00",
-    description:
-      "Developed a foundation in software development, database management, and information technology. Active member of the Programmer and English Clubs. Earned Bronze and Silver Certificates in the Cisco NetAcad Riders competitions (2023 & 2024).",
-  },
-  {
-    institution: "SMK Negeri 1 Gombong",
-    degree: "Computer and Network Engineering (TKJ)",
-    period: "2018 - 2021",
-    badge: null,
-    description:
-      "Built foundational knowledge in computer networking, network administration, server configuration, and hardware troubleshooting. Gained practical experience in configuring and maintaining network infrastructure.",
-  },
-];
 ---
 
 <BaseLayout title="Yog's Web Portfolio">

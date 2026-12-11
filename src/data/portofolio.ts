@@ -5,23 +5,41 @@ export const experiences = [
     isCurrent: true,
     company: "PT Indo Techno Medic",
     description:
-      "Developing, refactoring, and maintaining web-based SIMRS and E-Pasien modules. Responsible for multi-user access logic, database query optimization, REST API integrations, on-site hospital deployment, and conducting train-the-trainer sessions for medical and administrative staff.",
+      "Developing and maintaining Technomedic SIMRS, a web-based Hospital Information Management System. Responsible for developing and enhancing application modules, implementing multi-user access control, optimizing PostgreSQL queries, integrating external APIs, and resolving production issues. Also involved in on-site hospital implementations, system configuration, end-user training, and technical support during system rollouts.",
   },
   {
-    role: "Cyber Security Engineer (Intern)",
+    role: "Cyber Security Engineer (Trainee)",
     period: "Feb - Jun 2024",
     isCurrent: false,
-    company: "Gama Multi Group",
+    company: "PT Gama Multi Usaha Mandiri",
     description:
-      "Executed security audits and penetration testing on government web applications to identify, document, and mitigate critical vulnerabilities.",
+      "Participated in the Kampus Merdeka Cyber Security Blue Team program, gaining hands-on experience in security monitoring, vulnerability assessment, incident analysis, and defensive security practices.",
   },
   {
-    role: "Fullstack Web Developer (Intern)",
+    role: "Web Developer (Intern)",
     period: "Aug - Dec 2023",
     isCurrent: false,
-    company: "Diskominfo Kebumen",
+    company: "Dinas Komunikasi dan Informatika Kabupaten Kebumen",
     description:
-      "Built a full-stack Waste Bank Management system using CodeIgniter 3, digitalizing waste records and automating village-level reporting workflows.",
+      "Developed a web-based Waste Bank Management System using CodeIgniter 3 and MySQL. Built application features to digitize waste collection records, manage transactions, and simplify administrative reporting workflows.",
+  },
+];
+export const educations = [
+  {
+    institution: "Politeknik Negeri Cilacap",
+    degree: "Diploma III in Informatics Engineering - Cum Laude",
+    period: "2021 - 2024",
+    badge: "GPA 3.75 / 4.00",
+    description:
+      "Developed a foundation in software development, database management, and information technology. Active member of the Programmer and English Clubs. Earned Bronze and Silver Certificates in the Cisco NetAcad Riders competitions (2023 & 2024).",
+  },
+  {
+    institution: "SMK Negeri 1 Gombong",
+    degree: "Computer and Network Engineering (TKJ)",
+    period: "2018 - 2021",
+    badge: null,
+    description:
+      "Built foundational knowledge in computer networking, network administration, server configuration, and hardware troubleshooting. Gained practical experience in configuring and maintaining network infrastructure.",
   },
 ];
 
@@ -78,8 +96,7 @@ export const showcaseItems = [
     alt: "Waste Bank Management",
     type: "Project" as const,
     title: "Waste Bank Management",
-    description:
-      "Fullstack CodeIgniter 3 application developed for Diskominfo Kebumen.",
+    description: "Fullstack CodeIgniter 3 application developed for Diskominfo Kebumen.",
     delay: 80,
   },
   {
