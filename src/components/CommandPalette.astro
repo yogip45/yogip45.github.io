@@ -1,4 +1,12 @@
-<!-- Tactical Command Palette (Trigger: "/" or "Ctrl+K") -->
+<button
+  type="button"
+  id="cmdFloatingTrigger"
+  aria-label="Open Command Palette"
+  title="Command Center"
+  class="lg:hidden fixed bottom-5 left-5 z-[1050] inline-flex items-center gap-2 py-2.5 px-3.5 rounded-xl bg-[#1e1917]/95 text-[#f2ece9] border border-amber-eye/50 shadow-xl backdrop-blur-md font-mono text-xs font-bold tracking-wider transition-all duration-200 hover:border-amber-eye active:scale-95 cursor-pointer">
+  <span class="text-amber-eye">&gt;_</span>
+  <span>CMD</span>
+</button>
 <div
   id="cmdPaletteOverlay"
   role="dialog"
@@ -383,11 +391,13 @@
     closePalette();
     cmd.action();
   }
+  const floatingTrigger = document.getElementById("cmdFloatingTrigger");
 
   function openPalette() {
     if (!overlay || !input) return;
     overlay.classList.remove("hidden");
     overlay.classList.add("flex");
+    floatingTrigger?.classList.add("opacity-0", "pointer-events-none", "scale-90");
     input.value = "";
     selectedIndex = 0;
     renderCommands("");
@@ -398,7 +408,9 @@
     if (!overlay) return;
     overlay.classList.add("hidden");
     overlay.classList.remove("flex");
+    floatingTrigger?.classList.remove("opacity-0", "pointer-events-none", "scale-90");
   }
+  floatingTrigger?.addEventListener("click", openPalette);
 
   const isPaletteOpen = () => overlay && !overlay.classList.contains("hidden");
 
