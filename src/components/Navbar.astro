@@ -13,19 +13,14 @@ const navItems = [
 
 <nav
   id="mainNavbar"
-  class="fixed top-0 inset-x-0 z-40 py-4 transition-all duration-300 backdrop-blur-md bg-white/85 dark:bg-[#181413]/85 border-b border-transparent"
->
+  class="fixed top-0 inset-x-0 z-40 py-4 transition-all duration-300 backdrop-blur-md bg-white/85 dark:bg-[#181413]/85 border-b border-transparent">
   <!-- Top Reading Progress Bar -->
   <div
     id="scrollProgress"
-    class="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-accent to-amber-eye transition-[width] duration-100 ease-linear"
-  ></div>
+    class="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-accent to-amber-eye transition-[width] duration-100 ease-linear"></div>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between">
-    <a
-      href="#home"
-      class="text-brown-dark font-bold tracking-wider text-xl no-underline"
-    >
+    <a href="#home" class="text-brown-dark font-bold tracking-wider text-xl no-underline">
       YOG<span class="text-amber-eye">.</span>
     </a>
 
@@ -35,23 +30,20 @@ const navItems = [
       id="mobileMenuBtn"
       aria-label="Toggle navigation"
       aria-expanded="false"
-      class="lg:hidden p-2 text-brown-dark focus:outline-none cursor-pointer"
-    >
+      class="lg:hidden p-2 text-brown-dark focus:outline-none cursor-pointer">
       <i class="fa-solid fa-bars-staggered text-lg"></i>
     </button>
 
     <!-- Nav Links -->
     <div
       id="navbarNav"
-      class="hidden lg:flex w-full lg:w-auto flex-col lg:flex-row items-center gap-1 lg:gap-1 pt-4 lg:pt-0"
-    >
+      class="hidden lg:flex w-full lg:w-auto flex-col lg:flex-row items-center gap-1 lg:gap-1 pt-4 lg:pt-0">
       <ul class="flex flex-col lg:flex-row items-center gap-1 lg:gap-0.5 text-center list-none m-0 p-0">
         {navItems.map((item) => (
           <li>
             <a
               href={item.href}
-              class="nav-link relative block px-3 py-2 text-[0.78rem] font-bold tracking-[1.3px] text-brown-mid hover:text-accent transition-colors duration-200 after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:h-[2px] after:w-0 after:bg-accent after:transition-all after:duration-300 hover:after:w-[55%]"
-            >
+              class="nav-link relative block px-3 py-2 text-[0.78rem] font-bold tracking-[1.3px] text-brown-mid hover:text-accent transition-colors duration-200 after:content-[''] after:absolute after:bottom-1 after:left-1/2 after:-translate-x-1/2 after:h-[2px] after:w-0 after:bg-accent after:transition-all after:duration-300 hover:after:w-[55%]">
               {item.label}
             </a>
           </li>
@@ -62,11 +54,10 @@ const navItems = [
           type="button"
           onclick="window.dispatchEvent(new Event('open-command-palette'))"
           title="Quick Command (/)"
-          class="bg-bg-warm text-brown-muted border-border-warm hover:border-accent hover:text-accent inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[0.74rem] font-semibold transition-colors"
-        >
+          class="bg-bg-warm text-brown-muted border-border-warm hover:border-accent hover:text-accent inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[0.74rem] font-semibold transition-colors">
           <span>Open Command</span>
           <kbd class="bg-bg-main border-border-warm text-brown-dark rounded border px-1.5 py-0.2 text-[0.68rem]">
-            /
+            Ctrl + K
           </kbd>
         </button>
       </div>
@@ -124,9 +115,7 @@ const navItems = [
     // Active Link Highlight
     const offset = 150;
     if (scrollPos + winHeight >= docHeight - 50) {
-      navLinks.forEach((l) =>
-        l.classList.remove("!text-accent", "after:!w-[55%]"),
-      );
+      navLinks.forEach((l) => l.classList.remove("!text-accent", "after:!w-[55%]"));
       document
         .querySelector('.nav-link[href="#contact"]')
         ?.classList.add("!text-accent", "after:!w-[55%]");
@@ -142,9 +131,7 @@ const navItems = [
       const top = target.offsetTop;
       const height = target.offsetHeight;
       if (top <= scrollPos + offset && top + height > scrollPos + offset) {
-        navLinks.forEach((l) =>
-          l.classList.remove("!text-accent", "after:!w-[55%]"),
-        );
+        navLinks.forEach((l) => l.classList.remove("!text-accent", "after:!w-[55%]"));
         link.classList.add("!text-accent", "after:!w-[55%]");
       }
     });

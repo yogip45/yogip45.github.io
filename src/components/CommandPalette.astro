@@ -4,7 +4,7 @@
   role="dialog"
   aria-modal="true"
   aria-labelledby="cmdPaletteLabel"
-  class="fixed inset-0 z-[1080] hidden items-start justify-center bg-[#120e0d]/70 px-4 pt-[12vh] backdrop-blur-sm transition-opacity duration-200">
+  class="fixed inset-0 z-[1080] hidden items-start justify-center bg-[#120e0d]/70 px-4 pt-[10vh] sm:pt-[12vh] backdrop-blur-sm transition-opacity duration-200">
   <div
     id="cmdPaletteDialog"
     class="bg-bg-card text-brown-dark border-border-warm relative w-full max-w-[540px] overflow-hidden rounded-xl border shadow-2xl">
@@ -27,9 +27,14 @@
         placeholder="Type a command or search..."
         class="text-brown-dark placeholder:text-brown-muted/70 w-full bg-transparent font-sans text-sm focus:outline-none"
       />
-      <kbd class="text-brown-muted bg-bg-main border-border-warm hidden rounded border px-1.5 py-0.5 font-mono text-[0.68rem] sm:inline-block">
-        ESC
-      </kbd>
+      <button
+        type="button"
+        id="cmdCloseBtn"
+        aria-label="Close command palette"
+        class="text-brown-muted bg-bg-main border-border-warm hover:border-accent hover:text-brown-dark rounded border px-2 py-0.5 font-mono text-[0.68rem] cursor-pointer transition-colors">
+        <span class="hidden sm:inline">ESC</span>
+        <span class="sm:hidden">✕</span>
+      </button>
     </div>
 
     <!-- Command List -->
@@ -38,11 +43,11 @@
     <!-- Footer Hints -->
     <div class="border-border-warm bg-bg-warm/50 text-brown-muted flex items-center justify-between border-t px-4 py-2 font-mono text-[0.68rem]">
       <div class="flex items-center gap-3">
-        <span>
+        <span class="hidden sm:inline">
           <strong class="text-brown-dark">↑↓</strong> Navigate
         </span>
         <span>
-          <strong class="text-brown-dark">↵</strong> Execute
+          <strong class="text-brown-dark">Tap / ↵</strong> Execute
         </span>
       </div>
       <span>Command Center</span>
@@ -69,6 +74,7 @@
 
   const overlay = document.getElementById("cmdPaletteOverlay");
   const input = document.getElementById("cmdSearchInput") as HTMLInputElement | null;
+  const closeBtn = document.getElementById("cmdCloseBtn");
   const listEl = document.getElementById("cmdResultsList");
   const toastEl = document.getElementById("cmdToast");
 
@@ -130,10 +136,9 @@
       label: "Open Audio Station",
       hint: "/audio-showcase",
       icon: "fa-solid fa-headphones",
-      keywords: "music lastfm scrobble iem gear audio station",
+      keywords: "music lastfm listenbrainz scrobble iem gear audio station",
       action: () => {
-        // document.body.classList.add("page-leaving");
-        setTimeout(() => (window.location.href = "/audio-showcase"), 220);
+        setTimeout(() => (window.location.href = "/audio-showcase"), 120);
       },
     },
     {
@@ -260,8 +265,7 @@
       icon: "fa-solid fa-satellite",
       keywords: "now status log current focus field notes",
       action: () => {
-        // document.body.classList.add("page-leaving");
-        setTimeout(() => (window.location.href = "/now"), 220);
+        setTimeout(() => (window.location.href = "/now"), 120);
       },
     },
     {
@@ -273,10 +277,53 @@
       keywords: "qr code generator art blend halftone image barcode",
       action: () => {
         document.body.classList.add("page-leaving");
-        setTimeout(() => (window.location.href = "/qr-generator"), 220);
+        setTimeout(() => (window.location.href = "/qr-generator"), 120);
       },
     },
   ];
+
+  // Update highlight tanpa menghancurkan DOM tombol (mencegah click/tap batal!)
+  function updateSelectionUI(scrollIntoView = false) {
+    if (!listEl) return;
+    const buttons = listEl.querySelectorAll<HTMLButtonElement>(".cmd-item");
+
+    buttons.forEach((btn, idx) => {
+      const isActive = idx === selectedIndex;
+      const isSecret = btn.dataset.secret === "true";
+      const iconBox = btn.querySelector<HTMLElement>("[data-cmd-icon]");
+      const groupEl = btn.querySelector<HTMLElement>("[data-cmd-group]");
+      const hintEl = btn.querySelector<HTMLElement>("[data-cmd-hint]");
+
+      btn.classList.toggle("bg-accent", isActive);
+      btn.classList.toggle("text-white", isActive);
+      btn.classList.toggle("text-brown-dark", !isActive);
+      btn.classList.toggle("hover:bg-bg-warm", !isActive);
+
+      if (iconBox) {
+        iconBox.className = `inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs ${
+          isActive
+            ? "bg-white/20 text-white"
+            : isSecret
+              ? "bg-amber-eye/15 text-amber-eye"
+              : "bg-bg-warm text-accent border-border-warm border"
+        }`;
+      }
+      if (groupEl) {
+        groupEl.className = `font-mono text-[0.65rem] ${
+          isActive ? "text-white/80" : "text-brown-muted"
+        }`;
+      }
+      if (hintEl) {
+        hintEl.className = `shrink-0 font-mono text-[0.7rem] ${
+          isActive ? "text-white/90" : "text-brown-muted"
+        }`;
+      }
+    });
+
+    if (scrollIntoView && buttons[selectedIndex]) {
+      buttons[selectedIndex].scrollIntoView({ block: "nearest" });
+    }
+  }
 
   function renderCommands(query = "") {
     if (!listEl) return;
@@ -303,53 +350,31 @@
     }
 
     listEl.innerHTML = filteredCommands
-      .map((cmd, idx) => {
-        const isActive = idx === selectedIndex;
-        return `
+      .map(
+        (cmd, idx) => `
           <button
             type="button"
             data-cmd-idx="${idx}"
-            class="cmd-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-              isActive ? "bg-accent text-white" : "text-brown-dark hover:bg-bg-warm"
-            }"
+            data-secret="${cmd.secret ? "true" : "false"}"
+            class="cmd-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors text-brown-dark hover:bg-bg-warm"
           >
-            <div class="flex min-w-0 items-center gap-3">
-              <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs ${
-                isActive
-                  ? "bg-white/20 text-white"
-                  : cmd.secret
-                    ? "bg-amber-eye/15 text-amber-eye"
-                    : "bg-bg-warm text-accent border-border-warm border"
-              }">
+            <div class="flex min-w-0 items-center gap-3 pointer-events-none">
+              <span data-cmd-icon class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs">
                 <i class="${cmd.icon}"></i>
               </span>
               <div class="truncate">
                 <div class="truncate text-sm font-semibold">${cmd.label}</div>
-                <div class="font-mono text-[0.65rem] ${
-                  isActive ? "text-white/80" : "text-brown-muted"
-                }">
-                  ${cmd.group}
-                </div>
+                <div data-cmd-group class="font-mono text-[0.65rem]">${cmd.group}</div>
               </div>
             </div>
-            <span class="shrink-0 font-mono text-[0.7rem] ${
-              isActive ? "text-white/90" : "text-brown-muted"
-            }">
+            <span data-cmd-hint class="shrink-0 font-mono text-[0.7rem] pointer-events-none">
               ${cmd.hint}
             </span>
-          </button>`;
-      })
+          </button>`,
+      )
       .join("");
 
-    listEl.querySelectorAll<HTMLButtonElement>(".cmd-item").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        executeCommand(Number(btn.dataset.cmdIdx));
-      });
-      btn.addEventListener("mouseenter", () => {
-        selectedIndex = Number(btn.dataset.cmdIdx);
-        renderCommands(input?.value || "");
-      });
-    });
+    updateSelectionUI(false);
   }
 
   function executeCommand(idx: number) {
@@ -377,20 +402,38 @@
 
   const isPaletteOpen = () => overlay && !overlay.classList.contains("hidden");
 
+  // Event delegation: klik / tap langsung dieksekusi tanpa terganggu re-render
+  listEl?.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(".cmd-item");
+    if (!btn) return;
+    e.preventDefault();
+    executeCommand(Number(btn.dataset.cmdIdx));
+  });
+
+  // Hover hanya untuk pointer mouse (bukan touch di HP)
+  listEl?.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(".cmd-item");
+    if (!btn) return;
+    const idx = Number(btn.dataset.cmdIdx);
+    if (idx !== selectedIndex) {
+      selectedIndex = idx;
+      updateSelectionUI(false);
+    }
+  });
+
   document.addEventListener("keydown", (e) => {
     const target = e.target as HTMLElement | null;
     const isTypingField =
       target &&
       (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
 
-    // Trigger "/" saat tidak sedang mengetik di form input
     if (e.key === "/" && !isTypingField && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       isPaletteOpen() ? closePalette() : openPalette();
       return;
     }
 
-    // Alternatif Ctrl+K / Cmd+K
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       isPaletteOpen() ? closePalette() : openPalette();
@@ -406,15 +449,13 @@
       e.preventDefault();
       if (filteredCommands.length) {
         selectedIndex = (selectedIndex + 1) % filteredCommands.length;
-        renderCommands(input?.value || "");
-        listEl?.children[selectedIndex]?.scrollIntoView({ block: "nearest" });
+        updateSelectionUI(true);
       }
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       if (filteredCommands.length) {
         selectedIndex = (selectedIndex - 1 + filteredCommands.length) % filteredCommands.length;
-        renderCommands(input?.value || "");
-        listEl?.children[selectedIndex]?.scrollIntoView({ block: "nearest" });
+        updateSelectionUI(true);
       }
     } else if (e.key === "Enter") {
       e.preventDefault();
@@ -426,6 +467,8 @@
     selectedIndex = 0;
     renderCommands(input.value);
   });
+
+  closeBtn?.addEventListener("click", closePalette);
 
   overlay?.addEventListener("click", (e) => {
     if (e.target === overlay) closePalette();
