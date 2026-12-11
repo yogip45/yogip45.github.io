@@ -1,9 +1,8 @@
 declare const Chart: any;
 
-const API_KEY =
-  import.meta.env.PUBLIC_LASTFM_API_KEY || "800d9d25a04d76a3434ef7a13e823aa1";
-const USER = import.meta.env.PUBLIC_LASTFM_USER || "yogpp";
-const BASE_URL = "https://ws.audioscrobbler.com/2.0/";
+const LB_USER = import.meta.env.PUBLIC_LISTENBRAINZ_USER || "yogip45";
+const LB_BASE = "https://api.listenbrainz.org/1";
+const MB_BASE = "https://musicbrainz.org/ws/2";
 
 let allTracks: any[] = [];
 let currentPage = 1;
@@ -120,7 +119,6 @@ function toggleTrackPreview(
     previewAudio.addEventListener("play", syncPreviewButtons);
   }
 
-  // Toggle play/pause jika URL sama
   if (activePreviewUrl === previewUrl) {
     if (previewAudio.paused) {
       previewAudio.play().catch(() => {});
@@ -130,7 +128,6 @@ function toggleTrackPreview(
     return;
   }
 
-  // Ganti lagu baru
   activePreviewUrl = previewUrl;
   previewAudio.src = previewUrl;
   previewAudio.play().catch(() => {});
@@ -147,17 +144,21 @@ function toggleTrackPreview(
   syncPreviewButtons();
 }
 
-// --- LAST.FM & DEEZER HELPERS ---
-async function fetchLastFm(params: Record<string, string>) {
-  const qs = new URLSearchParams({
-    ...params,
-    user: USER,
-    api_key: API_KEY,
-    format: "json",
-  });
-  const res = await fetch(`${BASE_URL}?${qs.toString()}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+// --- LISTENBRAINZ & MEDIA HELPERS ---
+async function fetchListenBrainz(path: string, params?: Record<string, string>) {
+  const url = new URL(`${LB_BASE}${path}`);
+  if (params) {
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  }
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`LB HTTP ${res.status}`);
   return res.json();
+}
+
+function mapPeriodToLbRange(period: string): string {
+  if (period === "7day") return "week";
+  if (period === "1month") return "month";
+  return "all_time";
 }
 
 function getFallbackAvatar(name: string): string {
@@ -267,7 +268,6 @@ async function getArtistImage(name: string): Promise<string> {
   return getFallbackAvatar(name);
 }
 
-// Mengambil Cover Art + 30s Preview MP3 sekaligus
 async function getTrackMedia(
   trackName: string,
   artistName: string,
@@ -342,20 +342,20 @@ async function getTrackArtwork(
 async function getAlbumArtwork(
   albumName: string,
   artistName: string,
-  lastFmImages?: any[],
+  caaReleaseMbid?: string,
+  caaId?: number,
 ): Promise<string> {
-  if (Array.isArray(lastFmImages)) {
-    const xl =
-      lastFmImages.find((i) => i.size === "extralarge")?.["#text"] ||
-      lastFmImages.find((i) => i.size === "large")?.["#text"];
-    if (xl && !xl.includes("2a96cbd8b46e442fc41c2b86b821562f")) {
-      return xl;
-    }
-  }
-
   const cacheKey = `album:${artistName.toLowerCase()}-${albumName.toLowerCase()}`;
   if (imageCache[cacheKey]) return imageCache[cacheKey];
 
+  // 1. Cover Art Archive dari ListenBrainz jika tersedia
+  if (caaReleaseMbid && caaId) {
+    const caaUrl = `https://coverartarchive.org/release/${caaReleaseMbid}/${caaId}-500.jpg`;
+    imageCache[cacheKey] = caaUrl;
+    return caaUrl;
+  }
+
+  // 2. Deezer Album Search
   try {
     const results = await searchDeezer(
       `artist:"${artistName}" album:"${albumName}"`,
@@ -369,28 +369,36 @@ async function getAlbumArtwork(
   return getTrackArtwork(albumName, artistName);
 }
 
-async function loadUserProfile() {
-  try {
-    const data = await fetchLastFm({ method: "user.getinfo" });
-    if (data.user) {
-      const avatarEl = $id<HTMLImageElement>("user-avatar");
-      const nameEl = $id("user-display-name");
-      if (avatarEl && data.user.image?.[2]?.["#text"]) {
-        avatarEl.src = data.user.image[2]["#text"];
-      }
-      if (nameEl && data.user.realname) {
-        nameEl.textContent = data.user.realname;
-      }
-    }
-  } catch {}
-}
-
 function escapeAttr(str: string): string {
   return (str || "")
     .replaceAll('"', "&" + "quot;")
     .replaceAll("'", "&" + "#39;");
 }
 
+function buildListenBrainzSearchUrl(track: string, artist: string): string {
+  return `https://listenbrainz.org/search/?search_term=${encodeURIComponent(`${track} ${artist}`)}`;
+}
+
+// --- PROFILE & TOTAL SCROBBLES ---
+async function loadUserProfile() {
+  const avatarEl = $id<HTMLImageElement>("user-avatar");
+  const nameEl = $id("user-display-name");
+
+  if (nameEl) nameEl.textContent = LB_USER;
+  if (avatarEl && !avatarEl.getAttribute("src")) {
+    avatarEl.src = getFallbackAvatar(LB_USER);
+  }
+
+  try {
+    const countRes = await fetchListenBrainz(`/user/${LB_USER}/listen-count`);
+    const total = countRes?.payload?.count;
+    if (typeof total === "number" && $id("total-scrobbles")) {
+      $id("total-scrobbles")!.textContent = total.toLocaleString();
+    }
+  } catch {}
+}
+
+// --- FAVORITE / CURATED TRACKS ---
 async function loadFavoriteTracks(mode: "loved" | "top7d" = "loved") {
   const container = $id("favorite-tracks-grid");
   if (!container) return;
@@ -400,39 +408,72 @@ async function loadFavoriteTracks(mode: "loved" | "top7d" = "loved") {
   }...</div>`;
 
   try {
-    const params: Record<string, string> = {
-      method: mode === "loved" ? "user.getlovedtracks" : "user.gettoptracks",
-      limit: "8",
-    };
-    if (mode !== "loved") params.period = "7day";
+    let items: { name: string; artist: string; badge: string; url: string }[] = [];
 
-    const res = await fetchLastFm(params);
-    const tracks =
-      mode === "loved"
-        ? res.lovedtracks?.track || []
-        : res.toptracks?.track || [];
+    if (mode === "loved") {
+      // Ambil feedback 'Love' di ListenBrainz
+      const fbRes = await fetchListenBrainz(
+        `/feedback/user/${LB_USER}/get-feedback`,
+        { score: "1", metadata: "true", count: "8" },
+      );
+      const feedbacks = fbRes?.feedback || [];
+      items = feedbacks
+        .filter((f: any) => f.track_metadata?.track_name)
+        .map((f: any) => {
+          const name = f.track_metadata.track_name;
+          const artist = f.track_metadata.artist_name || "Unknown Artist";
+          return {
+            name,
+            artist,
+            badge: `<i class="fa-solid fa-heart"></i>`,
+            url: buildListenBrainzSearchUrl(name, artist),
+          };
+        });
 
-    if (!tracks.length) {
+      // Fallback otomatis ke Top All-Time Recordings kalau belum ada feedback 'Love' di ListenBrainz
+      if (!items.length) {
+        const allTimeRes = await fetchListenBrainz(
+          `/stats/user/${LB_USER}/recordings`,
+          { range: "all_time", count: "8" },
+        );
+        const recs = allTimeRes?.payload?.recordings || [];
+        items = recs.map((r: any) => ({
+          name: r.track_name,
+          artist: r.artist_name,
+          badge: `${r.listen_count}x`,
+          url: buildListenBrainzSearchUrl(r.track_name, r.artist_name),
+        }));
+      }
+    } else {
+      const topRes = await fetchListenBrainz(
+        `/stats/user/${LB_USER}/recordings`,
+        { range: "week", count: "8" },
+      );
+      const recs = topRes?.payload?.recordings || [];
+      items = recs.map((r: any) => ({
+        name: r.track_name,
+        artist: r.artist_name,
+        badge: `${r.listen_count}x`,
+        url: buildListenBrainzSearchUrl(r.track_name, r.artist_name),
+      }));
+    }
+
+    if (!items.length) {
       container.innerHTML = `<div class="col-span-full text-brown-muted py-2 text-[0.88rem]">Belum ada lagu di daftar ini.</div>`;
       return;
     }
 
     const cardsHtml: string[] = [];
-    for (const t of tracks) {
-      const artist = t.artist.name;
-      const media = await getTrackMedia(t.name, artist);
-      const fallback = getFallbackAvatar(artist);
-      const badge =
-        mode === "loved"
-          ? `<i class="fa-solid fa-heart"></i>`
-          : `${t.playcount}x`;
+    for (const t of items) {
+      const media = await getTrackMedia(t.name, t.artist);
+      const fallback = getFallbackAvatar(t.artist);
 
       const previewBtnHtml = media.previewUrl
         ? `<button
             type="button"
             data-preview-url="${escapeAttr(media.previewUrl)}"
             data-preview-title="${escapeAttr(t.name)}"
-            data-preview-artist="${escapeAttr(artist)}"
+            data-preview-artist="${escapeAttr(t.artist)}"
             data-preview-cover="${escapeAttr(media.cover)}"
             title="Play 30s preview"
             class="preview-trigger-btn w-8 h-8 rounded-full border border-border-warm bg-bg-main text-brown-dark hover:border-amber-eye hover:text-amber-eye inline-flex items-center justify-center shrink-0 text-xs transition-colors cursor-pointer"
@@ -448,13 +489,13 @@ async function loadFavoriteTracks(mode: "loved" | "top7d" = "loved") {
             <img src="${media.cover}" class="w-[44px] h-[44px] rounded-lg object-cover shrink-0" alt="${escapeAttr(t.name)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">
             <div class="overflow-hidden flex-1">
               <h6 class="font-bold mb-0 truncate text-[0.9rem] text-brown-dark">${t.name}</h6>
-              <p class="text-brown-muted mb-0 truncate text-[0.82rem]">${artist}</p>
+              <p class="text-brown-muted mb-0 truncate text-[0.82rem]">${t.artist}</p>
             </div>
-            <span class="text-[0.72rem] text-amber-eye bg-amber-eye/12 py-0.5 px-2 rounded-md whitespace-nowrap font-semibold">${badge}</span>
+            <span class="text-[0.72rem] text-amber-eye bg-amber-eye/12 py-0.5 px-2 rounded-md whitespace-nowrap font-semibold">${t.badge}</span>
           </a>
         </div>
       `);
-      await sleep(100);
+      await sleep(80);
     }
 
     container.innerHTML = cardsHtml.join("");
@@ -464,7 +505,8 @@ async function loadFavoriteTracks(mode: "loved" | "top7d" = "loved") {
   }
 }
 
-function renderRecentPage(page: number) {
+// --- RECENT HISTORY PAGINATION ---
+async function renderRecentPage(page: number) {
   currentPage = page;
   const start = (page - 1) * tracksPerPage;
   const paged = allTracks.slice(start, start + tracksPerPage);
@@ -472,15 +514,20 @@ function renderRecentPage(page: number) {
   if (!listEl) return;
 
   listEl.innerHTML = paged
-    .map((t) => {
-      const fallback = getFallbackAvatar(t.artist["#text"]);
-      const imgSrc = t.image?.[2]?.["#text"] || fallback;
+    .map((listen, idx) => {
+      const meta = listen.track_metadata || {};
+      const title = meta.track_name || "Unknown Track";
+      const artist = meta.artist_name || "Unknown Artist";
+      const fallback = getFallbackAvatar(artist);
+      const cached =
+        trackMediaCache[`${artist.toLowerCase()}::${title.toLowerCase()}`]?.cover;
+
       return `
         <div class="flex items-center gap-3 py-2.5 border-b border-border-warm last:border-b-0">
-          <img src="${imgSrc}" class="w-11 h-11 rounded-lg object-cover shrink-0" alt="${escapeAttr(t.name)}" onerror="this.onerror=null;this.src='${fallback}'">
+          <img id="recent-thumb-${start + idx}" src="${cached || fallback}" class="w-11 h-11 rounded-lg object-cover shrink-0" alt="${escapeAttr(title)}" onerror="this.onerror=null;this.src='${fallback}'">
           <div class="overflow-hidden">
-            <h6 class="mb-0 truncate font-bold text-[0.9rem] text-brown-dark">${t.name}</h6>
-            <p class="mb-0 text-brown-muted text-[0.82rem] truncate">${t.artist["#text"]}</p>
+            <h6 class="mb-0 truncate font-bold text-[0.9rem] text-brown-dark">${title}</h6>
+            <p class="mb-0 text-brown-muted text-[0.82rem] truncate">${artist}</p>
           </div>
         </div>`;
     })
@@ -492,35 +539,112 @@ function renderRecentPage(page: number) {
   if (pageInfo) pageInfo.textContent = String(currentPage).padStart(2, "0");
   if (prevBtn) prevBtn.disabled = currentPage === 1;
   if (nextBtn) nextBtn.disabled = start + tracksPerPage >= allTracks.length;
+
+  // Lazy-fetch artwork dari Deezer/iTunes untuk baris yang tampil
+  for (let i = 0; i < paged.length; i++) {
+    const meta = paged[i].track_metadata || {};
+    const title = meta.track_name || "";
+    const artist = meta.artist_name || "";
+    if (!title || !artist) continue;
+
+    const cover = await getTrackArtwork(title, artist);
+    const imgEl = $id<HTMLImageElement>(`recent-thumb-${start + i}`);
+    if (imgEl && cover) imgEl.src = cover;
+    await sleep(60);
+  }
 }
 
+// --- ARTIST BIO (WIKIPEDIA + MUSICBRAINZ) ---
 async function fetchArtistInfo(name: string) {
+  const bioEl = $id("artist-bio");
+  if (!bioEl) return;
+
   try {
-    const d = await fetchLastFm({ method: "artist.getinfo", artist: name });
-    const bioEl = $id("artist-bio");
-    if (bioEl && d.artist) {
-      bioEl.innerHTML =
-        d.artist.bio?.summary?.split("<a")[0] || "No bio available.";
+    const wikiRes = await fetch(
+      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name)}`,
+    );
+    if (wikiRes.ok) {
+      const wiki = await wikiRes.json();
+      if (wiki.extract && wiki.type !== "disambiguation") {
+        bioEl.textContent = wiki.extract;
+        return;
+      }
     }
   } catch {}
+
+  try {
+    const mbRes = await fetch(
+      `${MB_BASE}/artist/?query=artist:${encodeURIComponent(name)}&limit=1&fmt=json`,
+    );
+    if (mbRes.ok) {
+      const mb = await mbRes.json();
+      const art = mb.artists?.[0];
+      if (art) {
+        const tags = (art.tags || [])
+          .slice(0, 5)
+          .map((t: any) => t.name)
+          .join(", ");
+        const origin = art.area?.name || art.country || "";
+        bioEl.textContent = `${art.name}${origin ? ` (${origin})` : ""} — ${
+          art.disambiguation || (tags ? `Genres & tags: ${tags}.` : "Indexed on MusicBrainz.")
+        }`;
+        return;
+      }
+    }
+  } catch {}
+
+  bioEl.textContent = "No bio available.";
 }
 
+// --- SIMILAR ARTISTS (MUSICBRAINZ TAG ENGINE) ---
 async function fetchSimilar(name: string) {
+  const simEl = $id("similar-artists");
+  if (!simEl) return;
+
   try {
-    const d = await fetchLastFm({
-      method: "artist.getsimilar",
-      artist: name,
-      limit: "12",
-    });
-    const simEl = $id("similar-artists");
-    if (simEl && d.similarartists?.artist) {
-      simEl.innerHTML = d.similarartists.artist
-        .map(
-          (art: any) =>
-            `<div class="py-2 px-2.5 rounded-lg text-[0.76rem] text-[#f2ece9] bg-[#382e2b] border border-[#4a3d39] truncate font-mono">${art.name}</div>`,
-        )
-        .join("");
+    const mbRes = await fetch(
+      `${MB_BASE}/artist/?query=artist:${encodeURIComponent(name)}&limit=1&fmt=json`,
+    );
+    const mbData = await mbRes.json();
+    const topTag = mbData.artists?.[0]?.tags?.[0]?.name;
+
+    if (topTag) {
+      const simRes = await fetch(
+        `${MB_BASE}/artist/?query=tag:${encodeURIComponent(topTag)}&limit=15&fmt=json`,
+      );
+      const simData = await simRes.json();
+      const filtered = (simData.artists || [])
+        .filter((a: any) => a.name.toLowerCase() !== name.toLowerCase())
+        .slice(0, 12);
+
+      if (filtered.length) {
+        simEl.innerHTML = filtered
+          .map(
+            (art: any) =>
+              `<div class="py-2 px-2.5 rounded-lg text-[0.76rem] text-[#f2ece9] bg-[#382e2b] border border-[#4a3d39] truncate font-mono">${art.name}</div>`,
+          )
+          .join("");
+        return;
+      }
     }
+  } catch {}
+
+  // Fallback: pakai Top Artists user sendiri selain artis #1
+  try {
+    const lbTop = await fetchListenBrainz(`/stats/user/${LB_USER}/artists`, {
+      range: "all_time",
+      count: "13",
+    });
+    const list = (lbTop?.payload?.artists || [])
+      .filter((a: any) => a.artist_name.toLowerCase() !== name.toLowerCase())
+      .slice(0, 12);
+
+    simEl.innerHTML = list
+      .map(
+        (art: any) =>
+          `<div class="py-2 px-2.5 rounded-lg text-[0.76rem] text-[#f2ece9] bg-[#382e2b] border border-[#4a3d39] truncate font-mono">${art.artist_name}</div>`,
+      )
+      .join("");
   } catch {}
 }
 
@@ -568,26 +692,25 @@ function renderGenreChart(labels: string[], data: number[]) {
   });
 }
 
+// --- 3x3 VISUAL COLLAGE ---
 async function loadCollage() {
   const grid = $id("collage-grid");
   if (!grid) return;
 
   grid.innerHTML = `<div class="py-12 text-center font-mono text-brown-muted col-span-full text-[0.85rem]">Preparing ${collageType} data...</div>`;
 
-  const method =
-    collageType === "albums" ? "user.gettopalbums" : "user.gettopartists";
+  const range = mapPeriodToLbRange(collagePeriod);
+  const endpoint =
+    collageType === "albums"
+      ? `/stats/user/${LB_USER}/releases`
+      : `/stats/user/${LB_USER}/artists`;
 
   try {
-    const data = await fetchLastFm({
-      method,
-      period: collagePeriod,
-      limit: "9",
-    });
-
+    const res = await fetchListenBrainz(endpoint, { range, count: "9" });
     const rawList =
       collageType === "albums"
-        ? data.topalbums?.album || []
-        : data.topartists?.artist || [];
+        ? res?.payload?.releases || []
+        : res?.payload?.artists || [];
 
     if (!rawList.length) {
       grid.innerHTML = `<div class="py-8 text-center text-brown-muted col-span-full text-[0.88rem]">No listening data for this period.</div>`;
@@ -598,26 +721,32 @@ async function loadCollage() {
     for (let i = 0; i < rawList.length; i++) {
       const entry = rawList[i];
       const isAlbum = collageType === "albums";
-      const title = entry.name;
+      const title = isAlbum ? entry.release_name : entry.artist_name;
+      const artistName = entry.artist_name;
+      const plays = entry.listen_count || 0;
       const subtitle = isAlbum
-        ? `${entry.artist.name} · ${entry.playcount} plays`
-        : `${entry.playcount} plays`;
-      const artistForFallback = isAlbum ? entry.artist.name : entry.name;
+        ? `${artistName} · ${plays} plays`
+        : `${plays} plays`;
 
       const imgUrl = isAlbum
-        ? await getAlbumArtwork(entry.name, entry.artist.name, entry.image)
-        : await getArtistImage(entry.name);
+        ? await getAlbumArtwork(
+            title,
+            artistName,
+            entry.caa_release_mbid,
+            entry.caa_id,
+          )
+        : await getArtistImage(artistName);
 
       items.push({
         rank: String(i + 1).padStart(2, "0"),
         title,
         subtitle,
-        url: entry.url,
+        url: buildListenBrainzSearchUrl(title, isAlbum ? artistName : ""),
         imgUrl,
-        fallback: getFallbackAvatar(artistForFallback),
+        fallback: getFallbackAvatar(artistName),
       });
 
-      if (!isAlbum) await sleep(100);
+      await sleep(80);
     }
 
     currentCollageItems = items;
@@ -636,7 +765,7 @@ async function loadCollage() {
       )
       .join("");
   } catch {
-    grid.innerHTML = `<div class="py-8 text-center text-red-500 col-span-full text-[0.88rem]">Failed to load Last.fm collage.</div>`;
+    grid.innerHTML = `<div class="py-8 text-center text-red-500 col-span-full text-[0.88rem]">Failed to load ListenBrainz collage.</div>`;
   }
 }
 
@@ -748,7 +877,7 @@ async function exportCollagePNG() {
   }
 
   const link = document.createElement("a");
-  link.download = `yog-lastfm-${collageType}-${collagePeriod}${
+  link.download = `yog-listenbrainz-${collageType}-${collagePeriod}${
     isMobile ? "-3x4" : ""
   }.png`;
   link.href = canvas.toDataURL("image/png");
@@ -760,34 +889,34 @@ async function exportCollagePNG() {
   }
 }
 
+// --- CURRENT OBSESSION (7-DAY PEAK TRACK) ---
 async function loadObsession() {
   const card = $id("obsession-card");
   try {
-    const res = await fetchLastFm({
-      method: "user.gettoptracks",
-      period: "7day",
-      limit: "1",
+    const res = await fetchListenBrainz(`/stats/user/${LB_USER}/recordings`, {
+      range: "week",
+      count: "1",
     });
-    const topTrack = res.toptracks?.track?.[0];
+    const topTrack = res?.payload?.recordings?.[0];
     if (!topTrack) {
       if (card) card.style.display = "none";
       return;
     }
 
-    const trackName = topTrack.name;
-    const artistName = topTrack.artist.name;
+    const trackName = topTrack.track_name;
+    const artistName = topTrack.artist_name;
 
     if ($id("obsession-track")) $id("obsession-track")!.textContent = trackName;
     if ($id("obsession-artist"))
       $id("obsession-artist")!.textContent = artistName;
     if ($id("obsession-plays"))
-      $id("obsession-plays")!.textContent = `${topTrack.playcount}x`;
+      $id("obsession-plays")!.textContent = `${topTrack.listen_count}x`;
     if ($id("obsession-sublabel"))
       $id("obsession-sublabel")!.textContent = "THIS WEEK";
     if ($id("obsession-meta"))
       $id("obsession-meta")!.textContent = "7-DAY PEAK ROTATION";
     const linkEl = $id<HTMLAnchorElement>("obsession-link");
-    if (linkEl) linkEl.href = topTrack.url;
+    if (linkEl) linkEl.href = `https://listenbrainz.org/user/${LB_USER}/`;
 
     const artEl = $id<HTMLImageElement>("obsession-art");
     if (artEl) artEl.src = getFallbackAvatar(artistName);
@@ -810,18 +939,17 @@ async function loadObsession() {
   }
 }
 
+// --- SCROBBLE FREQUENCY GRAPH ---
 async function loadFrequencyGraph() {
   try {
     const nowSec = Math.floor(Date.now() / 1000);
     const sevenDaysAgo = nowSec - 7 * 24 * 60 * 60;
-    const res = await fetchLastFm({
-      method: "user.getrecenttracks",
-      from: String(sevenDaysAgo),
-      limit: "200",
+    const res = await fetchListenBrainz(`/user/${LB_USER}/listens`, {
+      min_ts: String(sevenDaysAgo),
+      count: "100",
     });
 
-    const tracks = res.recenttracks?.track || [];
-    const completed = tracks.filter((t: any) => t.date?.uts);
+    const listens = res?.payload?.listens || [];
 
     const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const dailyCounts: { key: string; label: string }[] = [];
@@ -842,8 +970,9 @@ async function loadFrequencyGraph() {
     );
     const hourlyCounts = new Array(24).fill(0);
 
-    completed.forEach((t: any) => {
-      const dt = new Date(parseInt(t.date.uts, 10) * 1000);
+    listens.forEach((item: any) => {
+      if (!item.listened_at) return;
+      const dt = new Date(item.listened_at * 1000);
       const key = `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}`;
       if (Object.prototype.hasOwnProperty.call(dayMap, key)) {
         dayMap[key] += 1;
@@ -862,7 +991,7 @@ async function loadFrequencyGraph() {
     };
 
     if ($id("freq-total-7d")) {
-      $id("freq-total-7d")!.textContent = completed.length.toLocaleString();
+      $id("freq-total-7d")!.textContent = listens.length.toLocaleString();
     }
     renderFrequencyChart();
   } catch (e) {
@@ -916,7 +1045,7 @@ function renderFrequencyChart() {
       labels: activeData.labels,
       datasets: [
         {
-          label: "Scrobbles",
+          label: "Listens",
           data: activeData.values,
           backgroundColor: isDaily
             ? activeData.values.map((_, i) =>
@@ -947,7 +1076,7 @@ function renderFrequencyChart() {
           padding: 10,
           displayColors: false,
           callbacks: {
-            label: (ctx: any) => `${ctx.parsed.y} scrobbles`,
+            label: (ctx: any) => `${ctx.parsed.y} listens`,
           },
         },
       },
@@ -977,37 +1106,31 @@ function renderFrequencyChart() {
   });
 }
 
+// --- MAIN DASHBOARD ---
 async function updateDashboard() {
-  // 1. Recent Tracks & Now Playing
-  fetchLastFm({ method: "user.getrecenttracks", limit: "50" })
-    .then(async (data) => {
-      allTracks = data.recenttracks.track || [];
-      const current = allTracks[0];
+  // 1. Playing Now + Recent Listens
+  Promise.all([
+    fetchListenBrainz(`/user/${LB_USER}/playing-now`).catch(() => null),
+    fetchListenBrainz(`/user/${LB_USER}/listens`, { count: "50" }),
+  ])
+    .then(async ([playingNowRes, listensRes]) => {
+      allTracks = listensRes?.payload?.listens || [];
+      const activeListen = playingNowRes?.payload?.listens?.[0];
+      const current = activeListen || allTracks[0];
       if (!current) return;
 
-      const trackTitle = current.name;
-      const artistTitle = current.artist["#text"];
+      const meta = current.track_metadata || {};
+      const trackTitle = meta.track_name || "Unknown Track";
+      const artistTitle = meta.artist_name || "Unknown Artist";
+      const releaseTitle = meta.release_name || "Single / Unknown Release";
 
       if ($id("track-name")) $id("track-name")!.textContent = trackTitle;
       if ($id("artist-name")) $id("artist-name")!.textContent = artistTitle;
-      if ($id("album-name"))
-        $id("album-name")!.textContent = current.album["#text"];
-      if ($id("total-scrobbles")) {
-        $id("total-scrobbles")!.textContent = parseInt(
-          data.recenttracks["@attr"].total,
-          10,
-        ).toLocaleString();
-      }
-
-      const artEl = $id<HTMLImageElement>("album-art");
-      const lfmImg = current.image?.[3]?.["#text"];
-      if (artEl && lfmImg) {
-        artEl.src = lfmImg;
-      }
+      if ($id("album-name")) $id("album-name")!.textContent = releaseTitle;
 
       const statusEl = $id("status-text");
       const vizEl = $id("viz");
-      if (current["@attr"]?.nowplaying) {
+      if (activeListen) {
         if (statusEl) {
           statusEl.textContent = "NOW PLAYING";
           statusEl.style.backgroundColor = "var(--eye-amber)";
@@ -1024,15 +1147,17 @@ async function updateDashboard() {
       fetchArtistInfo(artistTitle);
       renderRecentPage(1);
 
-      // Cari 30s preview untuk track Now Playing / Last Played
       const media = await getTrackMedia(trackTitle, artistTitle);
+      const artEl = $id<HTMLImageElement>("album-art");
+      if (artEl) artEl.src = media.cover;
+
       const npPreviewBtn = $id<HTMLButtonElement>("np-preview-btn");
       if (npPreviewBtn) {
         if (media.previewUrl) {
           npPreviewBtn.dataset.previewUrl = media.previewUrl;
           npPreviewBtn.dataset.previewTitle = trackTitle;
           npPreviewBtn.dataset.previewArtist = artistTitle;
-          npPreviewBtn.dataset.previewCover = lfmImg || media.cover;
+          npPreviewBtn.dataset.previewCover = media.cover;
           npPreviewBtn.classList.remove("hidden");
           npPreviewBtn.classList.add("inline-flex");
           syncPreviewButtons();
@@ -1044,14 +1169,17 @@ async function updateDashboard() {
     })
     .catch(() => {});
 
-  // 2. Top Artist 30D for Similar Engine + Collage
-  fetchLastFm({ method: "user.gettopartists", period: "30day", limit: "1" })
+  // 2. Top Artist 30D for Recommendation Engine
+  fetchListenBrainz(`/stats/user/${LB_USER}/artists`, {
+    range: "month",
+    count: "1",
+  })
     .then((data) => {
-      const artists = data.topartists?.artist || [];
+      const artists = data?.payload?.artists || [];
       if (artists.length > 0) {
         if ($id("fav-artist-name"))
-          $id("fav-artist-name")!.textContent = artists[0].name;
-        fetchSimilar(artists[0].name);
+          $id("fav-artist-name")!.textContent = artists[0].artist_name;
+        fetchSimilar(artists[0].artist_name);
       }
     })
     .catch(() => {});
@@ -1059,31 +1187,35 @@ async function updateDashboard() {
   loadCollage();
 
   // 3. All-Time Top 10 Artists
-  fetchLastFm({ method: "user.gettopartists", period: "overall", limit: "10" })
+  fetchListenBrainz(`/stats/user/${LB_USER}/artists`, {
+    range: "all_time",
+    count: "10",
+  })
     .then(async (data) => {
-      const artists = data.topartists?.artist || [];
+      const artists = data?.payload?.artists || [];
       const listEl = $id("all-time-top-list");
       if (!artists.length || !listEl) return;
 
-      const maxPlays = parseInt(artists[0].playcount, 10) || 1;
+      const maxPlays = artists[0].listen_count || 1;
       listEl.innerHTML = artists
         .map((top: any, index: number) => {
           const rank = String(index + 1).padStart(2, "0");
-          const plays = parseInt(top.playcount, 10);
+          const plays = top.listen_count || 0;
           const pct = Math.max(8, Math.round((plays / maxPlays) * 100));
-          const fallback = getFallbackAvatar(top.name);
+          const fallback = getFallbackAvatar(top.artist_name);
+          const url = buildListenBrainzSearchUrl(top.artist_name, "");
 
           return `
-            <a href="${top.url}" target="_blank" rel="noopener" class="group flex items-center gap-3 pb-2.5 border-b border-border-warm last:border-b-0 last:pb-0 no-underline text-inherit transition-transform duration-200 hover:translate-x-0.5">
+            <a href="${url}" target="_blank" rel="noopener" class="group flex items-center gap-3 pb-2.5 border-b border-border-warm last:border-b-0 last:pb-0 no-underline text-inherit transition-transform duration-200 hover:translate-x-0.5">
               <div class="font-mono text-[0.82rem] font-bold w-6 shrink-0 ${
                 index === 0 ? "text-amber-eye" : "text-brown-muted"
               }">${rank}</div>
               <img src="${fallback}" class="top-artist-thumb w-10 h-10 rounded-full object-cover shrink-0 border-[1.5px] ${
                 index === 0 ? "border-amber-eye" : "border-border-warm"
-              } bg-[#2c2422]" alt="${escapeAttr(top.name)}" loading="lazy" />
+              } bg-[#2c2422]" alt="${escapeAttr(top.artist_name)}" loading="lazy" />
               <div class="overflow-hidden flex-1">
                 <div class="flex justify-between items-baseline gap-2">
-                  <h6 class="font-bold mb-0 truncate text-[0.9rem] text-brown-dark">${top.name}</h6>
+                  <h6 class="font-bold mb-0 truncate text-[0.9rem] text-brown-dark">${top.artist_name}</h6>
                   <span class="font-mono text-brown-muted text-[0.72rem] whitespace-nowrap">${plays.toLocaleString()}</span>
                 </div>
                 <div class="w-full h-1 bg-bg-warm rounded-full overflow-hidden mt-1.5">
@@ -1099,36 +1231,45 @@ async function updateDashboard() {
       const thumbs =
         listEl.querySelectorAll<HTMLImageElement>(".top-artist-thumb");
       for (let i = 0; i < artists.length; i++) {
-        const realImg = await getArtistImage(artists[i].name);
+        const realImg = await getArtistImage(artists[i].artist_name);
         if (thumbs[i]) thumbs[i].src = realImg;
-        await sleep(110);
+        await sleep(90);
       }
     })
     .catch(() => {});
 
-  // 4. 7-Day Genre Mix
-  fetchLastFm({ method: "user.gettopartists", period: "7day", limit: "5" })
+  // 4. 7-Day Genre Mix (via MusicBrainz Artist Tags)
+  fetchListenBrainz(`/stats/user/${LB_USER}/artists`, {
+    range: "week",
+    count: "5",
+  })
     .then(async (data) => {
-      const artists = data.topartists?.artist || [];
+      const artists = data?.payload?.artists || [];
       const tagCounts: Record<string, number> = {};
+
       for (const art of artists) {
         try {
-          const tagData = await fetchLastFm({
-            method: "artist.gettoptags",
-            artist: art.name,
-          });
-          const topTags = (tagData.toptags?.tag || []).slice(0, 3);
-          topTags.forEach((t: any) => {
-            const forbidden = ["seen live", "favorites", "all", "awesome"];
-            if (!forbidden.includes(t.name.toLowerCase())) {
-              tagCounts[t.name] = (tagCounts[t.name] || 0) + 1;
-            }
-          });
+          const mbRes = await fetch(
+            `${MB_BASE}/artist/?query=artist:${encodeURIComponent(art.artist_name)}&limit=1&fmt=json`,
+          );
+          if (mbRes.ok) {
+            const mbData = await mbRes.json();
+            const topTags = (mbData.artists?.[0]?.tags || []).slice(0, 3);
+            topTags.forEach((t: any) => {
+              const name = (t.name || "").trim();
+              if (name && name.length < 24) {
+                tagCounts[name] = (tagCounts[name] || 0) + 1;
+              }
+            });
+          }
+          await sleep(1100); // hormati rate-limit MusicBrainz (1 req/sec)
         } catch {}
       }
+
       const sortedTags = Object.entries(tagCounts)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 5);
+
       if (sortedTags.length > 0) {
         renderGenreChart(
           sortedTags.map((t) => t[0]),
@@ -1141,7 +1282,6 @@ async function updateDashboard() {
 
 // Event Bindings
 export function initAudioStation() {
-  // Delegated click handler untuk semua tombol [data-preview-url]
   document.addEventListener("click", (e) => {
     const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(
       "[data-preview-url]",
@@ -1158,7 +1298,6 @@ export function initAudioStation() {
     );
   });
 
-  // Mini-Player Bar Controls
   $id("miniPlayerToggleBtn")?.addEventListener("click", () => {
     if (!previewAudio) return;
     if (previewAudio.paused) {
