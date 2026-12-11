@@ -45,39 +45,42 @@ const variantClasses = {
 
 <section
   id="home"
-  class="min-h-screen flex items-center pt-20 relative overflow-hidden bg-bg-main"
-  style="background-image: radial-gradient(circle at 85% 20%, rgba(212, 118, 51, 0.07), transparent 45%);"
->
+  class="min-h-screen flex items-center pt-24 pb-14 lg:py-20 relative overflow-hidden bg-bg-main"
+  style="background-image: radial-gradient(circle at 85% 20%, rgba(212, 118, 51, 0.07), transparent 45%);">
   <span
-    class="hidden md:block font-jp font-black text-jp-text absolute select-none pointer-events-none leading-none z-0"
-    style="font-size: 14rem; top: 4%; right: -3%;"
-  >
+    class="font-jp font-black text-jp-text absolute select-none pointer-events-none leading-none z-0"
+    style="font-size: clamp(6.5rem, 18vw, 14rem); top: 4%; right: -3%;">
     プレーダナ
   </span>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 w-full relative z-10">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-center">
       <!-- Left Content -->
       <div class="lg:col-span-7 reveal-up">
-        <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[1.6px] text-brown-mid bg-bg-warm border border-border-warm px-3.5 py-1.5 rounded-full mb-4">
+        <!-- <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[1.6px] text-brown-mid bg-bg-warm border border-border-warm px-3.5 py-1.5 rounded-full mb-4">
           <span class="w-[7px] h-[7px] rounded-full bg-amber-eye shadow-[0_0_0_3px_rgba(212,118,51,0.16)]"></span>
-          <span>WEB DEVELOPER • SYSTEM IMPLEMENTER</span>
-        </div>
+          <span>WEB DEVELOPER & CYBER SECURITY ENTHUSIAST</span>
+        </div> -->
 
         <h1 class="font-extrabold text-[clamp(2.6rem,6vw,4.1rem)] leading-[1.08] tracking-[-1.8px] text-brown-dark mb-4">
           Narindra
           <br />
-          <span class="text-accent">Yogi Pradana.</span>
+          <span class="text-accent">Yogi Pradana</span>
         </h1>
 
-        <div class="text-xl font-medium text-brown-mid tracking-wide mb-4">
-          I'm a <span id="typed" class="text-accent font-bold ml-1"></span>
+        <div class="text-xl font-medium text-brown-mid tracking-wide mb-4 min-h-[1.75rem]">
+          I'm a{" "}
+          <span id="typed" class="text-accent font-bold ml-1">
+            Web Developer
+          </span>
+          <span aria-hidden="true" class="text-accent font-bold animate-pulse">
+            _
+          </span>
         </div>
 
         <p class="text-brown-muted text-[1.02rem] max-w-[540px] leading-[1.75] mb-6">
-          Building resilient healthcare web applications, streamlining database
-          performance, and bridging complex clinical workflows with reliable
-          infrastructure.
+          Building resilient healthcare web applications, streamlining database performance, and
+          bridging complex clinical workflows with reliable infrastructure.
         </p>
 
         <div class="flex flex-wrap gap-3 pt-1">
@@ -86,8 +89,7 @@ const variantClasses = {
               href={btn.href}
               target={btn.external ? "_blank" : undefined}
               rel={btn.external ? "noopener noreferrer" : undefined}
-              class:list={[baseBtnClass, variantClasses[btn.variant]]}
-            >
+              class:list={[baseBtnClass, variantClasses[btn.variant]]}>
               <i class={`${btn.icon} mr-2`}></i>
               {btn.label}
             </a>
@@ -95,35 +97,75 @@ const variantClasses = {
         </div>
       </div>
 
-      <!-- Right Interactive Photo Stack -->
-      <div class="lg:col-span-5 hidden lg:block reveal-up" data-delay="150">
-        <div class="hero-img-wrapper group relative max-w-[370px] mx-auto">
+      <!-- Right Interactive Photo Stack + Floating Speech Bubble (Mobile & Desktop) -->
+      <div class="lg:col-span-5 reveal-up mt-4 lg:mt-0" data-delay="150">
+        <div
+          id="heroTiltZone"
+          class="hero-img-wrapper group relative max-w-[270px] sm:max-w-[315px] lg:max-w-[370px] mx-auto"
+          style="perspective: 1000px;">
+          <!-- Floating Speech Bubble (Top-Right of Hero Image, Hidden when idle) -->
+          <a
+            id="heroNpBubble"
+            href="/audio-showcase"
+            title="Open Audio Station"
+            class="hidden opacity-0 scale-95 -translate-y-1 absolute -top-9 -right-2 sm:-right-3 z-30 max-w-[225px] sm:max-w-[250px] items-center gap-2.5 py-2 px-3 rounded-2xl rounded-bl-sm bg-bg-card/95 backdrop-blur-md border border-border-warm shadow-xl hover:-translate-y-0.5 hover:border-amber-eye transition-all duration-300 no-underline group/np">
+            <img
+              id="heroNpCover"
+              src=""
+              alt="Now Playing Cover"
+              class="w-9 h-9 rounded-lg object-cover shrink-0 bg-[#2c2422] border border-border-warm"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 font-mono text-[0.58rem] font-bold tracking-wider text-amber-eye uppercase leading-none mb-1">
+                <span class="inline-flex items-end gap-[2px] h-2">
+                  <span class="w-[2px] bg-amber-eye rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-2"></span>
+                  <span class="w-[2px] bg-amber-eye rounded-full animate-[pulse_1.1s_ease-in-out_infinite] h-1"></span>
+                  <span class="w-[2px] bg-amber-eye rounded-full animate-[pulse_0.9s_ease-in-out_infinite] h-1.5"></span>
+                </span>
+                <span>LISTENING TO</span>
+              </div>
+              <p
+                id="heroNpTitle"
+                class="font-bold text-[0.76rem] text-brown-dark truncate mb-0 leading-tight group-hover/np:text-amber-eye transition-colors">
+                Track Title
+              </p>
+              <p
+                id="heroNpArtist"
+                class="font-mono text-[0.65rem] text-brown-muted truncate mb-0 leading-tight">
+                Artist Name
+              </p>
+            </div>
+            <!-- Ekor speech bubble menunjuk ke arah foto -->
+            <span
+              aria-hidden="true"
+              class="absolute -bottom-[6px] left-4 w-3 h-3 bg-bg-card border-r border-b border-border-warm rotate-45 group-hover/np:border-amber-eye transition-colors"></span>
+          </a>
+
+          <!-- Decorative Frame -->
           <div
             id="heroImgFrame"
-            class="absolute inset-[14px_-14px_-14px_14px] border-2 border-accent rounded-tl-[64px] rounded-br-[64px] opacity-35 z-0 transition-all duration-400 group-hover:translate-x-1 group-hover:translate-y-1 group-hover:opacity-65"
-          ></div>
+            class="absolute inset-[12px_-12px_-12px_12px] sm:inset-[14px_-14px_-14px_14px] border-2 border-accent rounded-tl-[52px] rounded-br-[52px] lg:rounded-tl-[64px] lg:rounded-br-[64px] opacity-35 z-0 transition-transform duration-200 ease-out"></div>
 
+          <!-- Interactive Photo Container -->
           <div
             id="heroImgContainer"
-            class="hero-img-container relative z-10 overflow-visible rounded-tl-[64px] rounded-br-[64px] cursor-pointer select-none transition-transform duration-300 active:scale-[0.98]"
-          >
+            class="hero-img-container relative z-10 overflow-visible rounded-tl-[52px] rounded-br-[52px] lg:rounded-tl-[64px] lg:rounded-br-[64px] cursor-pointer select-none transition-transform duration-200 ease-out active:scale-[0.98]">
             <img
               src="/assets/img/new-pp.jpg"
               alt="Narindra Yogi Pradana - Web Developer"
               draggable="false"
-              class="hero-img-original w-full h-auto object-cover block rounded-tl-[64px] rounded-br-[64px] shadow-xl select-none"
+              class="hero-img-original w-full h-auto object-cover block rounded-tl-[52px] rounded-br-[52px] lg:rounded-tl-[64px] lg:rounded-br-[64px] shadow-xl select-none"
             />
             <img
               src="/assets/img/new-paap-original.jpg"
               alt="Yog - Cybersecurity & Networking Enthusiast"
               draggable="false"
-              class="hero-img-hover w-full h-auto object-cover block rounded-tl-[64px] rounded-br-[64px] shadow-xl select-none"
+              class="hero-img-hover w-full h-auto object-cover block rounded-tl-[52px] rounded-br-[52px] lg:rounded-tl-[64px] lg:rounded-br-[64px] shadow-xl select-none"
             />
             <span
               id="shuffleHint"
-              class="absolute bottom-3.5 right-3.5 z-10 text-[0.7rem] font-semibold tracking-wide text-white bg-[#2c2422]/75 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full pointer-events-none opacity-85 transition-all duration-300 group-hover:opacity-100 group-hover:bg-accent/90 group-hover:-translate-y-0.5"
-            >
-              <i class="fa-solid fa-layer-group mr-1"></i> Click to shuffle
+              class="absolute bottom-3 right-3 sm:bottom-3.5 sm:right-3.5 z-10 text-[0.68rem] sm:text-[0.7rem] font-semibold tracking-wide text-white bg-[#2c2422]/75 backdrop-blur-md border border-white/20 px-2.5 sm:px-3 py-1 rounded-full pointer-events-none opacity-85 transition-all duration-300 group-hover:opacity-100 group-hover:bg-accent/90 group-hover:-translate-y-0.5">
+              <i class="fa-solid fa-layer-group mr-1"></i> Tap to shuffle
             </span>
           </div>
         </div>
@@ -132,49 +174,87 @@ const variantClasses = {
   </div>
 </section>
 
-<script
-  is:inline
-  src="https://unpkg.com/typed.js@2.0.16/dist/typed.umd.js"
-></script>
-<script is:inline>
-  function initHeroTyped() {
-    const target = document.getElementById("typed");
-    if (!target || !window.Typed) return;
-
-    if (window.__yogTypedInstance) {
-      window.__yogTypedInstance.destroy();
-    }
-
-    target.textContent = "";
-    document.querySelectorAll(".typed-cursor").forEach((el) => el.remove());
-
-    window.__yogTypedInstance = new Typed("#typed", {
-      strings: [
-        "Web Developer",
-        "System Implementer",
-        "Certified Network Associate",
-        "Cybersecurity Enthusiast",
-        "Personal Audio Enthusiast",
-      ],
-      typeSpeed: 48,
-      backSpeed: 28,
-      backDelay: 2200,
-      loop: true,
-      cursorChar: "_",
-    });
-  }
-
-  initHeroTyped();
-  document.addEventListener("astro:page-load", initHeroTyped);
-</script>
-
 <script>
+  const tiltZone = document.getElementById("heroTiltZone");
   const container = document.getElementById("heroImgContainer");
   const frame = document.getElementById("heroImgFrame");
   const shuffleHint = document.getElementById("shuffleHint");
   let isShuffling = false;
 
-  // Squad 404 Easter Egg State (4 clicks -> pause -> 5 clicks)
+  // --- 1. NATIVE LIGHTWEIGHT TYPEWRITER (ZERO CDN) ---
+  const roles = [
+    "Web Developer",
+    "System Implementer",
+    "Certified Network Associate",
+    "Cybersecurity Enthusiast",
+    "Personal Audio Enthusiast",
+  ];
+
+  function initNativeTypewriter() {
+    const target = document.getElementById("typed");
+    if (!target) return;
+
+    if ((window as any).__yogTypedTimer) {
+      clearTimeout((window as any).__yogTypedTimer);
+    }
+
+    let roleIdx = 0;
+    let charIdx = roles[0].length;
+    let isDeleting = true;
+
+    function tick() {
+      if (!target) return;
+      const currentWord = roles[roleIdx];
+
+      if (isDeleting) {
+        charIdx--;
+        target.textContent = currentWord.slice(0, charIdx);
+        if (charIdx === 0) {
+          isDeleting = false;
+          roleIdx = (roleIdx + 1) % roles.length;
+          (window as any).__yogTypedTimer = setTimeout(tick, 320);
+          return;
+        }
+        (window as any).__yogTypedTimer = setTimeout(tick, 28);
+      } else {
+        charIdx++;
+        target.textContent = currentWord.slice(0, charIdx);
+        if (charIdx === currentWord.length) {
+          isDeleting = true;
+          (window as any).__yogTypedTimer = setTimeout(tick, 2200);
+          return;
+        }
+        (window as any).__yogTypedTimer = setTimeout(tick, 48);
+      }
+    }
+
+    (window as any).__yogTypedTimer = setTimeout(tick, 2000);
+  }
+
+  initNativeTypewriter();
+  document.addEventListener("astro:page-load", initNativeTypewriter);
+
+  // --- 2. SUBTLE 3D TILT PARALLAX ON HERO IMAGE ---
+  if (tiltZone && container && frame && window.matchMedia("(pointer: fine)").matches) {
+    tiltZone.addEventListener("mousemove", (e) => {
+      if (isShuffling) return;
+      const rect = tiltZone.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width - 0.5;
+      const relY = (e.clientY - rect.top) / rect.height - 0.5;
+
+      const rotY = relX * 7;
+      const rotX = -relY * 7;
+      container.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      frame.style.transform = `translate(${(-relX * 10).toFixed(1)}px, ${(-relY * 10).toFixed(1)}px)`;
+    });
+
+    tiltZone.addEventListener("mouseleave", () => {
+      container.style.transform = "";
+      frame.style.transform = "";
+    });
+  }
+
+  // --- 3. SQUAD 404 EASTER EGG & SHUFFLE ---
   let clickCount = 0;
   let phase = 1;
   let pauseTimer: ReturnType<typeof setTimeout> | null = null;
@@ -196,8 +276,7 @@ const variantClasses = {
   ];
 
   function triggerSquad404EasterEgg() {
-    const pick =
-      squad404Quotes[Math.floor(Math.random() * squad404Quotes.length)];
+    const pick = squad404Quotes[Math.floor(Math.random() * squad404Quotes.length)];
     const quoteEl = document.getElementById("squad404Quote");
     const senderEl = document.getElementById("squad404Sender");
     if (quoteEl) quoteEl.textContent = pick.text;
@@ -254,6 +333,7 @@ const variantClasses = {
   function triggerShuffle() {
     if (!container || isShuffling) return;
     isShuffling = true;
+    container.style.transform = "";
     shuffleHint?.classList.add("opacity-0", "translate-y-1.5");
 
     const isSwapped = container.classList.contains("is-swapped");
@@ -284,5 +364,115 @@ const variantClasses = {
   container?.addEventListener("click", () => {
     register45Pattern();
     triggerShuffle();
+  });
+
+  // --- 4. LIVE NOW PLAYING SPEECH BUBBLE (WITH VISIBILITY API & SMOOTH ENTRANCE) ---
+  const LB_USER = import.meta.env.PUBLIC_LISTENBRAINZ_USER || "yogip45";
+  let lastTrackKey = "";
+  let isBubbleShown = false;
+
+  function getFallbackCover(name: string): string {
+    const initials = (name || "?")
+      .split(" ")
+      .map((w) => w[0])
+      .join("")
+      .substring(0, 2)
+      .toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+      <rect width="120" height="120" fill="#2c2422"/>
+      <text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="#d47633" font-family="monospace" font-weight="bold" font-size="40">${initials}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+  }
+
+  async function fetchTrackCover(track: string, artist: string): Promise<string> {
+    try {
+      const res = await fetch(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(`${track} ${artist}`)}&entity=song&limit=3`,
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const hit =
+          (data.results || []).find((r: any) =>
+            r.artistName?.toLowerCase().includes(artist.toLowerCase()),
+          ) || data.results?.[0];
+        if (hit?.artworkUrl100) {
+          return hit.artworkUrl100.replace("100x100bb", "200x200bb");
+        }
+      }
+    } catch {}
+    return getFallbackCover(artist);
+  }
+
+  function setHeroBubbleVisible(visible: boolean) {
+    const bubble = document.getElementById("heroNpBubble");
+    if (!bubble || isBubbleShown === visible) return;
+    isBubbleShown = visible;
+
+    if (visible) {
+      bubble.classList.remove("hidden");
+      bubble.classList.add("flex");
+      requestAnimationFrame(() => {
+        bubble.classList.remove("opacity-0", "scale-95", "-translate-y-1");
+        bubble.classList.add("opacity-100", "scale-100", "translate-y-0");
+      });
+    } else {
+      bubble.classList.add("opacity-0", "scale-95", "-translate-y-1");
+      bubble.classList.remove("opacity-100", "scale-100", "translate-y-0");
+      setTimeout(() => {
+        if (!isBubbleShown) {
+          bubble.classList.add("hidden");
+          bubble.classList.remove("flex");
+        }
+      }, 300);
+    }
+  }
+
+  async function checkHeroNowPlaying() {
+    if (document.hidden) return;
+
+    try {
+      const res = await fetch(`https://api.listenbrainz.org/1/user/${LB_USER}/playing-now`);
+      if (!res.ok) {
+        setHeroBubbleVisible(false);
+        return;
+      }
+
+      const data = await res.json();
+      const active = data?.payload?.listens?.[0];
+      if (!active || !active.track_metadata?.track_name) {
+        lastTrackKey = "";
+        setHeroBubbleVisible(false);
+        return;
+      }
+
+      const title = active.track_metadata.track_name;
+      const artist = active.track_metadata.artist_name || "Unknown Artist";
+      const trackKey = `${artist}::${title}`;
+
+      const titleEl = document.getElementById("heroNpTitle");
+      const artistEl = document.getElementById("heroNpArtist");
+      const coverEl = document.getElementById("heroNpCover") as HTMLImageElement | null;
+
+      if (titleEl) titleEl.textContent = title;
+      if (artistEl) artistEl.textContent = artist;
+
+      if (trackKey !== lastTrackKey) {
+        lastTrackKey = trackKey;
+        if (coverEl) coverEl.src = getFallbackCover(artist);
+        const cover = await fetchTrackCover(title, artist);
+        if (coverEl) coverEl.src = cover;
+      }
+
+      setHeroBubbleVisible(true);
+    } catch {
+      setHeroBubbleVisible(false);
+    }
+  }
+
+  checkHeroNowPlaying();
+  setInterval(checkHeroNowPlaying, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkHeroNowPlaying();
   });
 </script>
