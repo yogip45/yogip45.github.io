@@ -16,7 +16,7 @@ Astro, TypeScript, Tailwind CSS, Chart.js, and a handful of public APIs (ListenB
 ## Running locally
 
 ```bash
-git clone [https://github.com/yogip45/yogip45.github.io.git](https://github.com/yogip45/yogip45.github.io.git)
+git clone https://github.com/yogip45/yogip45.github.io.git
 cd yogip45.github.io
 npm install
 npm run dev
