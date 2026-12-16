@@ -12,7 +12,8 @@ import Navbar from "../components/Navbar.astro";
     <div
       aria-hidden="true"
       class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[760px] h-[360px] rounded-full opacity-35 blur-3xl"
-      style="background: radial-gradient(circle, rgba(212, 118, 51, 0.2), transparent 70%);"></div>
+      style="background: radial-gradient(circle, rgba(212, 118, 51, 0.2), transparent 70%);">
+    </div>
 
     <div class="w-full max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
       <!-- Top Bar: Header + Language Switcher -->
@@ -24,13 +25,10 @@ import Navbar from "../components/Navbar.astro";
           </div>
           <h1 class="font-extrabold text-[clamp(2rem,4.8vw,3.1rem)] leading-[1.12] tracking-tight text-brown-dark">
             <span data-i18n="heroTitleMain">Hari Ketika Kamu</span>{" "}
-            <span class="text-accent" data-i18n="heroTitleAccent">
-              Tiba.
-            </span>
+            <span class="text-accent" data-i18n="heroTitleAccent">Tiba.</span>
           </h1>
           <p data-i18n="heroSubtitle" class="text-brown-muted text-sm sm:text-base mt-2 max-w-2xl">
-            Masukkan nama dan tanggal lahirmu untuk membuka 7 babak perjalanan waktu—dari fase bulan
-            malam kelahiran, weton, lagu populer, hingga arsip sejarah dunia.
+            Masukkan nama dan tanggal lahirmu untuk membuka 7 babak perjalanan waktu—dari fase bulan malam kelahiran, koordinat alam semesta, lagu populer, hingga arsip sejarah dunia.
           </p>
         </div>
 
@@ -143,9 +141,7 @@ import Navbar from "../components/Navbar.astro";
                 disabled
                 aria-label="Choose soundtrack"
                 class="w-full px-3 py-2 rounded-xl bg-bg-main border border-border-warm text-brown-dark font-mono text-xs focus:outline-none focus:border-accent disabled:opacity-50 transition-opacity cursor-pointer">
-                <option value="0" data-i18n="musicEmptyOption">
-                  Pilih tanggal lahir untuk memuat 5 lagu
-                </option>
+                <option value="0" data-i18n="musicEmptyOption">Pilih tanggal lahir untuk memuat 5 lagu</option>
               </select>
             </div>
           </div>
@@ -165,7 +161,8 @@ import Navbar from "../components/Navbar.astro";
     <div
       aria-hidden="true"
       class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[520px] rounded-full opacity-25 blur-3xl"
-      style="background: radial-gradient(circle, rgba(212, 118, 51, 0.25), transparent 70%);"></div>
+      style="background: radial-gradient(circle, rgba(212, 118, 51, 0.25), transparent 70%);">
+    </div>
 
     <div class="w-full max-w-6xl mx-auto h-full flex flex-col relative z-10">
       <!-- Top Story Bar: 7 Progress Segments + Identity + Controls -->
@@ -190,9 +187,7 @@ import Navbar from "../components/Navbar.astro";
               <i class="fa-solid fa-sparkles"></i>
               <span id="theaterChapterBadge">01 / 07</span>
             </span>
-            <span
-              id="theaterUserBadge"
-              class="font-mono text-xs sm:text-sm font-bold text-brown-dark truncate"></span>
+            <span id="theaterUserBadge" class="font-mono text-xs sm:text-sm font-bold text-brown-dark truncate"></span>
           </div>
 
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -203,9 +198,7 @@ import Navbar from "../components/Navbar.astro";
               aria-label="Toggle background music"
               class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-bg-card border border-border-warm hover:border-accent text-brown-dark font-mono text-[0.7rem] font-bold transition-colors cursor-pointer">
               <i id="theaterMusicIcon" class="fa-solid fa-volume-xmark text-brown-muted"></i>
-              <span id="theaterMusicLabel" class="max-w-[110px] truncate hidden sm:inline">
-                OFF
-              </span>
+              <span id="theaterMusicLabel" class="max-w-[110px] truncate hidden sm:inline">OFF</span>
             </button>
 
             <!-- Auto Play / Pause Toggle -->
@@ -225,9 +218,7 @@ import Navbar from "../components/Navbar.astro";
               aria-label="Close or edit data"
               class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-bg-card border border-border-warm hover:border-accent text-brown-dark font-mono text-[0.7rem] font-bold transition-colors cursor-pointer">
               <i class="fa-solid fa-sliders text-accent hidden sm:inline"></i>
-              <span data-i18n="editDateBtn" class="hidden sm:inline">
-                Ubah Data
-              </span>
+              <span data-i18n="editDateBtn" class="hidden sm:inline">Ubah Data</span>
               <i class="fa-solid fa-xmark text-accent sm:hidden"></i>
             </button>
           </div>
@@ -238,81 +229,50 @@ import Navbar from "../components/Navbar.astro";
       <div
         id="storyStage"
         class="flex-1 min-h-0 bg-bg-card border border-border-warm rounded-2xl sm:rounded-3xl shadow-xl flex flex-col justify-between overflow-hidden relative">
-        <!-- Scroll-safe Inner Viewport (my-auto on panels avoids top clipping on mobile) -->
+        <!-- Scroll-safe Inner Viewport (touch-pan-y prevents vertical scroll from triggering horizontal swipe) -->
         <div
           id="storyScrollViewport"
-          class="flex-1 min-h-0 overflow-y-auto capsule-scroll p-4 sm:p-7 lg:p-9 flex">
-          <!-- CHAPTER 01: THE ARRIVAL (Widescreen 12-Col Split) -->
-          <section
-            data-slide-panel="0"
-            class="story-panel my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+          class="flex-1 min-h-0 overflow-y-auto touch-pan-y capsule-scroll p-4 sm:p-7 lg:p-9 flex">
+          <!-- CHAPTER 01: THE ARRIVAL & COSMIC ADDRESS -->
+          <section data-slide-panel="0" class="story-panel my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
             <div class="lg:col-span-7 space-y-3.5 sm:space-y-4">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs font-bold text-amber-eye tracking-wider uppercase">
                   CHAPTER 01 — <span data-i18n="s1Tag">HARI KEDATANGAN</span>
                 </span>
-                <span
-                  id="s1DateBadge"
-                  class="font-mono text-xs text-brown-muted bg-bg-warm border border-border-warm px-2.5 py-0.5 rounded-md"></span>
+                <span id="s1DateBadge" class="font-mono text-xs text-brown-muted bg-bg-warm border border-border-warm px-2.5 py-0.5 rounded-md"></span>
               </div>
 
-              <h2
-                id="s1Headline"
-                class="font-extrabold text-xl sm:text-3xl lg:text-[2.1rem] text-brown-dark leading-tight"></h2>
-              <p
-                id="s1Narrative"
-                class="text-brown-muted leading-[1.75] sm:leading-[1.8] text-sm sm:text-[0.98rem]"></p>
+              <h2 id="s1Headline" class="font-extrabold text-xl sm:text-3xl lg:text-[2.1rem] text-brown-dark leading-tight"></h2>
+              <p id="s1Narrative" class="text-brown-muted leading-[1.75] sm:leading-[1.8] text-sm sm:text-[0.98rem]"></p>
 
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
                 <div class="stat-card bg-bg-warm/70 border border-border-warm rounded-xl p-3">
-                  <span
-                    data-i18n="statDayLabel"
-                    class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">
-                    Hari & Pasaran
-                  </span>
-                  <strong
-                    id="statDayName"
-                    class="text-xs sm:text-sm font-bold text-brown-dark"></strong>
+                  <span data-i18n="statDayLabel" class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">Hari Lahir</span>
+                  <strong id="statDayName" class="text-xs sm:text-sm font-bold text-brown-dark"></strong>
                 </div>
                 <div class="stat-card bg-bg-warm/70 border border-border-warm rounded-xl p-3">
-                  <span
-                    data-i18n="statDaysLabel"
-                    class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">
-                    Total Hari Hidup
-                  </span>
-                  <strong
-                    id="statDaysAlive"
-                    class="text-xs sm:text-sm font-bold text-accent"></strong>
+                  <span data-i18n="statDaysLabel" class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">Total Hari Hidup</span>
+                  <strong id="statDaysAlive" class="text-xs sm:text-sm font-bold text-accent"></strong>
                 </div>
                 <div class="stat-card bg-bg-warm/70 border border-border-warm rounded-xl p-3">
-                  <span
-                    data-i18n="statHeartLabel"
-                    class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">
-                    Detak Jantung
-                  </span>
-                  <strong
-                    id="statHeartbeats"
-                    class="text-xs sm:text-sm font-bold text-brown-dark"></strong>
+                  <span data-i18n="statHeartLabel" class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">Detak Jantung</span>
+                  <strong id="statHeartbeats" class="text-xs sm:text-sm font-bold text-brown-dark"></strong>
                 </div>
                 <div class="stat-card bg-bg-warm/70 border border-border-warm rounded-xl p-3">
-                  <span
-                    data-i18n="statBreathLabel"
-                    class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">
-                    Tarikan Napas
-                  </span>
-                  <strong
-                    id="statBreaths"
-                    class="text-xs sm:text-sm font-bold text-brown-dark"></strong>
+                  <span data-i18n="statBreathLabel" class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">Tarikan Napas</span>
+                  <strong id="statBreaths" class="text-xs sm:text-sm font-bold text-brown-dark"></strong>
                 </div>
                 <div class="stat-card col-span-2 bg-bg-warm/70 border border-border-warm rounded-xl p-3">
-                  <span
-                    data-i18n="statSignLabel"
-                    class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">
-                    Zodiak & Shio
+                  <span data-i18n="statSignLabel" class="block font-mono text-[0.62rem] text-brown-muted uppercase mb-0.5">Zodiak & Shio</span>
+                  <strong id="statZodiac" class="text-xs sm:text-sm font-bold text-brown-dark"></strong>
+                </div>
+                <div class="stat-card col-span-2 sm:col-span-3 bg-bg-warm/70 border border-border-warm rounded-xl p-3">
+                  <span class="flex items-center gap-1.5 font-mono text-[0.62rem] text-accent uppercase mb-0.5 font-bold">
+                    <i class="fa-solid fa-earth-asia"></i>
+                    <span data-i18n="statUniverseLabel">Lokasi di Alam Semesta</span>
                   </span>
-                  <strong
-                    id="statZodiac"
-                    class="text-xs sm:text-sm font-bold text-brown-dark"></strong>
+                  <strong id="statCosmicAddress" class="text-xs sm:text-[0.82rem] font-bold text-brown-dark leading-snug block"></strong>
                 </div>
               </div>
             </div>
@@ -323,54 +283,36 @@ import Navbar from "../components/Navbar.astro";
                 <span data-i18n="statMoonLabel">FASE BULAN MALAM KELAHIRAN</span>
               </span>
               <div id="moonVisualBox" class="my-1"></div>
-              <strong
-                id="statMoon"
-                class="text-base sm:text-lg font-bold text-[#f2ece9] mt-2 sm:mt-3"></strong>
+              <strong id="statMoon" class="text-base sm:text-lg font-bold text-[#f2ece9] mt-2 sm:mt-3"></strong>
               <p id="moonSubNote" class="font-mono text-xs text-[#d47633] mt-1 mb-0"></p>
             </div>
           </section>
 
-          <!-- CHAPTER 02: WETON & SOLAR ORBIT (Widescreen 12-Col Split) -->
-          <section
-            data-slide-panel="1"
-            class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+          <!-- CHAPTER 02: SOLAR ORBIT & GALACTIC VOYAGE -->
+          <section data-slide-panel="1" class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
             <div class="lg:col-span-7 space-y-3.5 sm:space-y-4">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs font-bold text-amber-eye tracking-wider uppercase">
-                  CHAPTER 02 — <span data-i18n="wetonTag">PENANGGALAN & ORBIT</span>
+                  CHAPTER 02 — <span data-i18n="orbitTag">ORBIT & PERJALANAN KOSMIK</span>
                 </span>
-                <span
-                  id="wetonNeptuBadge"
-                  class="font-mono text-xs font-bold text-accent bg-accent-soft px-2.5 py-0.5 rounded-md"></span>
+                <span id="orbitLapBadge" class="font-mono text-xs font-bold text-accent bg-accent-soft px-2.5 py-0.5 rounded-md"></span>
               </div>
 
-              <h2
-                id="wetonTitle"
-                class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight"></h2>
-              <p
-                id="wetonStory"
-                class="text-brown-muted leading-[1.75] sm:leading-[1.8] text-sm sm:text-[0.98rem]"></p>
+              <h2 id="orbitTitle" class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight"></h2>
+              <p id="orbitStory" class="text-brown-muted leading-[1.75] sm:leading-[1.8] text-sm sm:text-[0.98rem]"></p>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div class="p-4 rounded-xl bg-bg-warm/65 border border-border-warm">
-                  <span
-                    data-i18n="wetonTraitLabel"
-                    class="block font-mono text-[0.66rem] font-bold text-accent uppercase mb-1">
-                    Watak & Pembawaan
+                  <span data-i18n="solarPosLabel" class="block font-mono text-[0.66rem] font-bold text-accent uppercase mb-1">
+                    Posisi & Jarak Matahari
                   </span>
-                  <p
-                    id="wetonTraitText"
-                    class="text-xs sm:text-sm text-brown-dark leading-relaxed mb-0"></p>
+                  <p id="solarPosText" class="text-xs sm:text-sm text-brown-dark leading-relaxed mb-0"></p>
                 </div>
                 <div class="p-4 rounded-xl bg-bg-warm/65 border border-border-warm">
-                  <span
-                    data-i18n="orbitLabel"
-                    class="block font-mono text-[0.66rem] font-bold text-amber-eye uppercase mb-1">
-                    Jarak Orbit Matahari
+                  <span data-i18n="galacticVoyageLabel" class="block font-mono text-[0.66rem] font-bold text-amber-eye uppercase mb-1">
+                    Jejak Melintasi Galaksi
                   </span>
-                  <p
-                    id="orbitStoryText"
-                    class="text-xs sm:text-sm text-brown-dark leading-relaxed mb-0"></p>
+                  <p id="galacticVoyageText" class="text-xs sm:text-sm text-brown-dark leading-relaxed mb-0"></p>
                 </div>
               </div>
             </div>
@@ -386,30 +328,20 @@ import Navbar from "../components/Navbar.astro";
           </section>
 
           <!-- CHAPTER 03: WORLD & POP CULTURE (Widescreen 12-Col Split) -->
-          <section
-            data-slide-panel="2"
-            class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+          <section data-slide-panel="2" class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
             <div class="lg:col-span-7 space-y-3.5 sm:space-y-4">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs font-bold text-amber-eye tracking-wider uppercase">
                   CHAPTER 03 — <span data-i18n="s2Tag">SUASANA DUNIA SAAT ITU</span>
                 </span>
-                <span
-                  id="s2YearBadge"
-                  class="font-mono text-xs font-bold text-accent bg-accent-soft px-2.5 py-0.5 rounded-md"></span>
+                <span id="s2YearBadge" class="font-mono text-xs font-bold text-accent bg-accent-soft px-2.5 py-0.5 rounded-md"></span>
               </div>
 
-              <h2
-                id="s2Title"
-                class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight"></h2>
-              <p
-                id="s2Story"
-                class="text-brown-muted leading-[1.75] sm:leading-[1.82] text-sm sm:text-[0.98rem]"></p>
+              <h2 id="s2Title" class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight"></h2>
+              <p id="s2Story" class="text-brown-muted leading-[1.75] sm:leading-[1.82] text-sm sm:text-[0.98rem]"></p>
 
               <div class="bg-bg-warm/60 border border-border-warm rounded-xl p-4">
-                <span
-                  data-i18n="s2HighlightLabel"
-                  class="block font-mono text-[0.66rem] font-bold text-brown-muted uppercase mb-2.5">
+                <span data-i18n="s2HighlightLabel" class="block font-mono text-[0.66rem] font-bold text-brown-muted uppercase mb-2.5">
                   Penanda Zaman Tahun Itu
                 </span>
                 <div id="s2Tags" class="flex flex-wrap gap-2"></div>
@@ -418,31 +350,21 @@ import Navbar from "../components/Navbar.astro";
 
             <!-- Right Column: Large Archival Photo Card -->
             <figure class="lg:col-span-5 rounded-2xl overflow-hidden border border-border-warm bg-bg-warm/80 shadow-md">
-              <div
-                id="s2MediaFrame"
-                class="h-52 sm:h-68 lg:h-76 w-full bg-[#1a1514] flex items-center justify-center overflow-hidden">
+              <div id="s2MediaFrame" class="h-52 sm:h-68 lg:h-76 w-full bg-[#1a1514] flex items-center justify-center overflow-hidden">
                 <i class="fa-solid fa-earth-americas text-3xl text-amber-eye/70"></i>
               </div>
-              <figcaption
-                id="s2MediaCaption"
-                class="px-4 py-3 font-mono text-xs text-brown-muted"></figcaption>
+              <figcaption id="s2MediaCaption" class="px-4 py-3 font-mono text-xs text-brown-muted"></figcaption>
             </figure>
           </section>
 
-          <!-- CHAPTER 04: TOP 5 SOUNDTRACK (All 5 Tracks Visible Without Nested Mobile Scroll) -->
-          <section
-            data-slide-panel="3"
-            class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+          <!-- CHAPTER 04: TOP 5 SOUNDTRACK -->
+          <section data-slide-panel="3" class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
             <div class="lg:col-span-5 space-y-3.5 sm:space-y-4">
               <span class="inline-block font-mono text-xs font-bold text-amber-eye tracking-wider uppercase">
                 CHAPTER 04 — <span data-i18n="s3Tag">TOP 5 SOUNDTRACK</span>
               </span>
-              <h2
-                id="s3Title"
-                class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight"></h2>
-              <p
-                id="s3Narrative"
-                class="text-brown-muted text-sm sm:text-[0.96rem] leading-[1.75] sm:leading-[1.8]"></p>
+              <h2 id="s3Title" class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight"></h2>
+              <p id="s3Narrative" class="text-brown-muted text-sm sm:text-[0.96rem] leading-[1.75] sm:leading-[1.8]"></p>
               <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-bg-warm border border-border-warm font-mono text-xs text-brown-dark">
                 <i class="fa-solid fa-headphones text-accent"></i>
                 <span id="s3AudioStatus">Klik play untuk ganti lagu latar</span>
@@ -455,45 +377,31 @@ import Navbar from "../components/Navbar.astro";
           </section>
 
           <!-- CHAPTER 05: TECH CAPSULE (Widescreen 12-Col Split) -->
-          <section
-            data-slide-panel="4"
-            class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+          <section data-slide-panel="4" class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
             <div class="lg:col-span-7 space-y-3.5 sm:space-y-4">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs font-bold text-amber-eye tracking-wider uppercase">
                   CHAPTER 05 — <span data-i18n="techTag">KAPSUL TEKNOLOGI</span>
                 </span>
-                <span
-                  id="techYearBadge"
-                  class="font-mono text-xs text-brown-muted bg-bg-warm border border-border-warm px-2.5 py-0.5 rounded-md"></span>
+                <span id="techYearBadge" class="font-mono text-xs text-brown-muted bg-bg-warm border border-border-warm px-2.5 py-0.5 rounded-md"></span>
               </div>
 
-              <h2
-                id="techHeadline"
-                class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight"></h2>
-              <p
-                id="techNarrative"
-                class="text-brown-muted leading-[1.75] sm:leading-[1.8] text-sm sm:text-[0.96rem]"></p>
+              <h2 id="techHeadline" class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight"></h2>
+              <p id="techNarrative" class="text-brown-muted leading-[1.75] sm:leading-[1.8] text-sm sm:text-[0.96rem]"></p>
 
               <div id="techSpecsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </div>
 
             <figure class="lg:col-span-5 rounded-2xl overflow-hidden border border-border-warm bg-bg-warm/80 shadow-md">
-              <div
-                id="techMediaFrame"
-                class="h-52 sm:h-68 lg:h-76 w-full bg-[#1a1514] flex items-center justify-center overflow-hidden">
+              <div id="techMediaFrame" class="h-52 sm:h-68 lg:h-76 w-full bg-[#1a1514] flex items-center justify-center overflow-hidden">
                 <i class="fa-solid fa-microchip text-3xl text-amber-eye/70"></i>
               </div>
-              <figcaption
-                id="techMediaCaption"
-                class="px-4 py-3 font-mono text-xs text-brown-muted"></figcaption>
+              <figcaption id="techMediaCaption" class="px-4 py-3 font-mono text-xs text-brown-muted"></figcaption>
             </figure>
           </section>
 
           <!-- CHAPTER 06: ON THIS DATE IN HISTORY -->
-          <section
-            data-slide-panel="5"
-            class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+          <section data-slide-panel="5" class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
             <div class="lg:col-span-5 space-y-3.5 sm:space-y-4">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs font-bold text-amber-eye tracking-wider uppercase">
@@ -501,34 +409,24 @@ import Navbar from "../components/Navbar.astro";
                 </span>
                 <span id="s4DateTag" class="font-mono text-xs text-accent font-bold"></span>
               </div>
-              <h2
-                data-i18n="s4Title"
-                class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight">
+              <h2 data-i18n="s4Title" class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight">
                 Yang Pernah Terjadi di Tanggal Ini
               </h2>
-              <p
-                id="s4StoryLead"
-                class="text-brown-muted text-sm sm:text-[0.96rem] leading-[1.75] sm:leading-[1.8]"></p>
+              <p id="s4StoryLead" class="text-brown-muted text-sm sm:text-[0.96rem] leading-[1.75] sm:leading-[1.8]"></p>
             </div>
 
             <div class="lg:col-span-7">
-              <div
-                id="historyEventsList"
-                class="space-y-2.5 lg:max-h-[58vh] lg:overflow-y-auto capsule-scroll lg:pr-1.5"></div>
+              <div id="historyEventsList" class="space-y-2.5 lg:max-h-[58vh] lg:overflow-y-auto capsule-scroll lg:pr-1.5"></div>
             </div>
           </section>
 
           <!-- CHAPTER 07: HIGHLIGHTED BIRTHDAY TWINS & FULL POSTER EXPORT -->
-          <section
-            data-slide-panel="6"
-            class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+          <section data-slide-panel="6" class="story-panel hidden my-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
             <div class="lg:col-span-4 space-y-3.5 sm:space-y-4">
               <span class="inline-block font-mono text-xs font-bold text-amber-eye tracking-wider uppercase">
                 CHAPTER 07 — <span data-i18n="s5Tag">KEMBARAN TANGGAL & POSTER</span>
               </span>
-              <h2
-                data-i18n="s5Title"
-                class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight">
+              <h2 data-i18n="s5Title" class="font-extrabold text-xl sm:text-3xl text-brown-dark leading-tight">
                 Tokoh yang Berbagi Tanggal Lahir
               </h2>
               <p id="s5Closing" class="text-brown-muted text-sm leading-[1.75]"></p>
@@ -545,9 +443,7 @@ import Navbar from "../components/Navbar.astro";
             </div>
 
             <div class="lg:col-span-8">
-              <div
-                id="birthdayTwinsList"
-                class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5"></div>
+              <div id="birthdayTwinsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5"></div>
             </div>
           </section>
         </div>
@@ -562,9 +458,7 @@ import Navbar from "../components/Navbar.astro";
             <span data-i18n="prevBtn">Sebelumnya</span>
           </button>
 
-          <span
-            id="slideCounterText"
-            class="font-mono text-[0.68rem] sm:text-xs text-brown-muted font-bold tracking-wider whitespace-nowrap">
+          <span id="slideCounterText" class="font-mono text-[0.68rem] sm:text-xs text-brown-muted font-bold tracking-wider whitespace-nowrap">
             CHAPTER 01 · 07
           </span>
 
@@ -598,9 +492,7 @@ import Navbar from "../components/Navbar.astro";
   }
 
   .stat-card {
-    transition:
-      transform 0.22s ease,
-      border-color 0.22s ease;
+    transition: transform 0.22s ease, border-color 0.22s ease;
   }
 
   .stat-card:hover {
@@ -690,7 +582,7 @@ import Navbar from "../components/Navbar.astro";
       heroTitleMain: "Hari Ketika Kamu",
       heroTitleAccent: "Tiba.",
       heroSubtitle:
-        "Masukkan nama dan tanggal lahirmu untuk membuka 7 babak perjalanan waktu—dari fase bulan malam kelahiran, weton, lagu populer, hingga arsip sejarah dunia.",
+        "Masukkan nama dan tanggal lahirmu untuk membuka 7 babak perjalanan waktu—dari fase bulan malam kelahiran, koordinat alam semesta, lagu populer, hingga arsip sejarah dunia.",
       nameLabel: "Nama Kamu",
       inputLabel: "Tanggal Lahir",
       randomBtn: "Acak",
@@ -699,15 +591,16 @@ import Navbar from "../components/Navbar.astro";
       musicEmptyOption: "Pilih tanggal lahir untuk memuat 5 lagu",
       editDateBtn: "Ubah Data",
       s1Tag: "HARI KEDATANGAN",
-      statDayLabel: "Hari & Pasaran",
+      statDayLabel: "Hari Lahir",
       statMoonLabel: "FASE BULAN MALAM KELAHIRAN",
       statDaysLabel: "Total Hari Hidup",
       statHeartLabel: "Detak Jantung",
       statBreathLabel: "Tarikan Napas",
       statSignLabel: "Zodiak & Shio",
-      wetonTag: "PENANGGALAN & ORBIT",
-      wetonTraitLabel: "Watak & Pembawaan",
-      orbitLabel: "Jarak Orbit Matahari",
+      statUniverseLabel: "Lokasi di Alam Semesta",
+      orbitTag: "ORBIT & PERJALANAN KOSMIK",
+      solarPosLabel: "Posisi & Jarak Matahari",
+      galacticVoyageLabel: "Jejak Melintasi Galaksi",
       s2Tag: "SUASANA DUNIA SAAT ITU",
       s2HighlightLabel: "Penanda Zaman Tahun Itu",
       s3Tag: "TOP 5 SOUNDTRACK",
@@ -725,7 +618,7 @@ import Navbar from "../components/Navbar.astro";
       heroTitleMain: "The Day You",
       heroTitleAccent: "Arrived.",
       heroSubtitle:
-        "Enter your name and birth date to unlock a 7-chapter story—from the lunar phase on your birth night to Javanese weton, hit songs, and world history.",
+        "Enter your name and birth date to unlock a 7-chapter story—from the lunar phase on your birth night to your cosmic address, hit songs, and world history.",
       nameLabel: "Your Name",
       inputLabel: "Date of Birth",
       randomBtn: "Random",
@@ -734,15 +627,16 @@ import Navbar from "../components/Navbar.astro";
       musicEmptyOption: "Pick a birth date to load 5 tracks",
       editDateBtn: "Edit Info",
       s1Tag: "THE ARRIVAL",
-      statDayLabel: "Day & Market",
+      statDayLabel: "Day of Week",
       statMoonLabel: "MOON PHASE ON BIRTH NIGHT",
       statDaysLabel: "Days Lived",
       statHeartLabel: "Heartbeats",
       statBreathLabel: "Breaths Taken",
       statSignLabel: "Sign & Zodiac",
-      wetonTag: "CALENDAR & SOLAR ORBIT",
-      wetonTraitLabel: "Character & Temperament",
-      orbitLabel: "Distance Orbited",
+      statUniverseLabel: "Cosmic Address",
+      orbitTag: "ORBIT & COSMIC JOURNEY",
+      solarPosLabel: "Heliocentric Distance",
+      galacticVoyageLabel: "Galactic Drift",
       s2Tag: "WORLD & POP CULTURE",
       s2HighlightLabel: "Cultural Markers of the Year",
       s3Tag: "TOP 5 SOUNDTRACK",
@@ -775,36 +669,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "People still spun cassette tapes on Walkmans or picked up physical CDs at record shops, while late-90s alt-rock and power ballads ruled afternoon radio.",
       tracks: [
-        {
-          title: "Bitter Sweet Symphony",
-          artist: "The Verve",
-          noteId: "Ikon Britpop paling berkesan di tahun 1997",
-          noteEn: "Defining Britpop anthem of 1997",
-        },
-        {
-          title: "Everlong",
-          artist: "Foo Fighters",
-          noteId: "Salah satu lagu rock terbaik dari era 90-an",
-          noteEn: "One of the finest rock tracks of the 90s",
-        },
-        {
-          title: "Semi-Charmed Life",
-          artist: "Third Eye Blind",
-          noteId: "Lagu alt-rock upbeat yang diputar terus di radio",
-          noteEn: "Upbeat alt-rock staple all over radio",
-        },
-        {
-          title: "Karma Police",
-          artist: "Radiohead",
-          noteId: "Dari album legendaris OK Computer (1997)",
-          noteEn: "Off Radiohead's landmark 1997 album OK Computer",
-        },
-        {
-          title: "Song 2",
-          artist: "Blur",
-          noteId: "Dua menit energi rock mentah yang ikonik",
-          noteEn: "Two minutes of pure iconic rock energy",
-        },
+        { title: "Bitter Sweet Symphony", artist: "The Verve", noteId: "Ikon Britpop paling berkesan di tahun 1997", noteEn: "Defining Britpop anthem of 1997" },
+        { title: "Everlong", artist: "Foo Fighters", noteId: "Salah satu lagu rock terbaik dari era 90-an", noteEn: "One of the finest rock tracks of the 90s" },
+        { title: "Semi-Charmed Life", artist: "Third Eye Blind", noteId: "Lagu alt-rock upbeat yang diputar terus di radio", noteEn: "Upbeat alt-rock staple all over radio" },
+        { title: "Karma Police", artist: "Radiohead", noteId: "Dari album legendaris OK Computer (1997)", noteEn: "Off Radiohead's landmark 1997 album OK Computer" },
+        { title: "Song 2", artist: "Blur", noteId: "Dua menit energi rock mentah yang ikonik", noteEn: "Two minutes of pure iconic rock energy" },
       ],
       techHeadlineId: "Harddisk 2 Gigabyte Sudah Terasa Luas Saat Itu",
       techHeadlineEn: "A 2-Gigabyte Hard Drive Felt Massive Back Then",
@@ -816,30 +685,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Fenomena Tamagotchi di akhir 90-an",
       techCaptionEn: "Archive: The Tamagotchi craze of the late 90s",
       techSpecs: [
-        {
-          labelId: "Kapasitas Harddisk",
-          labelEn: "Typical Hard Drive",
-          valueId: "1.6 GB – 3.2 GB",
-          valueEn: "1.6 GB – 3.2 GB",
-        },
-        {
-          labelId: "Sistem Operasi",
-          labelEn: "Operating System",
-          valueId: "Windows 95 OSR2",
-          valueEn: "Windows 95 OSR2",
-        },
-        {
-          labelId: "Gadget Saku",
-          labelEn: "Pocket Gadget",
-          valueId: "Tamagotchi & Game Boy Pocket",
-          valueEn: "Tamagotchi & Game Boy Pocket",
-        },
-        {
-          labelId: "Koneksi Web",
-          labelEn: "Web Connection",
-          valueId: "Modem Dial-Up 33.6 Kbps",
-          valueEn: "33.6 Kbps Dial-Up Modem",
-        },
+        { labelId: "Kapasitas Harddisk", labelEn: "Typical Hard Drive", valueId: "1.6 GB – 3.2 GB", valueEn: "1.6 GB – 3.2 GB" },
+        { labelId: "Sistem Operasi", labelEn: "Operating System", valueId: "Windows 95 OSR2", valueEn: "Windows 95 OSR2" },
+        { labelId: "Gadget Saku", labelEn: "Pocket Gadget", valueId: "Tamagotchi & Game Boy Pocket", valueEn: "Tamagotchi & Game Boy Pocket" },
+        { labelId: "Koneksi Web", labelEn: "Web Connection", valueId: "Modem Dial-Up 33.6 Kbps", valueEn: "33.6 Kbps Dial-Up Modem" },
       ],
     },
     1998: {
@@ -858,36 +707,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "MTV was still the main compass for discovering new music, with emotional acoustic rock and late-90s pop dominating compilation tapes and radio.",
       tracks: [
-        {
-          title: "Iris",
-          artist: "Goo Goo Dolls",
-          noteId: "Lagu wajib radio & MTV sepanjang 1998",
-          noteEn: "All over radio and MTV throughout 1998",
-        },
-        {
-          title: "Tearin' Up My Heart",
-          artist: "*NSYNC",
-          noteId: "Awal gelombang boyband akhir 90-an",
-          noteEn: "Peak late-90s boyband wave",
-        },
-        {
-          title: "My Own Worst Enemy",
-          artist: "Lit",
-          noteId: "Alt-rock ringan yang diputar di mana-mana",
-          noteEn: "Alt-rock staple on every rock station",
-        },
-        {
-          title: "Believe",
-          artist: "Cher",
-          noteId: "Salah satu single pop paling laris akhir 90-an",
-          noteEn: "One of the best-selling pop singles of the late 90s",
-        },
-        {
-          title: "I Don't Want to Miss a Thing",
-          artist: "Aerosmith",
-          noteId: "Soundtrack Armageddon yang merajai tangga lagu",
-          noteEn: "Armageddon theme that topped charts worldwide",
-        },
+        { title: "Iris", artist: "Goo Goo Dolls", noteId: "Lagu wajib radio & MTV sepanjang 1998", noteEn: "All over radio and MTV throughout 1998" },
+        { title: "Tearin' Up My Heart", artist: "*NSYNC", noteId: "Awal gelombang boyband akhir 90-an", noteEn: "Peak late-90s boyband wave" },
+        { title: "My Own Worst Enemy", artist: "Lit", noteId: "Alt-rock ringan yang diputar di mana-mana", noteEn: "Alt-rock staple on every rock station" },
+        { title: "Believe", artist: "Cher", noteId: "Salah satu single pop paling laris akhir 90-an", noteEn: "One of the best-selling pop singles of the late 90s" },
+        { title: "I Don't Want to Miss a Thing", artist: "Aerosmith", noteId: "Soundtrack Armageddon yang merajai tangga lagu", noteEn: "Armageddon theme that topped charts worldwide" },
       ],
       techHeadlineId: "PC Rumahan Masih Mengandalkan Disket 1.44 MB",
       techHeadlineEn: "Home PCs Still Relied on 1.44 MB Floppy Disks",
@@ -899,30 +723,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Disket 3.5 inci 1.44 MB andalan transfer data",
       techCaptionEn: "Archive: 3.5-inch 1.44 MB floppy disk",
       techSpecs: [
-        {
-          labelId: "RAM PC Standar",
-          labelEn: "Standard PC RAM",
-          valueId: "32 MB – 64 MB SDRAM",
-          valueEn: "32 MB – 64 MB SDRAM",
-        },
-        {
-          labelId: "Media Simpan",
-          labelEn: "Portable Storage",
-          valueId: "Floppy Disk 1.44 MB & CD-ROM",
-          valueEn: "1.44 MB Floppy & CD-ROM",
-        },
-        {
-          labelId: "Koneksi Internet",
-          labelEn: "Internet Speed",
-          valueId: "Dial-up 56 Kbps",
-          valueEn: "56 Kbps Dial-up",
-        },
-        {
-          labelId: "Ponsel Idaman",
-          labelEn: "Dream Phone",
-          valueId: "Nokia 5110 (Game Snake!)",
-          valueEn: "Nokia 5110 (Snake Game!)",
-        },
+        { labelId: "RAM PC Standar", labelEn: "Standard PC RAM", valueId: "32 MB – 64 MB SDRAM", valueEn: "32 MB – 64 MB SDRAM" },
+        { labelId: "Media Simpan", labelEn: "Portable Storage", valueId: "Floppy Disk 1.44 MB & CD-ROM", valueEn: "1.44 MB Floppy & CD-ROM" },
+        { labelId: "Koneksi Internet", labelEn: "Internet Speed", valueId: "Dial-up 56 Kbps", valueEn: "56 Kbps Dial-up" },
+        { labelId: "Ponsel Idaman", labelEn: "Dream Phone", valueId: "Nokia 5110 (Game Snake!)", valueEn: "Nokia 5110 (Snake Game!)" },
       ],
     },
     1999: {
@@ -941,36 +745,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "MP3 files began rivaling physical CDs, with teenagers collecting individual tracks on home PCs and spinning them through Winamp.",
       tracks: [
-        {
-          title: "All Star",
-          artist: "Smash Mouth",
-          noteId: "Salah satu lagu paling ikonik penghujung 90-an",
-          noteEn: "One of the most recognizable late-90s anthems",
-        },
-        {
-          title: "Californication",
-          artist: "Red Hot Chili Peppers",
-          noteId: "Rilis 1999 dan langsung jadi klasik",
-          noteEn: "Released in 1999 and became an instant classic",
-        },
-        {
-          title: "I Want It That Way",
-          artist: "Backstreet Boys",
-          noteId: "Pop anthem yang masih hapal di luar kepala",
-          noteEn: "The pop anthem everyone still knows word for word",
-        },
-        {
-          title: "Smooth",
-          artist: "Santana ft. Rob Thomas",
-          noteId: "Bertahan 12 minggu di puncak Billboard Hot 100",
-          noteEn: "Spent 12 weeks atop the Billboard Hot 100",
-        },
-        {
-          title: "Scar Tissue",
-          artist: "Red Hot Chili Peppers",
-          noteId: "Vibe gitar santai yang menemani akhir dekade",
-          noteEn: "Laid-back guitar groove closing out the decade",
-        },
+        { title: "All Star", artist: "Smash Mouth", noteId: "Salah satu lagu paling ikonik penghujung 90-an", noteEn: "One of the most recognizable late-90s anthems" },
+        { title: "Californication", artist: "Red Hot Chili Peppers", noteId: "Rilis 1999 dan langsung jadi klasik", noteEn: "Released in 1999 and became an instant classic" },
+        { title: "I Want It That Way", artist: "Backstreet Boys", noteId: "Pop anthem yang masih hapal di luar kepala", noteEn: "The pop anthem everyone still knows word for word" },
+        { title: "Smooth", artist: "Santana ft. Rob Thomas", noteId: "Bertahan 12 minggu di puncak Billboard Hot 100", noteEn: "Spent 12 weeks atop the Billboard Hot 100" },
+        { title: "Scar Tissue", artist: "Red Hot Chili Peppers", noteId: "Vibe gitar santai yang menemani akhir dekade", noteEn: "Laid-back guitar groove closing out the decade" },
       ],
       techHeadlineId: "Dunia Sibuk Menambal Kode Sebelum Tahun 2000 Tiba",
       techHeadlineEn: "Engineers Raced to Patch Code Before the Year 2000 Hit",
@@ -982,30 +761,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Nokia 3210 tanpa antena eksternal (1999)",
       techCaptionEn: "Archive: Nokia 3210 internal-antenna handset (1999)",
       techSpecs: [
-        {
-          labelId: "RAM PC Standar",
-          labelEn: "Standard PC RAM",
-          valueId: "64 MB – 128 MB",
-          valueEn: "64 MB – 128 MB",
-        },
-        {
-          labelId: "Pemutar Musik",
-          labelEn: "Music Player",
-          valueId: "Winamp 2.x & Walkman CD",
-          valueEn: "Winamp 2.x & CD Walkman",
-        },
-        {
-          labelId: "Browser Utama",
-          labelEn: "Main Browsers",
-          valueId: "Internet Explorer 5 & Netscape",
-          valueEn: "IE 5 & Netscape Navigator",
-        },
-        {
-          labelId: "Ponsel Idaman",
-          labelEn: "Dream Phone",
-          valueId: "Nokia 3210 (Tanpa Antena Luar)",
-          valueEn: "Nokia 3210 (Internal Antenna)",
-        },
+        { labelId: "RAM PC Standar", labelEn: "Standard PC RAM", valueId: "64 MB – 128 MB", valueEn: "64 MB – 128 MB" },
+        { labelId: "Pemutar Musik", labelEn: "Music Player", valueId: "Winamp 2.x & Walkman CD", valueEn: "Winamp 2.x & CD Walkman" },
+        { labelId: "Browser Utama", labelEn: "Main Browsers", valueId: "Internet Explorer 5 & Netscape", valueEn: "IE 5 & Netscape Navigator" },
+        { labelId: "Ponsel Idaman", labelEn: "Dream Phone", valueId: "Nokia 3210 (Tanpa Antena Luar)", valueEn: "Nokia 3210 (Internal Antenna)" },
       ],
     },
     2000: {
@@ -1024,36 +783,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "The turn of the century brought a fresh sound: heavy guitar riffs fused with hip-hop beats on Hybrid Theory reshaped youth playlists overnight.",
       tracks: [
-        {
-          title: "In the End",
-          artist: "Linkin Park",
-          noteId: "Dari album debut Hybrid Theory (2000)",
-          noteEn: "Off Linkin Park's 2000 debut Hybrid Theory",
-        },
-        {
-          title: "Yellow",
-          artist: "Coldplay",
-          noteId: "Single pembuka yang melambungkan Coldplay",
-          noteEn: "The breakthrough single from Parachutes",
-        },
-        {
-          title: "Stan",
-          artist: "Eminem",
-          noteId: "Storytelling hip-hop paling berpengaruh di 2000",
-          noteEn: "One of hip-hop's defining storytelling tracks",
-        },
-        {
-          title: "It's My Life",
-          artist: "Bon Jovi",
-          noteId: "Anthem rock lintas generasi di awal milenium",
-          noteEn: "Cross-generational rock anthem of the new millennium",
-        },
-        {
-          title: "Kryptonite",
-          artist: "3 Doors Down",
-          noteId: "Salah satu lagu rock paling sering diputar di radio",
-          noteEn: "One of the most-played rock tracks on radio",
-        },
+        { title: "In the End", artist: "Linkin Park", noteId: "Dari album debut Hybrid Theory (2000)", noteEn: "Off Linkin Park's 2000 debut Hybrid Theory" },
+        { title: "Yellow", artist: "Coldplay", noteId: "Single pembuka yang melambungkan Coldplay", noteEn: "The breakthrough single from Parachutes" },
+        { title: "Stan", artist: "Eminem", noteId: "Storytelling hip-hop paling berpengaruh di 2000", noteEn: "One of hip-hop's defining storytelling tracks" },
+        { title: "It's My Life", artist: "Bon Jovi", noteId: "Anthem rock lintas generasi di awal milenium", noteEn: "Cross-generational rock anthem of the new millennium" },
+        { title: "Kryptonite", artist: "3 Doors Down", noteId: "Salah satu lagu rock paling sering diputar di radio", noteEn: "One of the most-played rock tracks on radio" },
       ],
       techHeadlineId: "Era CD-R Burning & Awal Kejayaan PlayStation 2",
       techHeadlineEn: "The CD-R Burning Era & PlayStation 2's Arrival",
@@ -1065,30 +799,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Nokia 3310 yang legendaris (2000)",
       techCaptionEn: "Archive: The legendary Nokia 3310 (2000)",
       techSpecs: [
-        {
-          labelId: "Flashdisk Pertama",
-          labelEn: "First USB Drive",
-          valueId: "8 MB (Harga setara jutaan!)",
-          valueEn: "8 MB (Cost over $50!)",
-        },
-        {
-          labelId: "Konsol Baru",
-          labelEn: "Hot Console",
-          valueId: "PlayStation 2 (DVD Player)",
-          valueEn: "PlayStation 2 (Built-in DVD)",
-        },
-        {
-          labelId: "Sistem Operasi",
-          labelEn: "Operating System",
-          valueId: "Windows Me & Windows 2000",
-          valueEn: "Windows Me & Windows 2000",
-        },
-        {
-          labelId: "Ponsel Legendaris",
-          labelEn: "Legendary Phone",
-          valueId: "Nokia 3310",
-          valueEn: "Nokia 3310",
-        },
+        { labelId: "Flashdisk Pertama", labelEn: "First USB Drive", valueId: "8 MB (Harga setara jutaan!)", valueEn: "8 MB (Cost over $50!)" },
+        { labelId: "Konsol Baru", labelEn: "Hot Console", valueId: "PlayStation 2 (DVD Player)", valueEn: "PlayStation 2 (Built-in DVD)" },
+        { labelId: "Sistem Operasi", labelEn: "Operating System", valueId: "Windows Me & Windows 2000", valueEn: "Windows Me & Windows 2000" },
+        { labelId: "Ponsel Legendaris", labelEn: "Legendary Phone", valueId: "Nokia 3310", valueEn: "Nokia 3310" },
       ],
     },
     2001: {
@@ -1107,36 +821,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "Apple unveiled the first iPod with its mechanical scroll wheel and 5 GB hard drive, kicking off the habit of carrying thousands of songs everywhere.",
       tracks: [
-        {
-          title: "Chop Suey!",
-          artist: "System of a Down",
-          noteId: "Rilis 2001 dari album Toxicity",
-          noteEn: "Released in 2001 off Toxicity",
-        },
-        {
-          title: "Clint Eastwood",
-          artist: "Gorillaz",
-          noteId: "Band virtual yang langsung mencuri perhatian",
-          noteEn: "The virtual band debut that took over MTV",
-        },
-        {
-          title: "How You Remind Me",
-          artist: "Nickelback",
-          noteId: "Salah satu lagu rock paling sering diputar",
-          noteEn: "One of the most-played rock singles of the year",
-        },
-        {
-          title: "Hanging by a Moment",
-          artist: "Lifehouse",
-          noteId: "Lagu nomor satu Billboard akhir tahun 2001",
-          noteEn: "Billboard's #1 song of 2001",
-        },
-        {
-          title: "Crawling",
-          artist: "Linkin Park",
-          noteId: "Pemenang Grammy Best Hard Rock Performance",
-          noteEn: "Grammy winner for Best Hard Rock Performance",
-        },
+        { title: "Chop Suey!", artist: "System of a Down", noteId: "Rilis 2001 dari album Toxicity", noteEn: "Released in 2001 off Toxicity" },
+        { title: "Clint Eastwood", artist: "Gorillaz", noteId: "Band virtual yang langsung mencuri perhatian", noteEn: "The virtual band debut that took over MTV" },
+        { title: "How You Remind Me", artist: "Nickelback", noteId: "Salah satu lagu rock paling sering diputar", noteEn: "One of the most-played rock singles of the year" },
+        { title: "Hanging by a Moment", artist: "Lifehouse", noteId: "Lagu nomor satu Billboard akhir tahun 2001", noteEn: "Billboard's #1 song of 2001" },
+        { title: "Crawling", artist: "Linkin Park", noteId: "Pemenang Grammy Best Hard Rock Performance", noteEn: "Grammy winner for Best Hard Rock Performance" },
       ],
       techHeadlineId: "Wallpaper Bukit Hijau 'Bliss' Mulai Menghiasi Layar Dunia",
       techHeadlineEn: "The 'Bliss' Green Hill Wallpaper Took Over Screens Worldwide",
@@ -1148,30 +837,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Apple iPod generasi awal (2001)",
       techCaptionEn: "Archive: Early generation Apple iPod (2001)",
       techSpecs: [
-        {
-          labelId: "OS Baru",
-          labelEn: "Fresh OS",
-          valueId: "Windows XP & Mac OS X 10.0",
-          valueEn: "Windows XP & Mac OS X 10.0",
-        },
-        {
-          labelId: "Gadget Musik",
-          labelEn: "Music Gadget",
-          valueId: "iPod 5 GB (Scroll Wheel)",
-          valueEn: "5 GB iPod (Mechanical Wheel)",
-        },
-        {
-          labelId: "Game Revolusioner",
-          labelEn: "Breakthrough Game",
-          valueId: "GTA III & Halo: Combat Evolved",
-          valueEn: "GTA III & Halo: Combat Evolved",
-        },
-        {
-          labelId: "Ensiklopedia",
-          labelEn: "Knowledge",
-          valueId: "Wikipedia Resmi Diluncurkan",
-          valueEn: "Wikipedia Officially Launches",
-        },
+        { labelId: "OS Baru", labelEn: "Fresh OS", valueId: "Windows XP & Mac OS X 10.0", valueEn: "Windows XP & Mac OS X 10.0" },
+        { labelId: "Gadget Musik", labelEn: "Music Gadget", valueId: "iPod 5 GB (Scroll Wheel)", valueEn: "5 GB iPod (Mechanical Wheel)" },
+        { labelId: "Game Revolusioner", labelEn: "Breakthrough Game", valueId: "GTA III & Halo: Combat Evolved", valueEn: "GTA III & Halo: Combat Evolved" },
+        { labelId: "Ensiklopedia", labelEn: "Knowledge", valueId: "Wikipedia Resmi Diluncurkan", valueEn: "Wikipedia Officially Launches" },
       ],
     },
     2002: {
@@ -1190,36 +859,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "Pop-punk and piano-driven rock ruled the charts, with fans memorizing lyrics straight from the paper booklets tucked inside CD jewel cases.",
       tracks: [
-        {
-          title: "Complicated",
-          artist: "Avril Lavigne",
-          noteId: "Debut ikonik era pop-punk awal 2000-an",
-          noteEn: "Early-2000s pop-punk breakthrough",
-        },
-        {
-          title: "Lose Yourself",
-          artist: "Eminem",
-          noteId: "Soundtrack 8 Mile yang mendominasi chart",
-          noteEn: "8 Mile soundtrack anthem that ruled the charts",
-        },
-        {
-          title: "The Scientist",
-          artist: "Coldplay",
-          noteId: "Balada piano dari album A Rush of Blood to the Head",
-          noteEn: "Piano ballad from A Rush of Blood to the Head",
-        },
-        {
-          title: "In My Place",
-          artist: "Coldplay",
-          noteId: "Anthem rock atmosferik tahun 2002",
-          noteEn: "Atmospheric rock anthem of 2002",
-        },
-        {
-          title: "A Thousand Miles",
-          artist: "Vanessa Carlton",
-          noteId: "Riff piano yang langsung dikenali siapa saja",
-          noteEn: "The piano riff everyone recognizes instantly",
-        },
+        { title: "Complicated", artist: "Avril Lavigne", noteId: "Debut ikonik era pop-punk awal 2000-an", noteEn: "Early-2000s pop-punk breakthrough" },
+        { title: "Lose Yourself", artist: "Eminem", noteId: "Soundtrack 8 Mile yang mendominasi chart", noteEn: "8 Mile soundtrack anthem that ruled the charts" },
+        { title: "The Scientist", artist: "Coldplay", noteId: "Balada piano dari album A Rush of Blood to the Head", noteEn: "Piano ballad from A Rush of Blood to the Head" },
+        { title: "In My Place", artist: "Coldplay", noteId: "Anthem rock atmosferik tahun 2002", noteEn: "Atmospheric rock anthem of 2002" },
+        { title: "A Thousand Miles", artist: "Vanessa Carlton", noteId: "Riff piano yang langsung dikenali siapa saja", noteEn: "The piano riff everyone recognizes instantly" },
       ],
       techHeadlineId: "Nada Dering Polifonik & Kamera Ponsel Pertama",
       techHeadlineEn: "Polyphonic Ringtones & The First Camera Phones",
@@ -1231,30 +875,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Nokia 7650, ponsel kamera pertama Nokia (2002)",
       techCaptionEn: "Archive: Nokia 7650, Nokia's first camera phone (2002)",
       techSpecs: [
-        {
-          labelId: "Media Sosial",
-          labelEn: "Social Network",
-          valueId: "Friendster (Era Testimonial)",
-          valueEn: "Friendster (Testimonials Era)",
-        },
-        {
-          labelId: "Tren Ponsel",
-          labelEn: "Phone Trend",
-          valueId: "Layar Warna & Nada Polifonik",
-          valueEn: "Color Screens & Polyphonic Audio",
-        },
-        {
-          labelId: "Kamera Ponsel",
-          labelEn: "Camera Phone",
-          valueId: "Resolusi VGA (0.3 Megapixel)",
-          valueEn: "VGA Resolution (0.3 MP)",
-        },
-        {
-          labelId: "Game Warnet",
-          labelEn: "LAN Favorite",
-          valueId: "Warcraft III: Reign of Chaos",
-          valueEn: "Warcraft III: Reign of Chaos",
-        },
+        { labelId: "Media Sosial", labelEn: "Social Network", valueId: "Friendster (Era Testimonial)", valueEn: "Friendster (Testimonials Era)" },
+        { labelId: "Tren Ponsel", labelEn: "Phone Trend", valueId: "Layar Warna & Nada Polifonik", valueEn: "Color Screens & Polyphonic Audio" },
+        { labelId: "Kamera Ponsel", labelEn: "Camera Phone", valueId: "Resolusi VGA (0.3 Megapixel)", valueEn: "VGA Resolution (0.3 MP)" },
+        { labelId: "Game Warnet", labelEn: "LAN Favorite", valueId: "Warcraft III: Reign of Chaos", valueEn: "Warcraft III: Reign of Chaos" },
       ],
     },
     2003: {
@@ -1273,36 +897,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "2003 was a banner year for alternative rock. From LAN cafe speakers to evening radio, tracks from Meteora and Evanescence were on nonstop rotation.",
       tracks: [
-        {
-          title: "Numb",
-          artist: "Linkin Park",
-          noteId: "Lagu penutup album Meteora yang melegenda",
-          noteEn: "The closing track off Linkin Park's Meteora",
-        },
-        {
-          title: "Bring Me to Life",
-          artist: "Evanescence",
-          noteId: "Lagu wajib warnet & radio rock 2003",
-          noteEn: "A staple on rock radio and LAN cafes in 2003",
-        },
-        {
-          title: "Seven Nation Army",
-          artist: "The White Stripes",
-          noteId: "Riff bass yang masih bergema di stadion sampai sekarang",
-          noteEn: "The bassline still chanted in stadiums today",
-        },
-        {
-          title: "Faint",
-          artist: "Linkin Park",
-          noteId: "Tempo cepat dan energi khas era Meteora",
-          noteEn: "High-tempo energy straight off Meteora",
-        },
-        {
-          title: "Clocks",
-          artist: "Coldplay",
-          noteId: "Pemenang Record of the Year di Grammy",
-          noteEn: "Grammy winner for Record of the Year",
-        },
+        { title: "Numb", artist: "Linkin Park", noteId: "Lagu penutup album Meteora yang melegenda", noteEn: "The closing track off Linkin Park's Meteora" },
+        { title: "Bring Me to Life", artist: "Evanescence", noteId: "Lagu wajib warnet & radio rock 2003", noteEn: "A staple on rock radio and LAN cafes in 2003" },
+        { title: "Seven Nation Army", artist: "The White Stripes", noteId: "Riff bass yang masih bergema di stadion sampai sekarang", noteEn: "The bassline still chanted in stadiums today" },
+        { title: "Faint", artist: "Linkin Park", noteId: "Tempo cepat dan energi khas era Meteora", noteEn: "High-tempo energy straight off Meteora" },
+        { title: "Clocks", artist: "Coldplay", noteId: "Pemenang Record of the Year di Grammy", noteEn: "Grammy winner for Record of the Year" },
       ],
       techHeadlineId: "Billing Warnet, Yahoo! Messenger & Nokia 1100",
       techHeadlineEn: "LAN Cafe Billing, Yahoo! Messenger & Nokia 1100",
@@ -1314,30 +913,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Nokia 1100, ponsel terlaris sepanjang masa (2003)",
       techCaptionEn: "Archive: Nokia 1100, best-selling phone in history (2003)",
       techSpecs: [
-        {
-          labelId: "Chatting",
-          labelEn: "Instant Messaging",
-          valueId: "Yahoo! Messenger & mIRC",
-          valueEn: "Yahoo! Messenger & mIRC",
-        },
-        {
-          labelId: "Platform Game",
-          labelEn: "Gaming Platform",
-          valueId: "Valve Steam Resmi Meluncur",
-          valueEn: "Valve Steam Launches",
-        },
-        {
-          labelId: "Web Publishing",
-          labelEn: "Web Publishing",
-          valueId: "WordPress 0.7 Dirilis",
-          valueEn: "WordPress 0.7 Released",
-        },
-        {
-          labelId: "Ponsel Unik",
-          labelEn: "Iconic Handset",
-          valueId: "Nokia N-Gage & Nokia 1100",
-          valueEn: "Nokia N-Gage & Nokia 1100",
-        },
+        { labelId: "Chatting", labelEn: "Instant Messaging", valueId: "Yahoo! Messenger & mIRC", valueEn: "Yahoo! Messenger & mIRC" },
+        { labelId: "Platform Game", labelEn: "Gaming Platform", valueId: "Valve Steam Resmi Meluncur", valueEn: "Valve Steam Launches" },
+        { labelId: "Web Publishing", labelEn: "Web Publishing", valueId: "WordPress 0.7 Dirilis", valueEn: "WordPress 0.7 Released" },
+        { labelId: "Ponsel Unik", labelEn: "Iconic Handset", valueId: "Nokia N-Gage & Nokia 1100", valueEn: "Nokia N-Gage & Nokia 1100" },
       ],
     },
     2004: {
@@ -1356,36 +935,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "Pocket MP3 players were everywhere and cinematic music videos ruled TV countdowns, with pop-punk, indie rock, and R&B sharing the spotlight.",
       tracks: [
-        {
-          title: "Boulevard of Broken Dreams",
-          artist: "Green Day",
-          noteId: "Dari album American Idiot (2004)",
-          noteEn: "Off Green Day's 2004 album American Idiot",
-        },
-        {
-          title: "Mr. Brightside",
-          artist: "The Killers",
-          noteId: "Lagu indie-rock yang tak pernah turun dari chart UK",
-          noteEn: "The indie-rock staple that never left the charts",
-        },
-        {
-          title: "Yeah!",
-          artist: "Usher",
-          noteId: "Lagu lantai dansa terbesar sepanjang 2004",
-          noteEn: "The biggest club track of 2004",
-        },
-        {
-          title: "This Love",
-          artist: "Maroon 5",
-          noteId: "Pop-rock funk yang memutar terus di MTV",
-          noteEn: "Funky pop-rock staple on heavy MTV rotation",
-        },
-        {
-          title: "Breaking the Habit",
-          artist: "Linkin Park",
-          noteId: "Video klip bergaya anime yang ikonik di 2004",
-          noteEn: "Iconic anime-styled music video from 2004",
-        },
+        { title: "Boulevard of Broken Dreams", artist: "Green Day", noteId: "Dari album American Idiot (2004)", noteEn: "Off Green Day's 2004 album American Idiot" },
+        { title: "Mr. Brightside", artist: "The Killers", noteId: "Lagu indie-rock yang tak pernah turun dari chart UK", noteEn: "The indie-rock staple that never left the charts" },
+        { title: "Yeah!", artist: "Usher", noteId: "Lagu lantai dansa terbesar sepanjang 2004", noteEn: "The biggest club track of 2004" },
+        { title: "This Love", artist: "Maroon 5", noteId: "Pop-rock funk yang memutar terus di MTV", noteEn: "Funky pop-rock staple on heavy MTV rotation" },
+        { title: "Breaking the Habit", artist: "Linkin Park", noteId: "Video klip bergaya anime yang ikonik di 2004", noteEn: "Iconic anime-styled music video from 2004" },
       ],
       techHeadlineId: "Email 1 Gigabyte & Kemunculan Mozilla Firefox 1.0",
       techHeadlineEn: "1 Gigabyte of Email & Mozilla Firefox 1.0",
@@ -1397,30 +951,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Sony PSP & Nintendo DS dirilis akhir 2004",
       techCaptionEn: "Archive: Sony PSP & Nintendo DS launched late 2004",
       techSpecs: [
-        {
-          labelId: "Inovasi Email",
-          labelEn: "Email Breakthrough",
-          valueId: "Gmail 1 GB (Sistem Undangan)",
-          valueEn: "Gmail 1 GB (Invite-Only)",
-        },
-        {
-          labelId: "Browser Baru",
-          labelEn: "Fresh Browser",
-          valueId: "Mozilla Firefox 1.0",
-          valueEn: "Mozilla Firefox 1.0",
-        },
-        {
-          labelId: "Handheld Gaming",
-          labelEn: "Handheld Gaming",
-          valueId: "Nintendo DS & Sony PSP",
-          valueEn: "Nintendo DS & Sony PSP",
-        },
-        {
-          labelId: "Game Legendaris",
-          labelEn: "Legendary Game",
-          valueId: "GTA: San Andreas & Half-Life 2",
-          valueEn: "GTA: San Andreas & Half-Life 2",
-        },
+        { labelId: "Inovasi Email", labelEn: "Email Breakthrough", valueId: "Gmail 1 GB (Sistem Undangan)", valueEn: "Gmail 1 GB (Invite-Only)" },
+        { labelId: "Browser Baru", labelEn: "Fresh Browser", valueId: "Mozilla Firefox 1.0", valueEn: "Mozilla Firefox 1.0" },
+        { labelId: "Handheld Gaming", labelEn: "Handheld Gaming", valueId: "Nintendo DS & Sony PSP", valueEn: "Nintendo DS & Sony PSP" },
+        { labelId: "Game Legendaris", labelEn: "Legendary Game", valueId: "GTA: San Andreas & Half-Life 2", valueEn: "GTA: San Andreas & Half-Life 2" },
       ],
     },
     2005: {
@@ -1439,36 +973,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "Emo and alternative rock hit peak mainstream popularity, with sing-along choruses becoming the daily soundtrack of 2005.",
       tracks: [
-        {
-          title: "Feel Good Inc.",
-          artist: "Gorillaz",
-          noteId: "Dari album Demon Days (2005)",
-          noteEn: "Off Gorillaz's 2005 album Demon Days",
-        },
-        {
-          title: "Fix You",
-          artist: "Coldplay",
-          noteId: "Salah satu lagu paling emosional dari era X&Y",
-          noteEn: "One of the defining anthems from X&Y",
-        },
-        {
-          title: "Sugar, We're Goin Down",
-          artist: "Fall Out Boy",
-          noteId: "Pop-punk / emo sedang berada di puncaknya",
-          noteEn: "Pop-punk and emo hitting mainstream peak",
-        },
-        {
-          title: "Wake Me Up When September Ends",
-          artist: "Green Day",
-          noteId: "Balada akustik-rock paling berkesan di 2005",
-          noteEn: "One of 2005's most memorable rock ballads",
-        },
-        {
-          title: "Beverly Hills",
-          artist: "Weezer",
-          noteId: "Sing-along rock santai sepanjang tahun",
-          noteEn: "Catchy sing-along rock hit all year long",
-        },
+        { title: "Feel Good Inc.", artist: "Gorillaz", noteId: "Dari album Demon Days (2005)", noteEn: "Off Gorillaz's 2005 album Demon Days" },
+        { title: "Fix You", artist: "Coldplay", noteId: "Salah satu lagu paling emosional dari era X&Y", noteEn: "One of the defining anthems from X&Y" },
+        { title: "Sugar, We're Goin Down", artist: "Fall Out Boy", noteId: "Pop-punk / emo sedang berada di puncaknya", noteEn: "Pop-punk and emo hitting mainstream peak" },
+        { title: "Wake Me Up When September Ends", artist: "Green Day", noteId: "Balada akustik-rock paling berkesan di 2005", noteEn: "One of 2005's most memorable rock ballads" },
+        { title: "Beverly Hills", artist: "Weezer", noteId: "Sing-along rock santai sepanjang tahun", noteEn: "Catchy sing-along rock hit all year long" },
       ],
       techHeadlineId: "Video Resolusi 240p di YouTube & Transfer File Pakai Bluetooth",
       techHeadlineEn: "240p YouTube Clips & Sending MP3s via Bluetooth",
@@ -1480,30 +989,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Xbox 360 membuka era konsol HD (2005)",
       techCaptionEn: "Archive: Xbox 360 kicked off the HD console era (2005)",
       techSpecs: [
-        {
-          labelId: "Video Online",
-          labelEn: "Online Video",
-          valueId: "YouTube Lahir (240p Flash)",
-          valueEn: "YouTube Launches (240p Flash)",
-        },
-        {
-          labelId: "Peta Digital",
-          labelEn: "Digital Maps",
-          valueId: "Google Maps & Google Earth",
-          valueEn: "Google Maps & Google Earth",
-        },
-        {
-          labelId: "Transfer File",
-          labelEn: "File Sharing",
-          valueId: "Bluetooth 2.0 & Flashdisk 256 MB",
-          valueEn: "Bluetooth 2.0 & 256 MB USB",
-        },
-        {
-          labelId: "Konsol Baru",
-          labelEn: "New Console",
-          valueId: "Xbox 360 (Awal Era HD)",
-          valueEn: "Xbox 360 (Dawn of HD Gaming)",
-        },
+        { labelId: "Video Online", labelEn: "Online Video", valueId: "YouTube Lahir (240p Flash)", valueEn: "YouTube Launches (240p Flash)" },
+        { labelId: "Peta Digital", labelEn: "Digital Maps", valueId: "Google Maps & Google Earth", valueEn: "Google Maps & Google Earth" },
+        { labelId: "Transfer File", labelEn: "File Sharing", valueId: "Bluetooth 2.0 & Flashdisk 256 MB", valueEn: "Bluetooth 2.0 & 256 MB USB" },
+        { labelId: "Konsol Baru", labelEn: "New Console", valueId: "Xbox 360 (Awal Era HD)", valueEn: "Xbox 360 (Dawn of HD Gaming)" },
       ],
     },
     2006: {
@@ -1522,36 +1011,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "Music-centric phones like the Sony Ericsson Walkman series began replacing standalone MP3 players, putting playlists directly on mobile handsets.",
       tracks: [
-        {
-          title: "Welcome to the Black Parade",
-          artist: "My Chemical Romance",
-          noteId: "Anthem emo rock paling ikonik tahun 2006",
-          noteEn: "The defining rock anthem of 2006",
-        },
-        {
-          title: "Crazy",
-          artist: "Gnarls Barkley",
-          noteId: "Memuncaki tangga lagu di puluhan negara",
-          noteEn: "Topped charts across dozens of countries",
-        },
-        {
-          title: "Snow (Hey Oh)",
-          artist: "Red Hot Chili Peppers",
-          noteId: "Riff gitar ikonik dari Stadium Arcadium",
-          noteEn: "Signature guitar riff off Stadium Arcadium",
-        },
-        {
-          title: "Chasing Cars",
-          artist: "Snow Patrol",
-          noteId: "Lagu indie-rock yang diputar di mana-mana",
-          noteEn: "Indie-rock ballad heard everywhere in 2006",
-        },
-        {
-          title: "Dani California",
-          artist: "Red Hot Chili Peppers",
-          noteId: "Single pembuka yang merajai chart rock",
-          noteEn: "Lead single that dominated rock charts",
-        },
+        { title: "Welcome to the Black Parade", artist: "My Chemical Romance", noteId: "Anthem emo rock paling ikonik tahun 2006", noteEn: "The defining rock anthem of 2006" },
+        { title: "Crazy", artist: "Gnarls Barkley", noteId: "Memuncaki tangga lagu di puluhan negara", noteEn: "Topped charts across dozens of countries" },
+        { title: "Snow (Hey Oh)", artist: "Red Hot Chili Peppers", noteId: "Riff gitar ikonik dari Stadium Arcadium", noteEn: "Signature guitar riff off Stadium Arcadium" },
+        { title: "Chasing Cars", artist: "Snow Patrol", noteId: "Lagu indie-rock yang diputar di mana-mana", noteEn: "Indie-rock ballad heard everywhere in 2006" },
+        { title: "Dani California", artist: "Red Hot Chili Peppers", noteId: "Single pembuka yang merajai chart rock", noteEn: "Lead single that dominated rock charts" },
       ],
       techHeadlineId: "Jaringan 3G Mulai Masuk & Era Microblogging 140 Karakter",
       techHeadlineEn: "3G Networks Arrive & 140-Character Microblogging",
@@ -1563,30 +1027,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Pluto diklasifikasi ulang sebagai planet kerdil (2006)",
       techCaptionEn: "Archive: Pluto reclassified as a dwarf planet (2006)",
       techSpecs: [
-        {
-          labelId: "Platform Baru",
-          labelEn: "New Platform",
-          valueId: "Twitter (Batas 140 Karakter)",
-          valueEn: "Twitter (140-Char Limit)",
-        },
-        {
-          labelId: "Jaringan Seluler",
-          labelEn: "Mobile Network",
-          valueId: "3G HSDPA Mulai Hadir",
-          valueEn: "3G HSDPA Rollout",
-        },
-        {
-          labelId: "Gaming",
-          labelEn: "Gaming",
-          valueId: "Nintendo Wii & PlayStation 3",
-          valueEn: "Nintendo Wii & PlayStation 3",
-        },
-        {
-          labelId: "Astronomi",
-          labelEn: "Astronomy",
-          valueId: "Pluto Jadi Planet Kerdil",
-          valueEn: "Pluto Reclassified",
-        },
+        { labelId: "Platform Baru", labelEn: "New Platform", valueId: "Twitter (Batas 140 Karakter)", valueEn: "Twitter (140-Char Limit)" },
+        { labelId: "Jaringan Seluler", labelEn: "Mobile Network", valueId: "3G HSDPA Mulai Hadir", valueEn: "3G HSDPA Rollout" },
+        { labelId: "Gaming", labelEn: "Gaming", valueId: "Nintendo Wii & PlayStation 3", valueEn: "Nintendo Wii & PlayStation 3" },
+        { labelId: "Astronomi", labelEn: "Astronomy", valueId: "Pluto Jadi Planet Kerdil", valueEn: "Pluto Reclassified" },
       ],
     },
     2007: {
@@ -1605,36 +1049,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "Indie rock, pop-R&B, and alt-rock shared the spotlight, with Minutes to Midnight and In Rainbows ranking among the year's biggest releases.",
       tracks: [
-        {
-          title: "What I've Done",
-          artist: "Linkin Park",
-          noteId: "Soundtrack Transformers & era baru Linkin Park",
-          noteEn: "Transformers soundtrack & a new Linkin Park era",
-        },
-        {
-          title: "Umbrella",
-          artist: "Rihanna ft. Jay-Z",
-          noteId: "Salah satu single pop paling mendominasi 2007",
-          noteEn: "One of the most dominant pop singles of 2007",
-        },
-        {
-          title: "Misery Business",
-          artist: "Paramore",
-          noteId: "Lagu yang melambungkan Paramore ke panggung dunia",
-          noteEn: "The breakout hit that launched Paramore globally",
-        },
-        {
-          title: "Fluorescent Adolescent",
-          artist: "Arctic Monkeys",
-          noteId: "Indie rock Inggris dengan lirik jenaka",
-          noteEn: "Witty British indie rock favorite from 2007",
-        },
-        {
-          title: "Hey There Delilah",
-          artist: "Plain White T's",
-          noteId: "Balada akustik sederhana yang memuncaki Billboard",
-          noteEn: "Minimalist acoustic ballad that topped the charts",
-        },
+        { title: "What I've Done", artist: "Linkin Park", noteId: "Soundtrack Transformers & era baru Linkin Park", noteEn: "Transformers soundtrack & a new Linkin Park era" },
+        { title: "Umbrella", artist: "Rihanna ft. Jay-Z", noteId: "Salah satu single pop paling mendominasi 2007", noteEn: "One of the most dominant pop singles of 2007" },
+        { title: "Misery Business", artist: "Paramore", noteId: "Lagu yang melambungkan Paramore ke panggung dunia", noteEn: "The breakout hit that launched Paramore globally" },
+        { title: "Fluorescent Adolescent", artist: "Arctic Monkeys", noteId: "Indie rock Inggris dengan lirik jenaka", noteEn: "Witty British indie rock favorite from 2007" },
+        { title: "Hey There Delilah", artist: "Plain White T's", noteId: "Balada akustik sederhana yang memuncaki Billboard", noteEn: "Minimalist acoustic ballad that topped the charts" },
       ],
       techHeadlineId: "Ponsel Tanpa Tombol Fisik & Lahirnya Hashtag",
       techHeadlineEn: "Goodbye Physical Keyboards & The Birth of the Hashtag",
@@ -1646,30 +1065,10 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Ponsel QWERTY berjaya sebelum era full-touchscreen",
       techCaptionEn: "Archive: QWERTY handsets at their peak in 2007",
       techSpecs: [
-        {
-          labelId: "Inovasi Ponsel",
-          labelEn: "Mobile Milestone",
-          valueId: "iPhone 1st Gen (Multi-Touch)",
-          valueEn: "iPhone 1st Gen (Multi-Touch)",
-        },
-        {
-          labelId: "Tren Sosial",
-          labelEn: "Social Trend",
-          valueId: "Hashtag (#) Pertama di Twitter",
-          valueEn: "First Hashtag (#) on Twitter",
-        },
-        {
-          labelId: "OS Desktop",
-          labelEn: "Desktop OS",
-          valueId: "Windows Vista & OS X Leopard",
-          valueEn: "Windows Vista & OS X Leopard",
-        },
-        {
-          labelId: "Game Ikonik",
-          labelEn: "Iconic Games",
-          valueId: "Call of Duty 4 & Portal",
-          valueEn: "Call of Duty 4 & Portal",
-        },
+        { labelId: "Inovasi Ponsel", labelEn: "Mobile Milestone", valueId: "iPhone 1st Gen (Multi-Touch)", valueEn: "iPhone 1st Gen (Multi-Touch)" },
+        { labelId: "Tren Sosial", labelEn: "Social Trend", valueId: "Hashtag (#) Pertama di Twitter", valueEn: "First Hashtag (#) on Twitter" },
+        { labelId: "OS Desktop", labelEn: "Desktop OS", valueId: "Windows Vista & OS X Leopard", valueEn: "Windows Vista & OS X Leopard" },
+        { labelId: "Game Ikonik", labelEn: "Iconic Games", valueId: "Call of Duty 4 & Portal", valueEn: "Call of Duty 4 & Portal" },
       ],
     },
   };
@@ -1691,36 +1090,11 @@ import Navbar from "../components/Navbar.astro";
         soundtrackStoryEn:
           "Cassette tapes and CDs ruled the day, with 90s grunge, Britpop, and alt-rock spinning on Walkmans and portable disc players.",
         tracks: [
-          {
-            title: "Wonderwall",
-            artist: "Oasis",
-            noteId: "Klasik Britpop era 90-an",
-            noteEn: "90s Britpop classic",
-          },
-          {
-            title: "Smells Like Teen Spirit",
-            artist: "Nirvana",
-            noteId: "Lagu yang mengubah wajah musik rock 90-an",
-            noteEn: "The track that reshaped 90s rock",
-          },
-          {
-            title: "Black Hole Sun",
-            artist: "Soundgarden",
-            noteId: "Ikon grunge dekade 90-an",
-            noteEn: "90s grunge staple",
-          },
-          {
-            title: "Creep",
-            artist: "Radiohead",
-            noteId: "Anthem alternatif paling ikonik 90-an",
-            noteEn: "Defining 90s alternative anthem",
-          },
-          {
-            title: "Don't Look Back in Anger",
-            artist: "Oasis",
-            noteId: "Lagu sing-along abadi dari era 90-an",
-            noteEn: "Timeless 90s sing-along favorite",
-          },
+          { title: "Wonderwall", artist: "Oasis", noteId: "Klasik Britpop era 90-an", noteEn: "90s Britpop classic" },
+          { title: "Smells Like Teen Spirit", artist: "Nirvana", noteId: "Lagu yang mengubah wajah musik rock 90-an", noteEn: "The track that reshaped 90s rock" },
+          { title: "Black Hole Sun", artist: "Soundgarden", noteId: "Ikon grunge dekade 90-an", noteEn: "90s grunge staple" },
+          { title: "Creep", artist: "Radiohead", noteId: "Anthem alternatif paling ikonik 90-an", noteEn: "Defining 90s alternative anthem" },
+          { title: "Don't Look Back in Anger", artist: "Oasis", noteId: "Lagu sing-along abadi dari era 90-an", noteEn: "Timeless 90s sing-along favorite" },
         ],
         techHeadlineId: "Komputer Masih Pakai Perintah DOS & Monitor Tabung",
         techHeadlineEn: "Computers Still Ran DOS Prompts & Heavy CRT Monitors",
@@ -1732,30 +1106,10 @@ import Navbar from "../components/Navbar.astro";
         techCaptionId: "Arsip: Era komputer personal klasik & monitor CRT",
         techCaptionEn: "Archive: Classic personal computer & CRT era",
         techSpecs: [
-          {
-            labelId: "RAM PC Standar",
-            labelEn: "Standard PC RAM",
-            valueId: "8 MB – 16 MB",
-            valueEn: "8 MB – 16 MB",
-          },
-          {
-            labelId: "Media Simpan",
-            labelEn: "Storage Media",
-            valueId: "Disket 3.5 Inci (1.44 MB)",
-            valueEn: "3.5-inch Floppy (1.44 MB)",
-          },
-          {
-            labelId: "Pemutar Musik",
-            labelEn: "Music Format",
-            valueId: "Kaset Pita & Walkman",
-            valueEn: "Cassette Tapes & Walkman",
-          },
-          {
-            labelId: "Layar",
-            labelEn: "Display",
-            valueId: "Monitor CRT 14 Inci",
-            valueEn: "14-inch CRT Monitor",
-          },
+          { labelId: "RAM PC Standar", labelEn: "Standard PC RAM", valueId: "8 MB – 16 MB", valueEn: "8 MB – 16 MB" },
+          { labelId: "Media Simpan", labelEn: "Storage Media", valueId: "Disket 3.5 Inci (1.44 MB)", valueEn: "3.5-inch Floppy (1.44 MB)" },
+          { labelId: "Pemutar Musik", labelEn: "Music Format", valueId: "Kaset Pita & Walkman", valueEn: "Cassette Tapes & Walkman" },
+          { labelId: "Layar", labelEn: "Display", valueId: "Monitor CRT 14 Inci", valueEn: "14-inch CRT Monitor" },
         ],
       };
     }
@@ -1773,36 +1127,11 @@ import Navbar from "../components/Navbar.astro";
       soundtrackStoryEn:
         "Digital playlists were replacing manual MP3 folders, with stadium pop and modern rock playing through white wired earphones everywhere.",
       tracks: [
-        {
-          title: "Viva La Vida",
-          artist: "Coldplay",
-          noteId: "Anthem stadium yang masih ikonik hingga kini",
-          noteEn: "Stadium anthem that still resonates today",
-        },
-        {
-          title: "Use Somebody",
-          artist: "Kings of Leon",
-          noteId: "Rock radio favorit di masa transisi dekade",
-          noteEn: "Rock radio favorite at the turn of the decade",
-        },
-        {
-          title: "Radioactive",
-          artist: "Imagine Dragons",
-          noteId: "Hit modern rock awal era streaming",
-          noteEn: "Modern rock hit of the early streaming wave",
-        },
-        {
-          title: "Rolling in the Deep",
-          artist: "Adele",
-          noteId: "Salah satu lagu vokal paling fenomenal",
-          noteEn: "One of the biggest vocal tracks of the era",
-        },
-        {
-          title: "Counting Stars",
-          artist: "OneRepublic",
-          noteId: "Pop-rock yang merajai playlist global",
-          noteEn: "Pop-rock hit across global playlists",
-        },
+        { title: "Viva La Vida", artist: "Coldplay", noteId: "Anthem stadium yang masih ikonik hingga kini", noteEn: "Stadium anthem that still resonates today" },
+        { title: "Use Somebody", artist: "Kings of Leon", noteId: "Rock radio favorit di masa transisi dekade", noteEn: "Rock radio favorite at the turn of the decade" },
+        { title: "Radioactive", artist: "Imagine Dragons", noteId: "Hit modern rock awal era streaming", noteEn: "Modern rock hit of the early streaming wave" },
+        { title: "Rolling in the Deep", artist: "Adele", noteId: "Salah satu lagu vokal paling fenomenal", noteEn: "One of the biggest vocal tracks of the era" },
+        { title: "Counting Stars", artist: "OneRepublic", noteId: "Pop-rock yang merajai playlist global", noteEn: "Pop-rock hit across global playlists" },
       ],
       techHeadlineId: "Layar Sentuh Kapasitif & Budaya Aplikasi Mobile",
       techHeadlineEn: "Capacitive Touchscreens & Mobile App Culture",
@@ -1814,94 +1143,46 @@ import Navbar from "../components/Navbar.astro";
       techCaptionId: "Arsip: Ekosistem mobile modern & aplikasi",
       techCaptionEn: "Archive: Modern mobile ecosystem & apps",
       techSpecs: [
-        {
-          labelId: "Tren Ponsel",
-          labelEn: "Phone Trend",
-          valueId: "Layar Sentuh & Toko Aplikasi",
-          valueEn: "Touchscreens & App Stores",
-        },
-        {
-          labelId: "Koneksi",
-          labelEn: "Connectivity",
-          valueId: "3G HSPA+ & Wi-Fi Publik",
-          valueEn: "3G HSPA+ & Public Wi-Fi",
-        },
-        {
-          labelId: "Media Simpan",
-          labelEn: "Storage",
-          valueId: "MicroSD & Cloud Storage",
-          valueEn: "MicroSD & Cloud Storage",
-        },
-        {
-          labelId: "Video",
-          labelEn: "Online Video",
-          valueId: "YouTube HD 720p & 1080p",
-          valueEn: "720p & 1080p HD Video",
-        },
+        { labelId: "Tren Ponsel", labelEn: "Phone Trend", valueId: "Layar Sentuh & Toko Aplikasi", valueEn: "Touchscreens & App Stores" },
+        { labelId: "Koneksi", labelEn: "Connectivity", valueId: "3G HSPA+ & Wi-Fi Publik", valueEn: "3G HSPA+ & Public Wi-Fi" },
+        { labelId: "Media Simpan", labelEn: "Storage", valueId: "MicroSD & Cloud Storage", valueEn: "MicroSD & Cloud Storage" },
+        { labelId: "Video", labelEn: "Online Video", valueId: "YouTube HD 720p & 1080p", valueEn: "720p & 1080p HD Video" },
       ],
     };
   }
 
-  function getJavaneseWeton(date: Date) {
-    const pasarans = [
-      {
-        name: "Legi",
-        neptu: 5,
-        traitId: "Cenderung optimis, luwes bergaul, dan suka membuka peluang baru.",
-        traitEn:
-          "Naturally optimistic, easygoing in social circles, and open to new opportunities.",
-      },
-      {
-        name: "Pahing",
-        neptu: 9,
-        traitId: "Punya kemauan kuat, mandiri, dan tekun saat mengejar target pribadi.",
-        traitEn: "Strong-willed, independent, and persistent when pursuing personal goals.",
-      },
-      {
-        name: "Pon",
-        neptu: 7,
-        traitId: "Tenang dalam mengambil keputusan, observatif, dan menghargai ketertiban.",
-        traitEn: "Calm under pressure, observant, and appreciative of structure.",
-      },
-      {
-        name: "Wage",
-        neptu: 4,
-        traitId:
-          "Fokus tinggi, setia pada prinsip, dan lebih suka pembuktian nyata daripada banyak bicara.",
-        traitEn: "Deeply focused, principled, and prefers tangible results over empty talk.",
-      },
-      {
-        name: "Kliwon",
-        neptu: 8,
-        traitId: "Komunikatif, intuitif, dan cepat beradaptasi dengan lingkungan baru.",
-        traitEn: "Communicative, intuitive, and quick to adapt to unfamiliar environments.",
-      },
-    ];
+  function getAstronomicalContext(date: Date) {
+    const startOfYear = new Date(date.getFullYear(), 0, 1);
+    const dayOfYear = Math.floor((date.getTime() - startOfYear.getTime()) / 86400000) + 1;
 
-    const dayNeptus: Record<number, { neptu: number }> = {
-      0: { neptu: 5 },
-      1: { neptu: 4 },
-      2: { neptu: 3 },
-      3: { neptu: 7 },
-      4: { neptu: 8 },
-      5: { neptu: 6 },
-      6: { neptu: 9 },
-    };
+    // Earth-Sun distance in AU (Perihelion ~Jan 3 at 0.9833 AU, Aphelion ~Jul 4 at 1.0167 AU)
+    const auDistance = 1 - 0.0167 * Math.cos((2 * Math.PI * (dayOfYear - 3)) / 365.25);
+    const millionKmFromSun = (auDistance * 149.598).toFixed(1);
 
-    const refUtc = Date.UTC(2000, 0, 1);
-    const targetUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-    const diffDays = Math.round((targetUtc - refUtc) / 86400000);
-    const pasaranIdx = (((1 + diffDays) % 5) + 5) % 5;
-    const pasaran = pasarans[pasaranIdx];
-    const dayInfo = dayNeptus[date.getDay()];
+    const month = date.getMonth(); // 0..11
+    let seasonId = "";
+    let seasonEn = "";
+
+    if (month === 11 || month === 0 || month === 1) {
+      seasonId = "Bumi berada di sekitar Perihelion (jarak terdekat ke Matahari) dan fase Titik Balik Matahari Desember.";
+      seasonEn = "Earth was near Perihelion (its closest approach to the Sun) around the December Solstice window.";
+    } else if (month >= 2 && month <= 4) {
+      seasonId = "Bumi melintasi fase Ekuinoks Maret saat durasi siang dan malam hampir setara di seluruh garis lintang.";
+      seasonEn = "Earth crossed the March Equinox window, when day and night share nearly equal length across the globe.";
+    } else if (month >= 5 && month <= 7) {
+      seasonId = "Bumi berada di sekitar Aphelion (jarak terjauh dari Matahari) dan fase Titik Balik Matahari Juni.";
+      seasonEn = "Earth was near Aphelion (its farthest point from the Sun) around the June Solstice window.";
+    } else {
+      seasonId = "Bumi melintasi fase Ekuinoks September dalam perjalanannya menuju seperempat akhir lintasan orbit tahunan.";
+      seasonEn = "Earth passed through the September Equinox window on the final quarter of its annual orbit.";
+    }
 
     return {
-      pasaran: pasaran.name,
-      totalNeptu: dayInfo.neptu + pasaran.neptu,
-      dayNeptu: dayInfo.neptu,
-      pasaranNeptu: pasaran.neptu,
-      traitId: pasaran.traitId,
-      traitEn: pasaran.traitEn,
+      dayOfYear,
+      auStr: auDistance.toFixed(3),
+      millionKmFromSun,
+      seasonId,
+      seasonEn,
     };
   }
 
@@ -1924,15 +1205,17 @@ import Navbar from "../components/Navbar.astro";
   let fullPosterData = {
     personName: "",
     dateFormatted: "",
-    dayWeton: "",
+    dayName: "",
     moon: "",
     zodiac: "",
+    cosmicAddress: "",
     daysAlive: "",
     hoursAlive: "",
     heartbeats: "",
     breaths: "",
     orbitDistance: "",
-    wetonSummary: "",
+    galacticDistance: "",
+    solarAuDistance: "",
     eraTitle: "",
     eraStory: "",
     techHeadline: "",
@@ -1970,7 +1253,10 @@ import Navbar from "../components/Navbar.astro";
     const prevIndex = selectEl.value || "0";
     const tracks = getYearArchive(year).tracks.slice(0, 5);
     selectEl.innerHTML = tracks
-      .map((t, idx) => `<option value="${idx}">0${idx + 1}. ${t.title} — ${t.artist}</option>`)
+      .map(
+        (t, idx) =>
+          `<option value="${idx}">0${idx + 1}. ${t.title} — ${t.artist}</option>`
+      )
       .join("");
 
     selectEl.value = Number(prevIndex) < tracks.length ? prevIndex : "0";
@@ -2001,9 +1287,7 @@ import Navbar from "../components/Navbar.astro";
     }
     if (activePlayBtn) {
       activePlayBtn.innerHTML = `<i class="fa-solid fa-play"></i>`;
-      activePlayBtn
-        .closest("[data-track-row]")
-        ?.classList.remove("border-accent", "bg-accent-soft/25");
+      activePlayBtn.closest("[data-track-row]")?.classList.remove("border-accent", "bg-accent-soft/25");
       activePlayBtn = null;
     }
     updateTheaterMusicUI(false);
@@ -2156,17 +1440,12 @@ import Navbar from "../components/Navbar.astro";
         <circle cx="95" cy="85" r="16" fill="#d47633" />
         <circle cx="${earthX.toFixed(1)}" cy="${earthY.toFixed(1)}" r="7" fill="#67b7dc" stroke="#f2ece9" stroke-width="1.6" />
         <text x="95" y="166" text-anchor="middle" fill="#d47633" font-family="monospace" font-size="10.5" font-weight="bold">
-          DAY ${dayOfYear + 1} OF 365
+          DAY ${dayOfYear + 1} OF 365 · 107,200 KM/H
         </text>
       </svg>`;
   }
 
-  async function loadWikipediaImage(
-    topic: string,
-    frameId: string,
-    captionId: string,
-    captionText: string,
-  ) {
+  async function loadWikipediaImage(topic: string, frameId: string, captionId: string, captionText: string) {
     const frame = document.getElementById(frameId);
     const caption = document.getElementById(captionId);
     if (caption) caption.textContent = captionText;
@@ -2174,7 +1453,7 @@ import Navbar from "../components/Navbar.astro";
 
     try {
       const res = await fetch(
-        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`,
+        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`
       );
       if (res.ok) {
         const data = await res.json();
@@ -2325,7 +1604,7 @@ import Navbar from "../components/Navbar.astro";
       tracks.slice(0, 5).map(async (t) => {
         try {
           const res = await fetch(
-            `https://itunes.apple.com/search?term=${encodeURIComponent(`${t.title} ${t.artist}`)}&entity=song&limit=2`,
+            `https://itunes.apple.com/search?term=${encodeURIComponent(`${t.title} ${t.artist}`)}&entity=song&limit=2`
           );
           if (res.ok) {
             const data = await res.json();
@@ -2340,7 +1619,7 @@ import Navbar from "../components/Navbar.astro";
           }
         } catch {}
         return { ...t, cover: "", previewUrl: "" };
-      }),
+      })
     );
 
     if (statusEl) {
@@ -2383,7 +1662,7 @@ import Navbar from "../components/Navbar.astro";
                 </button>`
               : ""
           }
-        </div>`,
+        </div>`
       )
       .join("");
 
@@ -2417,7 +1696,7 @@ import Navbar from "../components/Navbar.astro";
 
     if (autoPlayIdx >= 0) {
       const targetBtn = listEl.querySelector<HTMLButtonElement>(
-        `.track-preview-btn[data-track-idx="${autoPlayIdx}"]`,
+        `.track-preview-btn[data-track-idx="${autoPlayIdx}"]`
       );
       if (targetBtn) playTrackButton(targetBtn);
     }
@@ -2447,11 +1726,20 @@ import Navbar from "../components/Navbar.astro";
     const hoursAlive = Math.floor(diffMs / 3600000);
     const heartbeats = Math.round(daysAlive * 100800);
     const breaths = Math.round(daysAlive * 21600);
+
+    const solarLaps = (daysAlive / 365.25).toFixed(2);
+    const completedLaps = Math.floor(daysAlive / 365.25);
     const sunDistanceMillionKm = Math.round((daysAlive / 365.25) * 940);
+    // Solar system orbits Milky Way center at ~230 km/s (~19.872 million km/day)
+    const galacticBillionKm = ((daysAlive * 19.872) / 1000).toFixed(1);
 
     const dayName = birthDate.toLocaleDateString(locale, { weekday: "long" });
-    const weton = getJavaneseWeton(birthDate);
-    const dayWetonLabel = `${dayName} ${weton.pasaran}`;
+    const astro = getAstronomicalContext(birthDate);
+
+    const cosmicAddress =
+      currentLang === "id"
+        ? "Bumi · Tata Surya · Lengan Orion · Galaksi Bima Sakti · Supergugus Laniakea"
+        : "Earth · Solar System · Orion Arm · Milky Way Galaxy · Laniakea Supercluster";
 
     const dateFormatted = birthDate.toLocaleDateString(locale, {
       day: "numeric",
@@ -2486,9 +1774,10 @@ import Navbar from "../components/Navbar.astro";
     fullPosterData = {
       personName: posterHeaderName,
       dateFormatted,
-      dayWeton: dayWetonLabel,
+      dayName,
       moon: moonLabel,
       zodiac,
+      cosmicAddress,
       daysAlive:
         currentLang === "id"
           ? `${daysAlive.toLocaleString("id-ID")} hari`
@@ -2509,13 +1798,17 @@ import Navbar from "../components/Navbar.astro";
         currentLang === "id"
           ? `±${sunDistanceMillionKm.toLocaleString("id-ID")} juta km`
           : `±${sunDistanceMillionKm.toLocaleString("en-US")}M km`,
-      wetonSummary: `${dayWetonLabel} · Neptu ${weton.totalNeptu} — ${currentLang === "id" ? weton.traitId : weton.traitEn}`,
+      galacticDistance:
+        currentLang === "id"
+          ? `±${galacticBillionKm} miliar km`
+          : `±${galacticBillionKm}B km`,
+      solarAuDistance: `${astro.auStr} AU (±${astro.millionKmFromSun}M km)`,
       eraTitle: currentLang === "id" ? archive.titleId : archive.titleEn,
       eraStory: currentLang === "id" ? archive.storyId : archive.storyEn,
       techHeadline: currentLang === "id" ? archive.techHeadlineId : archive.techHeadlineEn,
       techSpecs: archive.techSpecs.map(
         (sp) =>
-          `${currentLang === "id" ? sp.labelId : sp.labelEn}: ${currentLang === "id" ? sp.valueId : sp.valueEn}`,
+          `${currentLang === "id" ? sp.labelId : sp.labelEn}: ${currentLang === "id" ? sp.valueId : sp.valueEn}`
       ),
       tracks: archive.tracks.slice(0, 5).map((t) => `${t.title} — ${t.artist}`),
       historyHighlight:
@@ -2533,7 +1826,10 @@ import Navbar from "../components/Navbar.astro";
       if (el) el.textContent = val;
     };
 
-    setText("theaterUserBadge", cleanName ? `${cleanName} · ${dateFormatted}` : dateFormatted);
+    setText(
+      "theaterUserBadge",
+      cleanName ? `${cleanName} · ${dateFormatted}` : dateFormatted
+    );
 
     // Chapter 01
     renderLunarSVG(lunar.fraction, lunar.illuminationPct);
@@ -2541,71 +1837,82 @@ import Navbar from "../components/Navbar.astro";
     setText(
       "s1Headline",
       currentLang === "id"
-        ? `Cerita ${displaySubject} dimulai pada ${dayWetonLabel}, ${dateFormatted}.`
-        : `${displaySubject}'s story began on ${dayWetonLabel}, ${dateFormatted}.`,
+        ? `Cerita ${displaySubject} dimulai pada hari ${dayName}, ${dateFormatted}.`
+        : `${displaySubject}'s story began on ${dayName}, ${dateFormatted}.`
     );
     setText(
       "s1Narrative",
       currentLang === "id"
-        ? `Malam itu langit diterangi fase ${lunar.label.toLowerCase()}. Sejak tarikan napas pertama, jantung ${displaySubject} sudah berdetak ratusan juta kali menemani ${hoursAlive.toLocaleString("id-ID")} jam perjalanan hidup. ${countdownSentence}`
-        : `That night sat beneath a ${lunar.label.toLowerCase()} sky. Since that very first breath, ${displaySubject}'s heart has beaten hundreds of millions of times across ${hoursAlive.toLocaleString("en-US")} hours of life. ${countdownSentence}`,
+        ? `Malam itu langit diterangi fase ${lunar.label.toLowerCase()}. Sejak tarikan napas pertama di sudut kecil Galaksi Bima Sakti ini, jantung ${displaySubject} sudah berdetak ratusan juta kali menemani ${hoursAlive.toLocaleString("id-ID")} jam perjalanan hidup. ${countdownSentence}`
+        : `That night sat beneath a ${lunar.label.toLowerCase()} sky. Since that very first breath in this quiet corner of the Milky Way, ${displaySubject}'s heart has beaten hundreds of millions of times across ${hoursAlive.toLocaleString("en-US")} hours of life. ${countdownSentence}`
     );
-    setText("statDayName", dayWetonLabel);
+    setText("statDayName", dayName);
     setText("statMoon", lunar.label);
     setText(
       "moonSubNote",
       currentLang === "id"
         ? `Pencahayaan bulan ${lunar.illuminationPct}%`
-        : `${lunar.illuminationPct}% lunar illumination`,
+        : `${lunar.illuminationPct}% lunar illumination`
     );
     setText("statZodiac", zodiac);
+    setText("statCosmicAddress", cosmicAddress);
 
     animateCountUp(
       document.getElementById("statDaysAlive"),
       daysAlive,
       currentLang === "id" ? " hari" : " days",
-      locale,
+      locale
     );
     animateCountUp(
       document.getElementById("statHeartbeats"),
       heartbeats,
       currentLang === "id" ? " kali" : " beats",
-      locale,
+      locale
     );
     animateCountUp(
       document.getElementById("statBreaths"),
       breaths,
       currentLang === "id" ? " kali" : " breaths",
-      locale,
+      locale
     );
 
-    // Chapter 02
+    // Chapter 02: Solar Orbit & Galactic Voyage
     renderSolarOrbitSVG(birthDate);
-    setText("wetonNeptuBadge", `NEPTU ${weton.totalNeptu}`);
     setText(
-      "wetonTitle",
+      "orbitLapBadge",
       currentLang === "id"
-        ? `${displaySubject} Lahir di Hari ${dayWetonLabel}`
-        : `${displaySubject} Arrived on ${dayWetonLabel}`,
+        ? `PUTARAN KE-${completedLaps + 1}`
+        : `SOLAR LAP #${completedLaps + 1}`
     );
     setText(
-      "wetonStory",
+      "orbitTitle",
       currentLang === "id"
-        ? `Dalam tradisi penanggalan Jawa, perpaduan hari ${dayName} (nilai ${weton.dayNeptu}) dan pasaran ${weton.pasaran} (nilai ${weton.pasaranNeptu}) menghasilkan jumlah neptu ${weton.totalNeptu}. Bukan patokan kaku, melainkan cara orang-orang terdahulu membaca ritme dan pembawaan lahir seseorang.`
-        : `In the traditional Javanese calendar, combining ${dayName} (${weton.dayNeptu}) with the ${weton.pasaran} market day (${weton.pasaranNeptu}) yields a neptu total of ${weton.totalNeptu}—a cultural lens on personal rhythm and temperament.`,
+        ? `${solarLaps} Putaran Penuh Mengelilingi Matahari`
+        : `${solarLaps} Full Revolutions Around the Sun`
     );
-    setText("wetonTraitText", currentLang === "id" ? weton.traitId : weton.traitEn);
     setText(
-      "orbitStoryText",
+      "orbitStory",
       currentLang === "id"
-        ? `Bersama Bumi, ${displaySubject} sudah ikut melaju sekitar ${sunDistanceMillionKm.toLocaleString("id-ID")} juta kilometer mengelilingi Matahari sejak hari kelahiran.`
-        : `Riding along with Earth, ${displaySubject} has traveled roughly ${sunDistanceMillionKm.toLocaleString("en-US")} million kilometers around the Sun since birth.`,
+        ? `Sejak hari pertama ${displaySubject} tiba di Bumi, planet ini terus melesat di ruang hampa dengan kecepatan rata-rata 107.200 km/jam tanpa pernah berhenti sedetik pun.`
+        : `Since the day ${displaySubject} arrived on Earth, our planet has hurtled through space at an average speed of 107,200 km/h without pausing for a single second.`
+    );
+    setText(
+      "solarPosText",
+      currentLang === "id"
+        ? `Jarak Bumi ke Matahari hari itu ${astro.auStr} AU (±${astro.millionKmFromSun} juta km). ${astro.seasonId}`
+        : `Earth sat ${astro.auStr} AU (±${astro.millionKmFromSun}M km) from the Sun. ${astro.seasonEn}`
+    );
+    setText(
+      "galacticVoyageText",
+      currentLang === "id"
+        ? `Bumi sudah menempuh ±${sunDistanceMillionKm.toLocaleString("id-ID")} juta km mengelilingi Matahari, sementara Tata Surya ikut melaju ±${galacticBillionKm} miliar km di Lengan Orion Bima Sakti.`
+        : `Earth has covered ±${sunDistanceMillionKm.toLocaleString("en-US")}M km around the Sun, while our Solar System drifted ±${galacticBillionKm}B km along the Milky Way's Orion Arm.`
     );
     setText(
       "orbitVisualSub",
       currentLang === "id"
-        ? `±${sunDistanceMillionKm.toLocaleString("id-ID")} Juta Km Mengelilingi Matahari`
-        : `±${sunDistanceMillionKm.toLocaleString("en-US")}M Km Around The Sun`,
+        ? `±${sunDistanceMillionKm.toLocaleString("id-ID")} Juta Km Orbit · ${astro.auStr} AU`
+        : `±${sunDistanceMillionKm.toLocaleString("en-US")}M Km Orbit · ${astro.auStr} AU`
     );
 
     // Chapter 03
@@ -2616,14 +1923,14 @@ import Navbar from "../components/Navbar.astro";
       archive.worldWikiTopic,
       "s2MediaFrame",
       "s2MediaCaption",
-      currentLang === "id" ? archive.worldCaptionId : archive.worldCaptionEn,
+      currentLang === "id" ? archive.worldCaptionId : archive.worldCaptionEn
     );
     const tagsEl = document.getElementById("s2Tags");
     if (tagsEl) {
       tagsEl.innerHTML = archive.tags
         .map(
           (t) =>
-            `<span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-bg-card border border-border-warm text-brown-dark"># ${t}</span>`,
+            `<span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-bg-card border border-border-warm text-brown-dark"># ${t}</span>`
         )
         .join("");
     }
@@ -2633,11 +1940,11 @@ import Navbar from "../components/Navbar.astro";
       "s3Title",
       currentLang === "id"
         ? `Top 5 Lagu yang Lagi Rame di ${year}`
-        : `Top 5 Tracks Spinning in ${year}`,
+        : `Top 5 Tracks Spinning in ${year}`
     );
     setText(
       "s3Narrative",
-      currentLang === "id" ? archive.soundtrackStoryId : archive.soundtrackStoryEn,
+      currentLang === "id" ? archive.soundtrackStoryId : archive.soundtrackStoryEn
     );
     enrichTracksWithItunes(archive.tracks, selectedTrackIdx);
 
@@ -2649,7 +1956,7 @@ import Navbar from "../components/Navbar.astro";
       archive.techWikiTopic,
       "techMediaFrame",
       "techMediaCaption",
-      currentLang === "id" ? archive.techCaptionId : archive.techCaptionEn,
+      currentLang === "id" ? archive.techCaptionId : archive.techCaptionEn
     );
     const specsGrid = document.getElementById("techSpecsGrid");
     if (specsGrid) {
@@ -2663,7 +1970,7 @@ import Navbar from "../components/Navbar.astro";
             <strong class="text-sm font-bold text-brown-dark">
               ${currentLang === "id" ? sp.valueId : sp.valueEn}
             </strong>
-          </div>`,
+          </div>`
         )
         .join("");
     }
@@ -2678,13 +1985,13 @@ import Navbar from "../components/Navbar.astro";
       "s4StoryLead",
       currentLang === "id"
         ? `Setiap tanggal pada kalender menyimpan jejaknya sendiri. Sebelum dan sesudah ${year}, inilah beberapa momen penting yang tercatat tepat pada ${prettyMonthDay}.`
-        : `Every calendar date carries its own footprint. Both before and after ${year}, here are pivotal moments recorded on ${prettyMonthDay}.`,
+        : `Every calendar date carries its own footprint. Both before and after ${year}, here are pivotal moments recorded on ${prettyMonthDay}.`
     );
     setText(
       "s5Closing",
       currentLang === "id"
         ? `${displaySubject} berbagi hari ulang tahun dengan sosok-sosok dari berbagai generasi yang juga lahir setiap ${prettyMonthDay}. Simpan rangkuman lengkap 7 chapter dalam satu poster di bawah.`
-        : `${displaySubject} shares a birthday with figures across generations born on ${prettyMonthDay}. Save the complete 7-chapter archive as a single poster below.`,
+        : `${displaySubject} shares a birthday with figures across generations born on ${prettyMonthDay}. Save the complete 7-chapter archive as a single poster below.`
     );
 
     const eventsEl = document.getElementById("historyEventsList");
@@ -2700,7 +2007,7 @@ import Navbar from "../components/Navbar.astro";
       let data: any = null;
       if (currentLang === "id") {
         const resId = await fetch(
-          `https://api.wikimedia.org/feed/v1/wikipedia/id/onthisday/all/${mStr}/${dStr}`,
+          `https://api.wikimedia.org/feed/v1/wikipedia/id/onthisday/all/${mStr}/${dStr}`
         );
         if (resId.ok) {
           const jsonId = await resId.json();
@@ -2712,7 +2019,7 @@ import Navbar from "../components/Navbar.astro";
 
       if (!data) {
         const resEn = await fetch(
-          `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/all/${mStr}/${dStr}`,
+          `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/all/${mStr}/${dStr}`
         );
         if (resEn.ok) data = await resEn.json();
       }
@@ -2754,8 +2061,7 @@ import Navbar from "../components/Navbar.astro";
         .slice(0, 4);
 
       if (pickedBirths[0]) {
-        const firstName =
-          pickedBirths[0].pages?.[0]?.normalizedtitle || pickedBirths[0].text.split(",")[0];
+        const firstName = pickedBirths[0].pages?.[0]?.normalizedtitle || pickedBirths[0].text.split(",")[0];
         fullPosterData.birthdayTwin = `${firstName} (${pickedBirths[0].year})`;
       }
 
@@ -2796,7 +2102,7 @@ import Navbar from "../components/Navbar.astro";
     y: number,
     maxWidth: number,
     lineHeight: number,
-    maxLines: number,
+    maxLines: number
   ) {
     const words = text.split(" ");
     let line = "";
@@ -2856,11 +2162,7 @@ import Navbar from "../components/Navbar.astro";
 
     ctx.fillStyle = "#cbbeb9";
     ctx.font = "24px sans-serif";
-    ctx.fillText(
-      `${fullPosterData.dayWeton}  ·  ${fullPosterData.moon}  ·  ${fullPosterData.zodiac}`,
-      76,
-      212,
-    );
+    ctx.fillText(`${fullPosterData.dayName}  ·  ${fullPosterData.moon}  ·  ${fullPosterData.zodiac}`, 76, 212);
 
     // Section 01
     ctx.fillStyle = "#d47633";
@@ -2870,19 +2172,10 @@ import Navbar from "../components/Navbar.astro";
     const vitalItems = [
       { label: currentLang === "id" ? "TOTAL HARI" : "DAYS LIVED", val: fullPosterData.daysAlive },
       { label: currentLang === "id" ? "TOTAL JAM" : "HOURS LIVED", val: fullPosterData.hoursAlive },
-      {
-        label: currentLang === "id" ? "DETAK JANTUNG" : "HEARTBEATS",
-        val: fullPosterData.heartbeats,
-      },
+      { label: currentLang === "id" ? "DETAK JANTUNG" : "HEARTBEATS", val: fullPosterData.heartbeats },
       { label: currentLang === "id" ? "TARIKAN NAPAS" : "BREATHS", val: fullPosterData.breaths },
-      {
-        label: currentLang === "id" ? "JARAK ORBIT" : "ORBIT DISTANCE",
-        val: fullPosterData.orbitDistance,
-      },
-      {
-        label: currentLang === "id" ? "ZODIAK & SHIO" : "SIGN & ZODIAC",
-        val: fullPosterData.zodiac,
-      },
+      { label: currentLang === "id" ? "ORBIT MATAHARI" : "SOLAR ORBIT", val: fullPosterData.orbitDistance },
+      { label: currentLang === "id" ? "LINTAS GALAKSI" : "GALACTIC DRIFT", val: fullPosterData.galacticDistance },
     ];
 
     vitalItems.forEach((item, idx) => {
@@ -2904,11 +2197,14 @@ import Navbar from "../components/Navbar.astro";
     // Section 02
     ctx.fillStyle = "#d47633";
     ctx.font = "bold 18px monospace";
-    ctx.fillText("02 — CULTURAL CALENDAR & TEMPERAMENT", 76, 550);
+    ctx.fillText("02 — COSMIC ADDRESS & SOLAR POSITION", 76, 550);
     drawBox(76, 568, 928, 108);
     ctx.fillStyle = "#f2ece9";
-    ctx.font = "21px sans-serif";
-    drawWrappedText(ctx, fullPosterData.wetonSummary, 96, 608, 888, 30, 2);
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText(fullPosterData.cosmicAddress, 96, 610);
+    ctx.fillStyle = "#e5c07b";
+    ctx.font = "bold 17px monospace";
+    ctx.fillText(`EARTH–SUN DISTANCE AT BIRTH: ${fullPosterData.solarAuDistance}`, 96, 646);
 
     // Section 03
     ctx.fillStyle = "#d47633";
@@ -2972,7 +2268,9 @@ import Navbar from "../components/Navbar.astro";
     ctx.font = "bold 18px monospace";
     ctx.fillText("GENERATED AT YOGIP45.GITHUB.IO · TIME CAPSULE", 76, 1712);
 
-    const slug = (fullPosterData.personName || "capsule").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const slug = (fullPosterData.personName || "capsule")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-");
     const link = document.createElement("a");
     link.download = `time-capsule-${slug}.png`;
     link.href = canvas.toDataURL("image/png");
@@ -3000,7 +2298,8 @@ import Navbar from "../components/Navbar.astro";
     pageAbortController = new AbortController();
     const { signal } = pageAbortController;
 
-    const getChosenTrackIdx = () => (musicToggle?.checked ? Number(trackSelect?.value || 0) : -1);
+    const getChosenTrackIdx = () =>
+      musicToggle?.checked ? Number(trackSelect?.value || 0) : -1;
 
     const params = new URLSearchParams(window.location.search);
     const paramLang = params.get("lang");
@@ -3022,7 +2321,11 @@ import Navbar from "../components/Navbar.astro";
       closeTheater();
     }
 
-    dateInput.addEventListener("change", () => populateTrackDropdown(dateInput.value), { signal });
+    dateInput.addEventListener(
+      "change",
+      () => populateTrackDropdown(dateInput.value),
+      { signal }
+    );
 
     musicToggle?.addEventListener(
       "change",
@@ -3031,7 +2334,7 @@ import Navbar from "../components/Navbar.astro";
           trackSelect.disabled = !musicToggle.checked || !dateInput.value;
         }
       },
-      { signal },
+      { signal }
     );
 
     theaterMusicBtn?.addEventListener(
@@ -3041,8 +2344,7 @@ import Navbar from "../components/Navbar.astro";
           if (activeAudio.paused) {
             activeAudio.play();
             updateTheaterMusicUI(true);
-            if (activePlayBtn)
-              activePlayBtn.innerHTML = `<i class="fa-solid fa-pause text-accent"></i>`;
+            if (activePlayBtn) activePlayBtn.innerHTML = `<i class="fa-solid fa-pause text-accent"></i>`;
           } else {
             activeAudio.pause();
             updateTheaterMusicUI(false);
@@ -3051,12 +2353,12 @@ import Navbar from "../components/Navbar.astro";
         } else {
           const fallbackIdx = Number(trackSelect?.value || 0);
           const btn = document.querySelector<HTMLButtonElement>(
-            `.track-preview-btn[data-track-idx="${fallbackIdx}"]`,
+            `.track-preview-btn[data-track-idx="${fallbackIdx}"]`
           );
           btn?.click();
         }
       },
-      { signal },
+      { signal }
     );
 
     pickerBtn?.addEventListener(
@@ -3068,7 +2370,7 @@ import Navbar from "../components/Navbar.astro";
           dateInput.focus();
         }
       },
-      { signal },
+      { signal }
     );
 
     form.addEventListener(
@@ -3084,7 +2386,7 @@ import Navbar from "../components/Navbar.astro";
         window.history.replaceState({}, "", url.toString());
         buildStory(dateInput.value, nameVal, getChosenTrackIdx());
       },
-      { signal },
+      { signal }
     );
 
     randomBtn?.addEventListener(
@@ -3098,7 +2400,7 @@ import Navbar from "../components/Navbar.astro";
         populateTrackDropdown(randDob);
         buildStory(randDob, nameInput?.value.trim() || "", getChosenTrackIdx());
       },
-      { signal },
+      { signal }
     );
 
     closeBtn?.addEventListener("click", closeTheater, { signal });
@@ -3111,14 +2413,11 @@ import Navbar from "../components/Navbar.astro";
           if (!nextLang || nextLang === currentLang) return;
           currentLang = nextLang;
           applyUiLanguage();
-          if (
-            dateInput.value &&
-            !document.getElementById("storyTheater")?.classList.contains("hidden")
-          ) {
+          if (dateInput.value && !document.getElementById("storyTheater")?.classList.contains("hidden")) {
             buildStory(dateInput.value, nameInput?.value.trim() || "", getChosenTrackIdx());
           }
         },
-        { signal },
+        { signal }
       );
     });
 
@@ -3131,7 +2430,7 @@ import Navbar from "../components/Navbar.astro";
         isAutoPlaying = !isAutoPlaying;
         updateAutoPlayButtonUI();
       },
-      { signal },
+      { signal }
     );
 
     document.querySelectorAll<HTMLButtonElement>(".story-seg").forEach((seg) => {
@@ -3140,7 +2439,7 @@ import Navbar from "../components/Navbar.astro";
         () => {
           goToSlide(Number(seg.dataset.slideJump));
         },
-        { signal },
+        { signal }
       );
     });
 
@@ -3149,35 +2448,71 @@ import Navbar from "../components/Navbar.astro";
       (e) => {
         if (e.pointerType === "mouse") isUserHolding = true;
       },
-      { signal },
+      { signal }
     );
     stage?.addEventListener(
       "pointerleave",
       (e) => {
         if (e.pointerType === "mouse") isUserHolding = false;
       },
-      { signal },
+      { signal }
     );
     stage?.addEventListener("pointerdown", () => (isUserHolding = true), { signal });
     window.addEventListener("pointerup", () => (isUserHolding = false), { signal });
+    window.addEventListener("pointercancel", () => (isUserHolding = false), { signal });
 
+    // Strict horizontal-only swipe detection so vertical scrolling never triggers next/prev
     let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+    let isValidSingleTouch = false;
+
     stage?.addEventListener(
       "touchstart",
       (e) => {
-        touchStartX = e.changedTouches[0]?.clientX || 0;
+        if (e.touches.length !== 1) {
+          isValidSingleTouch = false;
+          return;
+        }
+        isValidSingleTouch = true;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = performance.now();
       },
-      { passive: true, signal },
+      { passive: true, signal }
     );
+
+    stage?.addEventListener(
+      "touchcancel",
+      () => {
+        isValidSingleTouch = false;
+        isUserHolding = false;
+      },
+      { passive: true, signal }
+    );
+
     stage?.addEventListener(
       "touchend",
       (e) => {
-        const deltaX = (e.changedTouches[0]?.clientX || 0) - touchStartX;
-        if (Math.abs(deltaX) > 48) {
+        isUserHolding = false;
+        if (!isValidSingleTouch || e.changedTouches.length !== 1) return;
+        isValidSingleTouch = false;
+
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+        const elapsed = performance.now() - touchStartTime;
+
+        const isHorizontalSwipe =
+          Math.abs(deltaX) > 70 &&
+          Math.abs(deltaX) > Math.abs(deltaY) * 1.8 &&
+          Math.abs(deltaY) < 45 &&
+          elapsed < 600;
+
+        if (isHorizontalSwipe) {
           goToSlide(deltaX < 0 ? currentSlide + 1 : currentSlide - 1);
         }
       },
-      { passive: true, signal },
+      { passive: true, signal }
     );
 
     document.addEventListener(
@@ -3195,7 +2530,7 @@ import Navbar from "../components/Navbar.astro";
           updateAutoPlayButtonUI();
         }
       },
-      { signal },
+      { signal }
     );
 
     dlBtn?.addEventListener("click", exportFullSummaryPoster, { signal });
