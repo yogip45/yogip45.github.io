@@ -173,9 +173,11 @@ const {
 
     <script>
       // 1. Dark / Light Mode Toggle
+      // 1. Dark / Light Mode Toggle (Circular Reveal dari tombol)
       const htmlEl = document.documentElement;
       const themeToggle = document.getElementById("themeToggle");
       const themeIcon = document.getElementById("themeIcon");
+      let themeTransitionSeq = 0;
 
       function syncThemeIcon() {
         const isDark = htmlEl.getAttribute("data-theme") === "dark";
@@ -184,11 +186,8 @@ const {
           themeIcon.classList.toggle("fa-moon", !isDark);
         }
       }
-      syncThemeIcon();
 
-      themeToggle?.addEventListener("click", () => {
-        const isDark = htmlEl.getAttribute("data-theme") === "dark";
-        const nextTheme = isDark ? "light" : "dark";
+      function applyTheme(nextTheme: "dark" | "light") {
         if (nextTheme === "dark") {
           htmlEl.setAttribute("data-theme", "dark");
         } else {
@@ -196,6 +195,62 @@ const {
         }
         localStorage.setItem("yog-portfolio-theme", nextTheme);
         syncThemeIcon();
+      }
+
+      syncThemeIcon();
+
+      themeToggle?.addEventListener("click", () => {
+        const isDark = htmlEl.getAttribute("data-theme") === "dark";
+        const nextTheme = isDark ? "light" : "dark";
+
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const canAnimate = typeof (document as any).startViewTransition === "function";
+        if (!canAnimate || prefersReducedMotion || !themeToggle) {
+          applyTheme(nextTheme);
+          return;
+        }
+
+        const rect = themeToggle.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y),
+        );
+
+        const seq = ++themeTransitionSeq;
+        htmlEl.classList.add("theme-ripple");
+
+        const transition = (document as any).startViewTransition(() => {
+          applyTheme(nextTheme);
+        });
+
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+              },
+              {
+                duration: 900,
+                easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+                fill: "forwards",
+                pseudoElement: "::view-transition-new(root)",
+              },
+            );
+          })
+          .catch(() => {});
+
+        transition.finished
+          .catch(() => {})
+          .finally(() => {
+            if (seq === themeTransitionSeq) {
+              htmlEl.classList.remove("theme-ripple");
+            }
+          });
       });
 
       // 2. Back to Top Button
