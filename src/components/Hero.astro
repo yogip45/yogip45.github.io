@@ -103,7 +103,7 @@ const variantClasses = {
           id="heroTiltZone"
           class="hero-img-wrapper group relative max-w-[270px] sm:max-w-[315px] lg:max-w-[370px] mx-auto"
           style="perspective: 1000px;">
-          <!-- Floating Speech Bubble (Top-Right of Hero Image, Hidden when idle) -->
+          <!-- Floating Speech Bubble (Now Playing / Last Played) -->
           <a
             id="heroNpBubble"
             href="/audio-showcase"
@@ -112,17 +112,24 @@ const variantClasses = {
             <img
               id="heroNpCover"
               src=""
-              alt="Now Playing Cover"
+              alt="Track Cover"
               class="w-9 h-9 rounded-lg object-cover shrink-0 bg-[#2c2422] border border-border-warm"
             />
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 font-mono text-[0.58rem] font-bold tracking-wider text-amber-eye uppercase leading-none mb-1">
-                <span class="inline-flex items-end gap-[2px] h-2">
+              <div
+                id="heroNpStatusRow"
+                class="flex items-center gap-1.5 font-mono text-[0.58rem] font-bold tracking-wider text-amber-eye uppercase leading-none mb-1 whitespace-nowrap">
+                <span id="heroNpEq" class="inline-flex items-end gap-[2px] h-2 shrink-0">
                   <span class="w-[2px] bg-amber-eye rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-2"></span>
                   <span class="w-[2px] bg-amber-eye rounded-full animate-[pulse_1.1s_ease-in-out_infinite] h-1"></span>
                   <span class="w-[2px] bg-amber-eye rounded-full animate-[pulse_0.9s_ease-in-out_infinite] h-1.5"></span>
                 </span>
-                <span>LISTENING TO</span>
+                <!-- <i
+                  id="heroNpHistoryIcon"
+                  class="hidden fa-solid fa-clock-rotate-left text-[0.58rem] shrink-0"></i> -->
+                <span id="heroNpStatusText" class="truncate">
+                  LISTENING TO
+                </span>
               </div>
               <p
                 id="heroNpTitle"
@@ -366,18 +373,21 @@ const variantClasses = {
     triggerShuffle();
   });
 
-  // --- 4. LIVE NOW PLAYING SPEECH BUBBLE (WITH VISIBILITY API & SMOOTH ENTRANCE) ---
+  // --- 4. LIVE NOW PLAYING / LAST PLAYED SPEECH BUBBLE ---
   const LB_USER = import.meta.env.PUBLIC_LISTENBRAINZ_USER || "yogip45";
+  const coverCache = new Map<string, string>();
   let lastTrackKey = "";
   let isBubbleShown = false;
 
   function getFallbackCover(name: string): string {
-    const initials = (name || "?")
-      .split(" ")
-      .map((w) => w[0])
-      .join("")
-      .substring(0, 2)
-      .toUpperCase();
+    const initials =
+      (name || "?")
+        .split(" ")
+        .map((w) => w[0])
+        .join("")
+        .substring(0, 2)
+        .replace(/[&<>"']/g, "")
+        .toUpperCase() || "?";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
       <rect width="120" height="120" fill="#2c2422"/>
       <text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="#d47633" font-family="monospace" font-weight="bold" font-size="40">${initials}</text>
@@ -385,7 +395,25 @@ const variantClasses = {
     return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
   }
 
+  function formatRelativeTime(unixSeconds: number | null | undefined): string {
+    if (!unixSeconds || !Number.isFinite(unixSeconds)) return "";
+    const diffSec = Math.max(0, Math.floor(Date.now() / 1000 - unixSeconds));
+    if (diffSec < 60) return "just now";
+    const mins = Math.floor(diffSec / 60);
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 30) return `${days}d ago`;
+    const months = Math.floor(days / 30);
+    return `${months}mo ago`;
+  }
+
   async function fetchTrackCover(track: string, artist: string): Promise<string> {
+    const key = `${artist}::${track}`;
+    const cached = coverCache.get(key);
+    if (cached) return cached;
+
     try {
       const res = await fetch(
         `https://itunes.apple.com/search?term=${encodeURIComponent(`${track} ${artist}`)}&entity=song&limit=3`,
@@ -397,7 +425,9 @@ const variantClasses = {
             r.artistName?.toLowerCase().includes(artist.toLowerCase()),
           ) || data.results?.[0];
         if (hit?.artworkUrl100) {
-          return hit.artworkUrl100.replace("100x100bb", "200x200bb");
+          const url = hit.artworkUrl100.replace("100x100bb", "200x200bb");
+          coverCache.set(key, url);
+          return url;
         }
       }
     } catch {}
@@ -406,7 +436,13 @@ const variantClasses = {
 
   function setHeroBubbleVisible(visible: boolean) {
     const bubble = document.getElementById("heroNpBubble");
-    if (!bubble || isBubbleShown === visible) return;
+    if (!bubble) {
+      isBubbleShown = false;
+      return;
+    }
+
+    const domVisible = !bubble.classList.contains("hidden");
+    if (isBubbleShown === visible && domVisible === visible) return;
     isBubbleShown = visible;
 
     if (visible) {
@@ -428,51 +464,118 @@ const variantClasses = {
     }
   }
 
-  async function checkHeroNowPlaying() {
-    if (document.hidden) return;
+  function updateBubbleMode(isLive: boolean, listenedAt?: number | null) {
+    const statusRow = document.getElementById("heroNpStatusRow");
+    const eqEl = document.getElementById("heroNpEq");
+    const historyIcon = document.getElementById("heroNpHistoryIcon");
+    const statusText = document.getElementById("heroNpStatusText");
 
-    try {
-      const res = await fetch(`https://api.listenbrainz.org/1/user/${LB_USER}/playing-now`);
-      if (!res.ok) {
-        setHeroBubbleVisible(false);
-        return;
-      }
-
-      const data = await res.json();
-      const active = data?.payload?.listens?.[0];
-      if (!active || !active.track_metadata?.track_name) {
-        lastTrackKey = "";
-        setHeroBubbleVisible(false);
-        return;
-      }
-
-      const title = active.track_metadata.track_name;
-      const artist = active.track_metadata.artist_name || "Unknown Artist";
-      const trackKey = `${artist}::${title}`;
-
-      const titleEl = document.getElementById("heroNpTitle");
-      const artistEl = document.getElementById("heroNpArtist");
-      const coverEl = document.getElementById("heroNpCover") as HTMLImageElement | null;
-
-      if (titleEl) titleEl.textContent = title;
-      if (artistEl) artistEl.textContent = artist;
-
-      if (trackKey !== lastTrackKey) {
-        lastTrackKey = trackKey;
-        if (coverEl) coverEl.src = getFallbackCover(artist);
-        const cover = await fetchTrackCover(title, artist);
-        if (coverEl) coverEl.src = cover;
-      }
-
-      setHeroBubbleVisible(true);
-    } catch {
-      setHeroBubbleVisible(false);
+    if (isLive) {
+      statusRow?.classList.add("text-amber-eye");
+      statusRow?.classList.remove("text-brown-muted");
+      eqEl?.classList.remove("hidden");
+      eqEl?.classList.add("inline-flex");
+      historyIcon?.classList.add("hidden");
+      if (statusText) statusText.textContent = "LISTENING TO";
+    } else {
+      statusRow?.classList.remove("text-amber-eye");
+      statusRow?.classList.add("text-brown-muted");
+      eqEl?.classList.add("hidden");
+      eqEl?.classList.remove("inline-flex");
+      historyIcon?.classList.remove("hidden");
+      const rel = formatRelativeTime(listenedAt);
+      if (statusText) statusText.textContent = rel ? `LAST PLAYED · ${rel}` : "LAST PLAYED";
     }
   }
 
-  checkHeroNowPlaying();
-  setInterval(checkHeroNowPlaying, 30000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) checkHeroNowPlaying();
-  });
+  async function checkHeroMusicStatus() {
+    if (document.hidden || !document.getElementById("heroNpBubble")) return;
+
+    let listen: any = null;
+    let isLive = false;
+
+    // 1. Cek lagu yang sedang diputar sekarang
+    try {
+      const resNow = await fetch(`https://api.listenbrainz.org/1/user/${LB_USER}/playing-now`);
+      if (resNow.ok) {
+        const dataNow = await resNow.json();
+        const active = dataNow?.payload?.listens?.[0];
+        if (active?.track_metadata?.track_name) {
+          listen = active;
+          isLive = true;
+        }
+      }
+    } catch {}
+
+    // 2. Jika sedang tidak memutar lagu, ambil last played terbaru
+    if (!listen) {
+      try {
+        const resLast = await fetch(
+          `https://api.listenbrainz.org/1/user/${LB_USER}/listens?count=1`,
+        );
+        if (resLast.ok) {
+          const dataLast = await resLast.json();
+          const recent = dataLast?.payload?.listens?.[0];
+          if (recent?.track_metadata?.track_name) {
+            listen = recent;
+            isLive = false;
+          }
+        }
+      } catch {}
+    }
+
+    if (!listen) {
+      lastTrackKey = "";
+      setHeroBubbleVisible(false);
+      return;
+    }
+
+    const title = listen.track_metadata.track_name;
+    const artist = listen.track_metadata.artist_name || "Unknown Artist";
+    const trackKey = `${artist}::${title}`;
+
+    const titleEl = document.getElementById("heroNpTitle");
+    const artistEl = document.getElementById("heroNpArtist");
+    const coverEl = document.getElementById("heroNpCover") as HTMLImageElement | null;
+
+    if (titleEl) titleEl.textContent = title;
+    if (artistEl) artistEl.textContent = artist;
+    updateBubbleMode(isLive, listen.listened_at);
+
+    const needsCover = trackKey !== lastTrackKey || !coverEl?.getAttribute("src");
+    if (needsCover) {
+      lastTrackKey = trackKey;
+      const cached = coverCache.get(trackKey);
+      if (coverEl) coverEl.src = cached || getFallbackCover(artist);
+      if (!cached) {
+        const cover = await fetchTrackCover(title, artist);
+        if (coverEl && lastTrackKey === trackKey) {
+          coverEl.src = cover;
+        }
+      }
+    }
+
+    setHeroBubbleVisible(true);
+  }
+
+  function initHeroMusicBubble() {
+    if (!document.getElementById("heroNpBubble")) return;
+    isBubbleShown = false;
+    checkHeroMusicStatus();
+
+    if ((window as any).__yogNpTimer) {
+      clearInterval((window as any).__yogNpTimer);
+    }
+    (window as any).__yogNpTimer = setInterval(checkHeroMusicStatus, 30000);
+
+    if (!(window as any).__yogNpVisBound) {
+      (window as any).__yogNpVisBound = true;
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) checkHeroMusicStatus();
+      });
+    }
+  }
+
+  initHeroMusicBubble();
+  document.addEventListener("astro:page-load", initHeroMusicBubble);
 </script>
