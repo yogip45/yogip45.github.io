@@ -4,10 +4,7 @@ import { fetchGitHubTelemetry, getLangColor } from "../data/githubTelemetry";
 const telemetry = await fetchGitHubTelemetry("yogip45");
 
 function formatRelativeTime(isoDate: string): string {
-  const diffSec = Math.max(
-    1,
-    Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000),
-  );
+  const diffSec = Math.max(1, Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000));
   if (diffSec < 60) return `${diffSec}s ago`;
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m ago`;
@@ -22,10 +19,7 @@ function formatRelativeTime(isoDate: string): string {
 }
 ---
 
-<section
-  id="github-telemetry"
-  class="py-16 bg-bg-warm border-y border-border-warm"
->
+<section id="github-telemetry" class="py-16 bg-bg-warm border-y border-border-warm">
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
     <!-- Section Header (Matched with What I Do) -->
     <div class="text-center mb-12 reveal-up">
@@ -37,8 +31,7 @@ function formatRelativeTime(isoDate: string): string {
         href={telemetry.profileUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-mono text-xs font-semibold bg-bg-card border border-border-warm text-brown-dark hover:border-accent hover:text-accent transition-all duration-300 no-underline"
-      >
+        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-mono text-xs font-semibold bg-bg-card border border-border-warm text-brown-dark hover:border-accent hover:text-accent transition-all duration-300 no-underline">
         <i class="fa-brands fa-github text-sm text-accent"></i>
         <span>github.com/yogip45</span>
         <i class="fa-solid fa-arrow-up-right-from-square text-[0.65rem] opacity-70"></i>
@@ -55,10 +48,7 @@ function formatRelativeTime(isoDate: string): string {
             <div class="font-mono text-[0.65rem] uppercase tracking-wider text-brown-muted mb-1">
               REPOS
             </div>
-            <div
-              id="ghStatRepos"
-              class="font-extrabold text-xl sm:text-2xl text-brown-dark"
-            >
+            <div id="ghStatRepos" class="font-extrabold text-xl sm:text-2xl text-brown-dark">
               {telemetry.publicRepos}
             </div>
           </div>
@@ -67,10 +57,7 @@ function formatRelativeTime(isoDate: string): string {
             <div class="font-mono text-[0.65rem] uppercase tracking-wider text-brown-muted mb-1">
               STARS
             </div>
-            <div
-              id="ghStatStars"
-              class="font-extrabold text-xl sm:text-2xl text-accent"
-            >
+            <div id="ghStatStars" class="font-extrabold text-xl sm:text-2xl text-accent">
               {telemetry.totalStars}
             </div>
           </div>
@@ -79,10 +66,7 @@ function formatRelativeTime(isoDate: string): string {
             <div class="font-mono text-[0.65rem] uppercase tracking-wider text-brown-muted mb-1">
               FOLLOWERS
             </div>
-            <div
-              id="ghStatFollowers"
-              class="font-extrabold text-xl sm:text-2xl text-brown-dark"
-            >
+            <div id="ghStatFollowers" class="font-extrabold text-xl sm:text-2xl text-brown-dark">
               {telemetry.followers}
             </div>
           </div>
@@ -128,17 +112,13 @@ function formatRelativeTime(isoDate: string): string {
       </div>
 
       <!-- Recent Pushed Repositories Grid -->
-      <div
-        id="ghRepoGrid"
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-      >
+      <div id="ghRepoGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {telemetry.repos.map((repo) => (
           <a
             href={repo.html_url}
             target="_blank"
             rel="noopener noreferrer"
-            class="group bg-bg-warm/60 hover:bg-bg-card border border-border-warm hover:border-accent rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-lg no-underline text-inherit"
-          >
+            class="group bg-bg-warm/60 hover:bg-bg-card border border-border-warm hover:border-accent rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-lg no-underline text-inherit">
             <div>
               <div class="flex items-start justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -205,10 +185,7 @@ function formatRelativeTime(isoDate: string): string {
   };
 
   function relTime(iso: string): string {
-    const diffSec = Math.max(
-      1,
-      Math.floor((Date.now() - new Date(iso).getTime()) / 1000),
-    );
+    const diffSec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
     if (diffSec < 60) return `${diffSec}s ago`;
     const m = Math.floor(diffSec / 60);
     if (m < 60) return `${m}m ago`;
@@ -224,10 +201,7 @@ function formatRelativeTime(isoDate: string): string {
 
   function applyLivePayload(user: any, repos: any[]) {
     const nonForks = repos.filter((r) => !r.fork);
-    const totalStars = nonForks.reduce(
-      (s, r) => s + (r.stargazers_count || 0),
-      0,
-    );
+    const totalStars = nonForks.reduce((s, r) => s + (r.stargazers_count || 0), 0);
 
     const reposEl = document.getElementById("ghStatRepos");
     const starsEl = document.getElementById("ghStatStars");
@@ -244,11 +218,9 @@ function formatRelativeTime(isoDate: string): string {
     grid.innerHTML = nonForks
       .slice(0, 6)
       .map((repo) => {
-        const color =
-          (repo.language && LANG_COLORS[repo.language]) || "#d47633";
+        const color = (repo.language && LANG_COLORS[repo.language]) || "#d47633";
         const desc =
-          repo.description ||
-          "Repository without description — inspect source on GitHub.";
+          repo.description || "Repository without description — inspect source on GitHub.";
         const starsHtml =
           repo.stargazers_count > 0
             ? `<span><i class="fa-regular fa-star text-accent mr-1"></i>${repo.stargazers_count}</span>`
@@ -275,7 +247,7 @@ function formatRelativeTime(isoDate: string): string {
               </span>
               <div class="flex items-center gap-3">
                 ${starsHtml}
-                <span class="text-accent font-semibold group-hover:translate-x-0.5 transition-transform">Repo →</span>
+                <span class="text-accent font-semibold group-hover:translate-x-0.5 transition-transform"></span>
               </div>
             </div>
           </a>`;
@@ -304,10 +276,7 @@ function formatRelativeTime(isoDate: string): string {
 
       const user = await uRes.json();
       const repos = await rRes.json();
-      localStorage.setItem(
-        CACHE_KEY,
-        JSON.stringify({ ts: Date.now(), user, repos }),
-      );
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), user, repos }));
       applyLivePayload(user, repos);
     } catch {}
   }

@@ -70,7 +70,7 @@ export const services = [
     icon: "fa-solid fa-server",
     title: "Deployment & System Setup",
     description:
-      "Working with Linux servers and helping configure and deploy applications in hospital environments.",
+      "Working with web servers and helping deploy applications in hospital environments.",
     delay: 80,
   },
   {
@@ -130,7 +130,7 @@ export const showcaseItems = [
     alt: "Junior Web Developer BNSP",
     type: "Credential" as const,
     title: "Junior Web Developer",
-    description: "BNSP Certification — Digital Talent Scholarship",
+    description: "BNSP - Digital Talent Scholarship",
     delay: 160,
   },
 ];
@@ -162,7 +162,7 @@ export const hobbies = [
     icon: "fa-solid fa-server",
     title: "Home Lab & Self-Hosting",
     description:
-      "Experimenting with mini PCs, Docker, private mesh networks, and local DNS. Mostly a way to learn by setting things up myself.",
+      "Experimenting with mini PCs, private mesh networks. Mostly a way to learn by setting things up myself.",
     delay: 80,
   },
   {
