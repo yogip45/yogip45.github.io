@@ -1,38 +1,34 @@
-<footer class="py-12 bg-[#241d1b] text-white text-center">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6">
-    <div class="mb-5 flex justify-center gap-6">
-      <a
-        href="https://github.com/yogip45"
-        target="_blank"
-        rel="noopener"
-        aria-label="GitHub"
-        class="text-white/70 hover:text-amber-eye transition-all duration-200 hover:-translate-y-0.5 text-lg"
-      >
-        <i class="fa-brands fa-github"></i>
-      </a>
-      <a
-        href="https://linkedin.com/in/narindra-yogi"
-        target="_blank"
-        rel="noopener"
-        aria-label="LinkedIn"
-        class="text-white/70 hover:text-amber-eye transition-all duration-200 hover:-translate-y-0.5 text-lg"
-      >
-        <i class="fa-brands fa-linkedin"></i>
-      </a>
-      <a
-        href="mailto:narindrayogipradana@gmail.com"
-        aria-label="Email"
-        class="text-white/70 hover:text-amber-eye transition-all duration-200 hover:-translate-y-0.5 text-lg"
-      >
-        <i class="fa-solid fa-envelope"></i>
-      </a>
+---
+const currentYear = new Date().getFullYear();
+
+const footerLinks = [
+  { label: "Audio Station", href: "/audio-showcase", external: false },
+  { label: "Blog", href: "/now", external: false },
+  { label: "GitHub", href: "https://github.com/yogip45", external: true },
+  { label: "LinkedIn", href: "https://linkedin.com/in/narindra-yogi", external: true },
+  { label: "Email", href: "mailto:narindrayogipradana@gmail.com", external: false },
+] as const;
+---
+
+<footer class="border-t border-border-warm bg-bg-main py-10">
+  <div class="max-w-4xl mx-auto px-5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <p class="text-[0.82rem] font-medium text-brown-dark mb-0.5">
+        © {currentYear} Narindra Yogi Pradana
+      </p>
+      <p class="text-[0.76rem] text-brown-muted mb-0">Web Developer & System Implementer</p>
     </div>
 
-    <h5 class="font-bold text-gray-100 mb-1 tracking-[2px]">
-      NARINDRA YOGI PRADANA
-    </h5>
-    <p class="text-white/75 text-sm mb-0">
-      Web Developer • Networking & Security Enthusiast
-    </p>
+    <nav aria-label="Footer links" class="flex flex-wrap items-center gap-x-5 gap-y-2">
+      {footerLinks.map((link) => (
+        <a
+          href={link.href}
+          target={link.external ? "_blank" : undefined}
+          rel={link.external ? "noopener noreferrer" : undefined}
+          class="text-[0.8rem] text-brown-muted hover:text-accent transition-colors duration-200 no-underline">
+          {link.label}
+        </a>
+      ))}
+    </nav>
   </div>
 </footer>

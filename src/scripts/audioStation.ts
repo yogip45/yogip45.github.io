@@ -3,11 +3,13 @@ declare const Chart: any;
 const LB_USER = import.meta.env.PUBLIC_LISTENBRAINZ_USER || "yogip45";
 const LB_BASE = "https://api.listenbrainz.org/1";
 const MB_BASE = "https://musicbrainz.org/ws/2";
+const CHART_JS_CDN = "https://cdn.jsdelivr.net/npm/chart.js";
 
 let allTracks: any[] = [];
 let currentPage = 1;
 const tracksPerPage = 7;
 let genreChart: any = null;
+let lastGenreData: { labels: string[]; values: number[] } | null = null;
 
 let collageType: "albums" | "artists" = "albums";
 let collagePeriod = "1month";
@@ -17,6 +19,10 @@ let frequencyChart: any = null;
 let freqDailyData: { labels: string[]; values: number[] } | null = null;
 let freqHourlyData: { labels: string[]; values: number[] } | null = null;
 let freqMode: "daily" | "hourly" = "daily";
+
+let dashboardTimer: ReturnType<typeof setInterval> | null = null;
+let themeObserver: MutationObserver | null = null;
+let activeRunId = 0;
 
 interface TrackMediaInfo {
   cover: string;
@@ -29,6 +35,49 @@ const trackMediaCache: Record<string, TrackMediaInfo> = {};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const $id = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T | null;
+
+const isAudioPage = () => Boolean($id("track-name") && $id("collage-grid"));
+
+// --- CHART.JS LAZY LOADER ---
+let chartJsPromise: Promise<boolean> | null = null;
+
+function ensureChartJs(): Promise<boolean> {
+  if (typeof (window as any).Chart !== "undefined") {
+    return Promise.resolve(true);
+  }
+  if (chartJsPromise) return chartJsPromise;
+
+  chartJsPromise = new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${CHART_JS_CDN}"]`);
+    if (existing) {
+      existing.addEventListener("load", () => resolve(true), { once: true });
+      existing.addEventListener("error", () => resolve(false), { once: true });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = CHART_JS_CDN;
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+
+  return chartJsPromise;
+}
+
+// --- TAB ACTIVE STATE HELPER ---
+function setActiveTab(group: NodeListOf<HTMLButtonElement>, activeBtn: HTMLButtonElement) {
+  group.forEach((btn) => {
+    const isActive = btn === activeBtn;
+    btn.classList.toggle("active", isActive);
+    btn.classList.toggle("border-accent", isActive);
+    btn.classList.toggle("text-brown-dark", isActive);
+    btn.classList.toggle("font-medium", isActive);
+    btn.classList.toggle("border-transparent", !isActive);
+    btn.classList.toggle("text-brown-muted", !isActive);
+  });
+}
 
 // --- AUDIO PREVIEW PLAYER STATE ---
 let previewAudio: HTMLAudioElement | null = null;
@@ -44,19 +93,23 @@ function syncPreviewButtons() {
     const labelEl = btn.querySelector(".preview-label");
 
     if (iconEl) {
-      iconEl.className = isThisActive ? "fa-solid fa-pause" : "fa-solid fa-play";
+      iconEl.className = isThisActive
+        ? "fa-solid fa-pause text-[0.62rem]"
+        : "fa-solid fa-play text-[0.62rem]";
     }
     if (labelEl) {
       labelEl.textContent = isThisActive ? "Pause" : "Preview";
     }
-    btn.classList.toggle("bg-amber-eye", isThisActive);
-    btn.classList.toggle("text-[#181413]", isThisActive);
-    btn.classList.toggle("border-amber-eye", isThisActive);
+    btn.classList.toggle("border-accent", isThisActive);
+    btn.classList.toggle("text-accent", isThisActive);
+    btn.classList.toggle("bg-accent-soft", isThisActive);
   });
 
   const barToggleIcon = $id("miniPlayerToggleIcon");
   if (barToggleIcon) {
-    barToggleIcon.className = isPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
+    barToggleIcon.className = isPlaying
+      ? "fa-solid fa-pause text-[0.65rem]"
+      : "fa-solid fa-play text-[0.65rem]";
   }
 }
 
@@ -72,6 +125,16 @@ function stopPreviewPlayer(hideBar = false) {
     const bar = $id("audioPreviewBar");
     bar?.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
   }
+}
+
+function attachImgFallback(img: HTMLImageElement, fallback: string) {
+  img.addEventListener(
+    "error",
+    () => {
+      img.src = fallback;
+    },
+    { once: true },
+  );
 }
 
 function toggleTrackPreview(previewUrl: string, title: string, artist: string, cover: string) {
@@ -126,7 +189,11 @@ function toggleTrackPreview(previewUrl: string, title: string, artist: string, c
 
   if (barTitle) barTitle.textContent = title;
   if (barArtist) barArtist.textContent = artist;
-  if (barCover) barCover.src = cover || getFallbackAvatar(artist);
+  if (barCover) {
+    const fallback = getFallbackAvatar(artist);
+    attachImgFallback(barCover, fallback);
+    barCover.src = cover || fallback;
+  }
   bar?.classList.remove("translate-y-24", "opacity-0", "pointer-events-none");
   syncPreviewButtons();
 }
@@ -143,7 +210,6 @@ async function fetchListenBrainz(path: string, params?: Record<string, string>) 
   return res.json();
 }
 
-// Fallback otomatis jika cache statistik all_time di ListenBrainz belum selesai diproses
 async function fetchLbStatsWithFallback(
   type: "artists" | "releases" | "recordings",
   preferredRange: string,
@@ -171,16 +237,23 @@ function mapPeriodToLbRange(period: string): string {
   return "all_time";
 }
 
+function escapeXml(str: string): string {
+  return str.replaceAll("&", "&").replaceAll("<", "<").replaceAll(">", ">").replaceAll('"', "");
+}
+
 function getFallbackAvatar(name: string): string {
-  const initials = (name || "?")
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .substring(0, 2)
-    .toUpperCase();
+  const initials = escapeXml(
+    (name || "?")
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) => w[0])
+      .join("")
+      .substring(0, 2)
+      .toUpperCase() || "?",
+  );
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
     <rect width="200" height="200" fill="#2c2422"/>
-    <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#d47633" font-family="monospace" font-weight="bold" font-size="64">${initials}</text>
+    <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#d47633" font-family="monospace" font-weight="bold" font-size="60">${initials}</text>
   </svg>`;
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
@@ -347,14 +420,12 @@ async function getAlbumArtwork(
   const cacheKey = `album:${artistName.toLowerCase()}-${albumName.toLowerCase()}`;
   if (imageCache[cacheKey]) return imageCache[cacheKey];
 
-  // 1. Cover Art Archive dari ListenBrainz jika tersedia
   if (caaReleaseMbid && caaId) {
     const caaUrl = `https://coverartarchive.org/release/${caaReleaseMbid}/${caaId}-500.jpg`;
     imageCache[cacheKey] = caaUrl;
     return caaUrl;
   }
 
-  // 2. Deezer Album Search
   try {
     const results = await searchDeezer(`artist:"${artistName}" album:"${albumName}"`);
     if (results[0]?.album?.cover_big) {
@@ -366,16 +437,21 @@ async function getAlbumArtwork(
   return getTrackArtwork(albumName, artistName);
 }
 
-function escapeAttr(str: string): string {
-  return (str || "").replaceAll('"', "&" + "quot;").replaceAll("'", "&" + "#39;");
+function buildListenBrainzSearchUrl(track: string, artist: string): string {
+  return `https://listenbrainz.org/search/?search_term=${encodeURIComponent(`${track} ${artist}`.trim())}`;
 }
 
-function buildListenBrainzSearchUrl(track: string, artist: string): string {
-  return `https://listenbrainz.org/search/?search_term=${encodeURIComponent(`${track} ${artist}`)}`;
+function makeMessageNode(text: string, isError = false): HTMLDivElement {
+  const div = document.createElement("div");
+  div.className = `col-span-full py-4 font-mono text-[0.8rem] ${
+    isError ? "text-red-500" : "text-brown-muted"
+  }`;
+  div.textContent = text;
+  return div;
 }
 
 // --- PROFILE & TOTAL SCROBBLES ---
-async function loadUserProfile() {
+async function loadUserProfile(runId: number) {
   const avatarEl = $id<HTMLImageElement>("user-avatar");
   const nameEl = $id("user-display-name");
 
@@ -386,6 +462,7 @@ async function loadUserProfile() {
 
   try {
     const countRes = await fetchListenBrainz(`/user/${LB_USER}/listen-count`);
+    if (runId !== activeRunId || !isAudioPage()) return;
     const total = countRes?.payload?.count;
     if (typeof total === "number" && $id("total-scrobbles")) {
       $id("total-scrobbles")!.textContent = total.toLocaleString();
@@ -394,19 +471,18 @@ async function loadUserProfile() {
 }
 
 // --- FAVORITE / CURATED TRACKS ---
-async function loadFavoriteTracks(mode: "loved" | "top7d" = "loved") {
+async function loadFavoriteTracks(mode: "loved" | "top7d" = "loved", runId = activeRunId) {
   const container = $id("favorite-tracks-grid");
   if (!container) return;
 
-  container.innerHTML = `<div class="col-span-full font-mono text-brown-muted py-3 text-[0.85rem]">Fetching ${
-    mode === "loved" ? "loved tracks" : "top rotation"
-  }...</div>`;
+  container.replaceChildren(
+    makeMessageNode(mode === "loved" ? "Fetching loved tracks..." : "Fetching 7-day rotation..."),
+  );
 
   try {
     let items: { name: string; artist: string; badge: string; url: string }[] = [];
 
     if (mode === "loved") {
-      // Ambil feedback 'Love' di ListenBrainz
       const fbRes = await fetchListenBrainz(`/feedback/user/${LB_USER}/get-feedback`, {
         score: "1",
         metadata: "true",
@@ -421,18 +497,17 @@ async function loadFavoriteTracks(mode: "loved" | "top7d" = "loved") {
           return {
             name,
             artist,
-            badge: `<i class="fa-solid fa-heart"></i>`,
+            badge: "loved",
             url: buildListenBrainzSearchUrl(name, artist),
           };
         });
 
-      // Fallback otomatis ke Top Recordings (all_time -> year -> month) jika belum ada feedback 'Love'
       if (!items.length) {
         const recs = await fetchLbStatsWithFallback("recordings", "all_time", 8);
         items = recs.map((r: any) => ({
           name: r.track_name,
           artist: r.artist_name,
-          badge: `${r.listen_count}x`,
+          badge: `${r.listen_count}×`,
           url: buildListenBrainzSearchUrl(r.track_name, r.artist_name),
         }));
       }
@@ -441,55 +516,86 @@ async function loadFavoriteTracks(mode: "loved" | "top7d" = "loved") {
       items = recs.map((r: any) => ({
         name: r.track_name,
         artist: r.artist_name,
-        badge: `${r.listen_count}x`,
+        badge: `${r.listen_count}×`,
         url: buildListenBrainzSearchUrl(r.track_name, r.artist_name),
       }));
     }
 
+    if (runId !== activeRunId || !isAudioPage()) return;
+
     if (!items.length) {
-      container.innerHTML = `<div class="col-span-full text-brown-muted py-2 text-[0.88rem]">Belum ada lagu di daftar ini.</div>`;
+      container.replaceChildren(makeMessageNode("No tracks found in this list yet."));
       return;
     }
 
-    const cardsHtml: string[] = [];
+    const frag = document.createDocumentFragment();
     for (const t of items) {
       const media = await getTrackMedia(t.name, t.artist);
+      if (runId !== activeRunId || !isAudioPage()) return;
       const fallback = getFallbackAvatar(t.artist);
 
-      const previewBtnHtml = media.previewUrl
-        ? `<button
-            type="button"
-            data-preview-url="${escapeAttr(media.previewUrl)}"
-            data-preview-title="${escapeAttr(t.name)}"
-            data-preview-artist="${escapeAttr(t.artist)}"
-            data-preview-cover="${escapeAttr(media.cover)}"
-            title="Play 30s preview"
-            class="preview-trigger-btn w-8 h-8 rounded-full border border-border-warm bg-bg-main text-brown-dark hover:border-amber-eye hover:text-amber-eye inline-flex items-center justify-center shrink-0 text-xs transition-colors cursor-pointer"
-          >
-            <i class="fa-solid fa-play"></i>
-          </button>`
-        : "";
+      const row = document.createElement("div");
+      row.className = "flex items-center gap-2.5 py-3 border-b border-border-warm min-w-0";
 
-      cardsHtml.push(`
-        <div class="flex items-center gap-2.5 py-2.5 px-3 border border-border-warm rounded-[10px] bg-bg-warm transition-all duration-200 hover:border-accent hover:bg-bg-card">
-          ${previewBtnHtml}
-          <a href="${t.url}" target="_blank" rel="noopener" class="flex items-center gap-3 min-w-0 flex-1 no-underline text-inherit">
-            <img src="${media.cover}" class="w-[44px] h-[44px] rounded-lg object-cover shrink-0" alt="${escapeAttr(t.name)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'">
-            <div class="overflow-hidden flex-1">
-              <h6 class="font-bold mb-0 truncate text-[0.9rem] text-brown-dark">${t.name}</h6>
-              <p class="text-brown-muted mb-0 truncate text-[0.82rem]">${t.artist}</p>
-            </div>
-            <span class="text-[0.72rem] text-amber-eye bg-amber-eye/12 py-0.5 px-2 rounded-md whitespace-nowrap font-semibold">${t.badge}</span>
-          </a>
-        </div>
-      `);
-      await sleep(80);
+      if (media.previewUrl) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.previewUrl = media.previewUrl;
+        btn.dataset.previewTitle = t.name;
+        btn.dataset.previewArtist = t.artist;
+        btn.dataset.previewCover = media.cover;
+        btn.title = "Play 30s preview";
+        btn.className =
+          "w-7 h-7 rounded-full border border-border-warm text-brown-muted hover:border-accent hover:text-accent inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer";
+        const icon = document.createElement("i");
+        icon.className = "fa-solid fa-play text-[0.62rem]";
+        icon.setAttribute("aria-hidden", "true");
+        btn.appendChild(icon);
+        row.appendChild(btn);
+      }
+
+      const link = document.createElement("a");
+      link.href = t.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "group flex items-center gap-3 min-w-0 flex-1 no-underline text-inherit";
+
+      const img = document.createElement("img");
+      img.src = media.cover;
+      img.alt = t.name;
+      img.loading = "lazy";
+      img.className = "w-10 h-10 rounded-md object-cover shrink-0 bg-bg-warm";
+      attachImgFallback(img, fallback);
+      link.appendChild(img);
+
+      const info = document.createElement("div");
+      info.className = "min-w-0 flex-1";
+      const title = document.createElement("p");
+      title.className =
+        "font-medium text-[0.88rem] text-brown-dark group-hover:text-accent transition-colors truncate mb-0";
+      title.textContent = t.name;
+      const artist = document.createElement("p");
+      artist.className = "text-[0.78rem] text-brown-muted truncate mb-0";
+      artist.textContent = t.artist;
+      info.append(title, artist);
+      link.appendChild(info);
+
+      const badge = document.createElement("span");
+      badge.className = "font-mono text-[0.7rem] text-brown-muted shrink-0";
+      badge.textContent = t.badge;
+      link.appendChild(badge);
+
+      row.appendChild(link);
+      frag.appendChild(row);
+      await sleep(70);
     }
 
-    container.innerHTML = cardsHtml.join("");
+    container.replaceChildren(frag);
     syncPreviewButtons();
   } catch {
-    container.innerHTML = `<div class="col-span-full text-red-500 text-[0.88rem]">Gagal memuat daftar lagu favorit.</div>`;
+    if (runId === activeRunId && isAudioPage()) {
+      container.replaceChildren(makeMessageNode("Failed to load favorite tracks.", true));
+    }
   }
 }
 
@@ -501,24 +607,44 @@ async function renderRecentPage(page: number) {
   const listEl = $id("recent-list");
   if (!listEl) return;
 
-  listEl.innerHTML = paged
-    .map((listen, idx) => {
-      const meta = listen.track_metadata || {};
-      const title = meta.track_name || "Unknown Track";
-      const artist = meta.artist_name || "Unknown Artist";
-      const fallback = getFallbackAvatar(artist);
-      const cached = trackMediaCache[`${artist.toLowerCase()}::${title.toLowerCase()}`]?.cover;
+  const frag = document.createDocumentFragment();
+  paged.forEach((listen, idx) => {
+    const meta = listen.track_metadata || {};
+    const title = meta.track_name || "Unknown Track";
+    const artist = meta.artist_name || "Unknown Artist";
+    const fallback = getFallbackAvatar(artist);
+    const cached = trackMediaCache[`${artist.toLowerCase()}::${title.toLowerCase()}`]?.cover;
 
-      return `
-        <div class="flex items-center gap-3 py-2.5 border-b border-border-warm last:border-b-0">
-          <img id="recent-thumb-${start + idx}" src="${cached || fallback}" class="w-11 h-11 rounded-lg object-cover shrink-0" alt="${escapeAttr(title)}" onerror="this.onerror=null;this.src='${fallback}'">
-          <div class="overflow-hidden">
-            <h6 class="mb-0 truncate font-bold text-[0.9rem] text-brown-dark">${title}</h6>
-            <p class="mb-0 text-brown-muted text-[0.82rem] truncate">${artist}</p>
-          </div>
-        </div>`;
-    })
-    .join("");
+    const link = document.createElement("a");
+    link.href = buildListenBrainzSearchUrl(title, artist);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className =
+      "group flex items-center gap-3.5 py-3 first:pt-0 last:pb-0 no-underline text-inherit";
+
+    const img = document.createElement("img");
+    img.id = `recent-thumb-${start + idx}`;
+    img.src = cached || fallback;
+    img.alt = title;
+    img.className = "w-10 h-10 rounded-md object-cover shrink-0 bg-bg-warm";
+    attachImgFallback(img, fallback);
+
+    const textWrap = document.createElement("div");
+    textWrap.className = "min-w-0 flex-1";
+    const titleEl = document.createElement("p");
+    titleEl.className =
+      "font-medium text-[0.9rem] text-brown-dark group-hover:text-accent transition-colors truncate mb-0";
+    titleEl.textContent = title;
+    const artistEl = document.createElement("p");
+    artistEl.className = "text-[0.8rem] text-brown-muted truncate mb-0";
+    artistEl.textContent = artist;
+
+    textWrap.append(titleEl, artistEl);
+    link.append(img, textWrap);
+    frag.appendChild(link);
+  });
+
+  listEl.replaceChildren(frag);
 
   const pageInfo = $id("page-info");
   const prevBtn = $id<HTMLButtonElement>("prev-page");
@@ -528,6 +654,7 @@ async function renderRecentPage(page: number) {
   if (nextBtn) nextBtn.disabled = start + tracksPerPage >= allTracks.length;
 
   for (let i = 0; i < paged.length; i++) {
+    if (!isAudioPage() || currentPage !== page) return;
     const meta = paged[i].track_metadata || {};
     const title = meta.track_name || "";
     const artist = meta.artist_name || "";
@@ -541,7 +668,7 @@ async function renderRecentPage(page: number) {
 }
 
 // --- ARTIST BIO (WIKIPEDIA + MUSICBRAINZ) ---
-async function fetchArtistInfo(name: string) {
+async function fetchArtistInfo(name: string, runId: number) {
   const bioEl = $id("artist-bio");
   if (!bioEl) return;
 
@@ -549,7 +676,7 @@ async function fetchArtistInfo(name: string) {
     const wikiRes = await fetch(
       `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name)}`,
     );
-    if (wikiRes.ok) {
+    if (wikiRes.ok && runId === activeRunId) {
       const wiki = await wikiRes.json();
       if (wiki.extract && wiki.type !== "disambiguation") {
         bioEl.textContent = wiki.extract;
@@ -562,7 +689,7 @@ async function fetchArtistInfo(name: string) {
     const mbRes = await fetch(
       `${MB_BASE}/artist/?query=artist:${encodeURIComponent(name)}&limit=1&fmt=json`,
     );
-    if (mbRes.ok) {
+    if (mbRes.ok && runId === activeRunId) {
       const mb = await mbRes.json();
       const art = mb.artists?.[0];
       if (art) {
@@ -579,13 +706,30 @@ async function fetchArtistInfo(name: string) {
     }
   } catch {}
 
-  bioEl.textContent = "No bio available.";
+  if (runId === activeRunId) bioEl.textContent = "No bio available.";
 }
 
 // --- SIMILAR ARTISTS (MUSICBRAINZ TAG ENGINE) ---
-async function fetchSimilar(name: string) {
+function renderSimilarList(names: string[]) {
   const simEl = $id("similar-artists");
   if (!simEl) return;
+
+  const frag = document.createDocumentFragment();
+  names.forEach((name) => {
+    const a = document.createElement("a");
+    a.href = buildListenBrainzSearchUrl(name, "");
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.className =
+      "text-[0.86rem] text-brown-mid hover:text-accent border-b border-border-warm hover:border-accent pb-px transition-colors no-underline";
+    a.textContent = name;
+    frag.appendChild(a);
+  });
+  simEl.replaceChildren(frag);
+}
+
+async function fetchSimilar(name: string, runId: number) {
+  if (!$id("similar-artists")) return;
 
   try {
     const mbRes = await fetch(
@@ -599,17 +743,13 @@ async function fetchSimilar(name: string) {
         `${MB_BASE}/artist/?query=tag:${encodeURIComponent(topTag)}&limit=15&fmt=json`,
       );
       const simData = await simRes.json();
-      const filtered = (simData.artists || [])
+      const filtered: string[] = (simData.artists || [])
         .filter((a: any) => a.name.toLowerCase() !== name.toLowerCase())
-        .slice(0, 12);
+        .slice(0, 12)
+        .map((a: any) => a.name);
 
-      if (filtered.length) {
-        simEl.innerHTML = filtered
-          .map(
-            (art: any) =>
-              `<div class="py-2 px-2.5 rounded-lg text-[0.76rem] text-[#f2ece9] bg-[#382e2b] border border-[#4a3d39] truncate font-mono">${art.name}</div>`,
-          )
-          .join("");
+      if (filtered.length && runId === activeRunId) {
+        renderSimilarList(filtered);
         return;
       }
     }
@@ -617,27 +757,32 @@ async function fetchSimilar(name: string) {
 
   try {
     const lbTop = await fetchLbStatsWithFallback("artists", "all_time", 13);
-    const list = lbTop
+    const list: string[] = lbTop
       .filter((a: any) => a.artist_name.toLowerCase() !== name.toLowerCase())
-      .slice(0, 12);
+      .slice(0, 12)
+      .map((a: any) => a.artist_name);
 
-    simEl.innerHTML = list
-      .map(
-        (art: any) =>
-          `<div class="py-2 px-2.5 rounded-lg text-[0.76rem] text-[#f2ece9] bg-[#382e2b] border border-[#4a3d39] truncate font-mono">${art.artist_name}</div>`,
-      )
-      .join("");
+    if (list.length && runId === activeRunId) renderSimilarList(list);
   } catch {}
 }
 
-function renderGenreChart(labels: string[], data: number[]) {
+function getThemeChartColors() {
+  const styles = getComputedStyle(document.documentElement);
+  return {
+    muted: styles.getPropertyValue("--brown-muted").trim() || "#87685d",
+    dark: styles.getPropertyValue("--brown-dark").trim() || "#2c2422",
+    grid: "rgba(135, 104, 93, 0.16)",
+  };
+}
+
+async function renderGenreChart(labels: string[], data: number[]) {
+  lastGenreData = { labels, values: data };
+  const ready = await ensureChartJs();
   const canvas = $id<HTMLCanvasElement>("genreChart");
-  if (!canvas || typeof Chart === "undefined") return;
+  if (!ready || !canvas || typeof Chart === "undefined") return;
 
   if (genreChart) genreChart.destroy();
-  const mutedColor =
-    getComputedStyle(document.documentElement).getPropertyValue("--brown-muted").trim() ||
-    "#7c6f6b";
+  const colors = getThemeChartColors();
 
   genreChart = new Chart(canvas.getContext("2d"), {
     type: "doughnut",
@@ -646,19 +791,23 @@ function renderGenreChart(labels: string[], data: number[]) {
       datasets: [
         {
           data,
-          backgroundColor: ["#d47633", "#87685d", "#2c2422", "#a68579", "#cbbeb9"],
+          backgroundColor: ["#d47633", "#87685d", "#a68579", "#5c4a44", "#cbbeb9"],
           borderWidth: 0,
         },
       ],
     },
     options: {
-      cutout: "68%",
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "72%",
       plugins: {
         legend: {
-          position: "bottom",
+          position: "right",
           labels: {
-            color: mutedColor,
-            boxWidth: 10,
+            color: colors.muted,
+            boxWidth: 8,
+            boxHeight: 8,
+            padding: 12,
             font: { size: 11, family: "JetBrains Mono" },
           },
         },
@@ -668,25 +817,27 @@ function renderGenreChart(labels: string[], data: number[]) {
 }
 
 // --- 3x3 VISUAL COLLAGE ---
-async function loadCollage() {
+async function loadCollage(runId = activeRunId) {
   const grid = $id("collage-grid");
   if (!grid) return;
 
-  grid.innerHTML = `<div class="py-12 text-center font-mono text-brown-muted col-span-full text-[0.85rem]">Preparing ${collageType} data...</div>`;
+  grid.replaceChildren(makeMessageNode(`Loading ${collageType}...`));
 
   const range = mapPeriodToLbRange(collagePeriod);
   const statType = collageType === "albums" ? "releases" : "artists";
 
   try {
     const rawList = await fetchLbStatsWithFallback(statType, range, 9);
+    if (runId !== activeRunId || !isAudioPage()) return;
 
     if (!rawList.length) {
-      grid.innerHTML = `<div class="py-8 text-center text-brown-muted col-span-full text-[0.88rem]">No listening data for this period.</div>`;
+      grid.replaceChildren(makeMessageNode("No listening data for this period."));
       return;
     }
 
     const items = [];
     for (let i = 0; i < rawList.length; i++) {
+      if (runId !== activeRunId || !isAudioPage()) return;
       const entry = rawList[i];
       const isAlbum = collageType === "albums";
       const title = isAlbum ? entry.release_name : entry.artist_name;
@@ -707,137 +858,170 @@ async function loadCollage() {
         fallback: getFallbackAvatar(artistName),
       });
 
-      await sleep(80);
+      await sleep(70);
     }
 
+    if (runId !== activeRunId || !isAudioPage()) return;
     currentCollageItems = items;
 
-    grid.innerHTML = items
-      .map(
-        (item, idx) => `
-          <a href="${item.url}" target="_blank" rel="noopener" class="collage-tile" title="${escapeAttr(item.title)} (${escapeAttr(item.subtitle)})">
-            <span class="collage-rank">${idx === 0 ? "#01" : "#" + item.rank}</span>
-            <img src="${item.imgUrl}" alt="${escapeAttr(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${item.fallback}'">
-            <div class="collage-overlay">
-              <div class="collage-title truncate">${item.title}</div>
-              <div class="collage-sub truncate">${item.subtitle}</div>
-            </div>
-          </a>`,
-      )
-      .join("");
+    const frag = document.createDocumentFragment();
+    items.forEach((item, idx) => {
+      const tile = document.createElement("a");
+      tile.href = item.url;
+      tile.target = "_blank";
+      tile.rel = "noopener noreferrer";
+      tile.className = "collage-tile";
+      tile.title = `${item.title} (${item.subtitle})`;
+
+      const rank = document.createElement("span");
+      rank.className = "collage-rank";
+      rank.textContent = idx === 0 ? "#01" : `#${item.rank}`;
+
+      const img = document.createElement("img");
+      img.src = item.imgUrl;
+      img.alt = item.title;
+      img.loading = "lazy";
+      attachImgFallback(img, item.fallback);
+
+      const overlay = document.createElement("div");
+      overlay.className = "collage-overlay";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "collage-title truncate";
+      titleEl.textContent = item.title;
+
+      const subEl = document.createElement("div");
+      subEl.className = "collage-sub truncate";
+      subEl.textContent = item.subtitle;
+
+      overlay.append(titleEl, subEl);
+      tile.append(rank, img, overlay);
+      frag.appendChild(tile);
+    });
+
+    grid.replaceChildren(frag);
   } catch {
-    grid.innerHTML = `<div class="py-8 text-center text-red-500 col-span-full text-[0.88rem]">Failed to load ListenBrainz collage.</div>`;
+    if (runId === activeRunId && isAudioPage()) {
+      grid.replaceChildren(makeMessageNode("Failed to load ListenBrainz collage.", true));
+    }
   }
 }
 
 async function exportCollagePNG() {
   if (!currentCollageItems.length) return;
   const btn = $id<HTMLButtonElement>("downloadCollageBtn");
-  const origHtml = btn?.innerHTML || "";
+  const origText = btn?.textContent || "save png";
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Rendering';
+    btn.textContent = "rendering...";
   }
 
-  const isMobile = window.innerWidth <= 768;
-  const cols = isMobile ? 3 : 4;
-  const rows = isMobile ? 4 : 3;
-  const width = isMobile ? 900 : 1000;
-  const unit = width / cols;
-  const height = unit * rows;
+  try {
+    const isMobile = window.innerWidth <= 768;
+    const cols = isMobile ? 3 : 4;
+    const rows = isMobile ? 4 : 3;
+    const width = isMobile ? 900 : 1000;
+    const unit = width / cols;
+    const height = unit * rows;
 
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d")!;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d")!;
 
-  ctx.fillStyle = "#181413";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#181413";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  const layout = isMobile
-    ? [
-        [0, 0, 2],
-        [2, 0, 1],
-        [2, 1, 1],
-        [0, 2, 1],
-        [1, 2, 1],
-        [2, 2, 1],
-        [0, 3, 1],
-        [1, 3, 1],
-        [2, 3, 1],
-      ]
-    : [
-        [0, 0, 2],
-        [2, 0, 1],
-        [3, 0, 1],
-        [2, 1, 1],
-        [3, 1, 1],
-        [0, 2, 1],
-        [1, 2, 1],
-        [2, 2, 1],
-        [3, 2, 1],
-      ];
+    const layout = isMobile
+      ? [
+          [0, 0, 2],
+          [2, 0, 1],
+          [2, 1, 1],
+          [0, 2, 1],
+          [1, 2, 1],
+          [2, 2, 1],
+          [0, 3, 1],
+          [1, 3, 1],
+          [2, 3, 1],
+        ]
+      : [
+          [0, 0, 2],
+          [2, 0, 1],
+          [3, 0, 1],
+          [2, 1, 1],
+          [3, 1, 1],
+          [0, 2, 1],
+          [1, 2, 1],
+          [2, 2, 1],
+          [3, 2, 1],
+        ];
 
-  const loadImg = (src: string, fallback: string): Promise<HTMLImageElement> =>
-    new Promise((resolve) => {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => resolve(img);
-      img.onerror = () => {
-        const fb = new Image();
-        fb.onload = () => resolve(fb);
-        fb.src = fallback;
-      };
-      img.src = src;
-    });
+    const loadImg = (src: string, fallback: string): Promise<HTMLImageElement> =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          const fb = new Image();
+          fb.onload = () => resolve(fb);
+          fb.src = fallback;
+        };
+        img.src = src;
+      });
 
-  for (let i = 0; i < Math.min(currentCollageItems.length, 9); i++) {
-    const item = currentCollageItems[i];
-    const [col, row, span] = layout[i];
-    const x = col * unit;
-    const y = row * unit;
-    const boxSize = unit * span;
+    for (let i = 0; i < Math.min(currentCollageItems.length, 9); i++) {
+      const item = currentCollageItems[i];
+      const [col, row, span] = layout[i];
+      const x = col * unit;
+      const y = row * unit;
+      const boxSize = unit * span;
 
-    const img = await loadImg(item.imgUrl, item.fallback);
-    ctx.drawImage(img, x, y, boxSize, boxSize);
+      const img = await loadImg(item.imgUrl, item.fallback);
+      ctx.drawImage(img, x, y, boxSize, boxSize);
 
-    const grad = ctx.createLinearGradient(0, y + boxSize * 0.55, 0, y + boxSize);
-    grad.addColorStop(0, "rgba(24, 20, 19, 0)");
-    grad.addColorStop(1, "rgba(24, 20, 19, 0.92)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(x, y, boxSize, boxSize);
+      const grad = ctx.createLinearGradient(0, y + boxSize * 0.55, 0, y + boxSize);
+      grad.addColorStop(0, "rgba(24, 20, 19, 0)");
+      grad.addColorStop(1, "rgba(24, 20, 19, 0.92)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, boxSize, boxSize);
 
-    const isHero = span === 2;
-    const pad = isHero ? 22 : 14;
-    const titleFontSize = isHero ? 26 : 16;
-    const subFontSize = isHero ? 16 : 12;
+      const isHero = span === 2;
+      const pad = isHero ? 22 : 14;
+      const titleFontSize = isHero ? 26 : 16;
+      const subFontSize = isHero ? 16 : 12;
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = `bold ${titleFontSize}px sans-serif`;
-    ctx.fillText(item.title.slice(0, isHero ? 30 : 21), x + pad, y + boxSize - (isHero ? 44 : 30));
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `bold ${titleFontSize}px sans-serif`;
+      ctx.fillText(
+        item.title.slice(0, isHero ? 30 : 21),
+        x + pad,
+        y + boxSize - (isHero ? 44 : 30),
+      );
 
-    ctx.fillStyle = "#d47633";
-    ctx.font = `bold ${subFontSize}px monospace`;
-    const label = isHero ? `#01 · ${item.subtitle}` : `#${item.rank} · ${item.subtitle}`;
-    ctx.fillText(label.slice(0, isHero ? 36 : 25), x + pad, y + boxSize - (isHero ? 18 : 12));
-  }
+      ctx.fillStyle = "#d47633";
+      ctx.font = `bold ${subFontSize}px monospace`;
+      const label = isHero ? `#01 · ${item.subtitle}` : `#${item.rank} · ${item.subtitle}`;
+      ctx.fillText(label.slice(0, isHero ? 36 : 25), x + pad, y + boxSize - (isHero ? 18 : 12));
+    }
 
-  const link = document.createElement("a");
-  link.download = `yog-listenbrainz-${collageType}-${collagePeriod}${isMobile ? "-3x4" : ""}.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-
-  if (btn) {
-    btn.disabled = false;
-    btn.innerHTML = origHtml;
+    const link = document.createElement("a");
+    link.download = `yog-listenbrainz-${collageType}-${collagePeriod}${isMobile ? "-3x4" : ""}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
   }
 }
 
 // --- CURRENT OBSESSION (7-DAY PEAK TRACK) ---
-async function loadObsession() {
+async function loadObsession(runId = activeRunId) {
   const card = $id("obsession-card");
   try {
     const recs = await fetchLbStatsWithFallback("recordings", "week", 1);
+    if (runId !== activeRunId || !isAudioPage()) return;
     const topTrack = recs[0];
     if (!topTrack) {
       if (card) card.style.display = "none";
@@ -849,16 +1033,21 @@ async function loadObsession() {
 
     if ($id("obsession-track")) $id("obsession-track")!.textContent = trackName;
     if ($id("obsession-artist")) $id("obsession-artist")!.textContent = artistName;
-    if ($id("obsession-plays")) $id("obsession-plays")!.textContent = `${topTrack.listen_count}x`;
-    if ($id("obsession-sublabel")) $id("obsession-sublabel")!.textContent = "THIS WEEK";
-    if ($id("obsession-meta")) $id("obsession-meta")!.textContent = "7-DAY PEAK ROTATION";
+    if ($id("obsession-plays")) $id("obsession-plays")!.textContent = `${topTrack.listen_count}×`;
+    if ($id("obsession-sublabel")) $id("obsession-sublabel")!.textContent = "this week";
+    if ($id("obsession-meta")) $id("obsession-meta")!.textContent = "7-day peak";
     const linkEl = $id<HTMLAnchorElement>("obsession-link");
     if (linkEl) linkEl.href = `https://listenbrainz.org/user/${LB_USER}/`;
 
     const artEl = $id<HTMLImageElement>("obsession-art");
-    if (artEl) artEl.src = getFallbackAvatar(artistName);
+    const fallback = getFallbackAvatar(artistName);
+    if (artEl) {
+      attachImgFallback(artEl, fallback);
+      artEl.src = fallback;
+    }
 
     const media = await getTrackMedia(trackName, artistName);
+    if (runId !== activeRunId || !isAudioPage()) return;
     if (artEl) artEl.src = media.cover;
 
     const obsPreviewBtn = $id<HTMLButtonElement>("obsession-preview-btn");
@@ -877,7 +1066,7 @@ async function loadObsession() {
 }
 
 // --- SCROBBLE FREQUENCY GRAPH ---
-async function loadFrequencyGraph() {
+async function loadFrequencyGraph(runId = activeRunId) {
   try {
     const nowSec = Math.floor(Date.now() / 1000);
     const sevenDaysAgo = nowSec - 7 * 24 * 60 * 60;
@@ -885,6 +1074,7 @@ async function loadFrequencyGraph() {
       min_ts: String(sevenDaysAgo),
       count: "100",
     });
+    if (runId !== activeRunId || !isAudioPage()) return;
 
     const listens = res?.payload?.listens || [];
 
@@ -932,9 +1122,12 @@ async function loadFrequencyGraph() {
   }
 }
 
-function renderFrequencyChart() {
+async function renderFrequencyChart() {
+  const ready = await ensureChartJs();
   const canvasEl = $id<HTMLCanvasElement>("frequencyChart");
-  if (!canvasEl || !freqDailyData || !freqHourlyData || typeof Chart === "undefined") return;
+  if (!ready || !canvasEl || !freqDailyData || !freqHourlyData || typeof Chart === "undefined") {
+    return;
+  }
 
   const isDaily = freqMode === "daily";
   const activeData = isDaily ? freqDailyData : freqHourlyData;
@@ -950,20 +1143,16 @@ function renderFrequencyChart() {
 
   if ($id("freq-peak-label")) {
     $id("freq-peak-label")!.textContent =
-      maxVal > 0 ? `${activeData.labels[peakIdx]} (${maxVal}x)` : "—";
+      maxVal > 0 ? `${activeData.labels[peakIdx]} (${maxVal}×)` : "—";
   }
 
-  const mutedColor =
-    getComputedStyle(document.documentElement).getPropertyValue("--brown-muted").trim() ||
-    "#87685d";
-  const gridColor = "rgba(135, 104, 93, 0.14)";
-
+  const colors = getThemeChartColors();
   if (frequencyChart) frequencyChart.destroy();
 
   const ctx = canvasEl.getContext("2d")!;
-  const gradient = ctx.createLinearGradient(0, 0, 0, 240);
-  gradient.addColorStop(0, "rgba(212, 118, 51, 0.45)");
-  gradient.addColorStop(1, "rgba(212, 118, 51, 0.02)");
+  const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+  gradient.addColorStop(0, "rgba(212, 118, 51, 0.3)");
+  gradient.addColorStop(1, "rgba(212, 118, 51, 0.0)");
 
   frequencyChart = new Chart(ctx, {
     type: isDaily ? "bar" : "line",
@@ -975,17 +1164,17 @@ function renderFrequencyChart() {
           data: activeData.values,
           backgroundColor: isDaily
             ? activeData.values.map((_, i) =>
-                i === peakIdx ? "#d47633" : "rgba(135, 104, 93, 0.55)",
+                i === peakIdx ? "#d47633" : "rgba(135, 104, 93, 0.38)",
               )
             : gradient,
           borderColor: "#d47633",
-          borderWidth: isDaily ? 0 : 2.5,
-          borderRadius: isDaily ? 8 : 0,
-          maxBarThickness: 44,
+          borderWidth: isDaily ? 0 : 2,
+          borderRadius: isDaily ? 4 : 0,
+          maxBarThickness: 36,
           fill: !isDaily,
           tension: 0.35,
-          pointRadius: isDaily ? 0 : 3,
-          pointHoverRadius: 5,
+          pointRadius: isDaily ? 0 : 2.5,
+          pointHoverRadius: 4,
           pointBackgroundColor: "#d47633",
         },
       ],
@@ -999,7 +1188,7 @@ function renderFrequencyChart() {
           backgroundColor: "#181413",
           titleFont: { family: "JetBrains Mono", size: 11 },
           bodyFont: { family: "JetBrains Mono", size: 12 },
-          padding: 10,
+          padding: 9,
           displayColors: false,
           callbacks: {
             label: (ctx: any) => `${ctx.parsed.y} listens`,
@@ -1010,8 +1199,8 @@ function renderFrequencyChart() {
         x: {
           grid: { display: false },
           ticks: {
-            color: mutedColor,
-            font: { family: "JetBrains Mono", size: 11 },
+            color: colors.muted,
+            font: { family: "JetBrains Mono", size: 10 },
             maxRotation: 0,
             autoSkip: !isDaily,
             maxTicksLimit: isDaily ? 7 : 8,
@@ -1020,11 +1209,11 @@ function renderFrequencyChart() {
         y: {
           beginAtZero: true,
           border: { display: false },
-          grid: { color: gridColor },
+          grid: { color: colors.grid },
           ticks: {
             precision: 0,
-            color: mutedColor,
-            font: { family: "JetBrains Mono", size: 11 },
+            color: colors.muted,
+            font: { family: "JetBrains Mono", size: 10 },
           },
         },
       },
@@ -1033,13 +1222,16 @@ function renderFrequencyChart() {
 }
 
 // --- MAIN DASHBOARD ---
-async function updateDashboard() {
+async function updateDashboard(runId = activeRunId, fullRefresh = true) {
+  if (!isAudioPage() || runId !== activeRunId) return;
+
   // 1. Playing Now + Recent Listens
   Promise.all([
     fetchListenBrainz(`/user/${LB_USER}/playing-now`).catch(() => null),
     fetchListenBrainz(`/user/${LB_USER}/listens`, { count: "50" }),
   ])
     .then(async ([playingNowRes, listensRes]) => {
+      if (runId !== activeRunId || !isAudioPage()) return;
       allTracks = listensRes?.payload?.listens || [];
       const activeListen = playingNowRes?.payload?.listens?.[0];
       const current = activeListen || allTracks[0];
@@ -1055,26 +1247,43 @@ async function updateDashboard() {
       if ($id("album-name")) $id("album-name")!.textContent = releaseTitle;
 
       const statusEl = $id("status-text");
+      const statusDot = $id("status-dot");
       const vizEl = $id("viz");
+
       if (activeListen) {
-        if (statusEl) {
-          statusEl.textContent = "NOW PLAYING";
-          statusEl.style.backgroundColor = "var(--eye-amber)";
+        if (statusEl) statusEl.textContent = "now playing";
+        if (statusDot) {
+          statusDot.classList.add("bg-amber-eye");
+          statusDot.classList.remove("bg-brown-muted/60");
         }
-        if (vizEl) vizEl.style.display = "flex";
+        if (vizEl) {
+          vizEl.classList.remove("hidden");
+          vizEl.classList.add("flex");
+        }
       } else {
-        if (statusEl) {
-          statusEl.textContent = "LAST PLAYED";
-          statusEl.style.backgroundColor = "var(--accent-color)";
+        if (statusEl) statusEl.textContent = "last played";
+        if (statusDot) {
+          statusDot.classList.remove("bg-amber-eye");
+          statusDot.classList.add("bg-brown-muted/60");
         }
-        if (vizEl) vizEl.style.display = "none";
+        if (vizEl) {
+          vizEl.classList.add("hidden");
+          vizEl.classList.remove("flex");
+        }
       }
 
-      fetchArtistInfo(artistTitle);
+      fetchArtistInfo(artistTitle, runId);
       renderRecentPage(1);
 
-      const media = await getTrackMedia(trackTitle, artistTitle);
       const artEl = $id<HTMLImageElement>("album-art");
+      const fallback = getFallbackAvatar(artistTitle);
+      if (artEl && !artEl.getAttribute("src")) {
+        attachImgFallback(artEl, fallback);
+        artEl.src = fallback;
+      }
+
+      const media = await getTrackMedia(trackTitle, artistTitle);
+      if (runId !== activeRunId || !isAudioPage()) return;
       if (artEl) artEl.src = media.cover;
 
       const npPreviewBtn = $id<HTMLButtonElement>("np-preview-btn");
@@ -1095,61 +1304,96 @@ async function updateDashboard() {
     })
     .catch(() => {});
 
-  // 2. Top Artist 30D for Recommendation Engine
+  if (!fullRefresh) return;
+
+  // 2. Top Artist 30D for Similar Artists
   fetchLbStatsWithFallback("artists", "month", 1)
     .then((artists) => {
+      if (runId !== activeRunId || !isAudioPage()) return;
       if (artists.length > 0) {
         if ($id("fav-artist-name")) $id("fav-artist-name")!.textContent = artists[0].artist_name;
-        fetchSimilar(artists[0].artist_name);
+        fetchSimilar(artists[0].artist_name, runId);
       }
     })
     .catch(() => {});
 
-  loadCollage();
+  loadCollage(runId);
 
-  // 3. All-Time Top 10 Artists (dengan fallback otomatis ke year/month)
+  // 3. All-Time Top 10 Artists
   fetchLbStatsWithFallback("artists", "all_time", 10)
     .then(async (artists) => {
       const listEl = $id("all-time-top-list");
-      if (!artists.length || !listEl) return;
+      if (!artists.length || !listEl || runId !== activeRunId) return;
 
       const maxPlays = artists[0].listen_count || 1;
-      listEl.innerHTML = artists
-        .map((top: any, index: number) => {
-          const rank = String(index + 1).padStart(2, "0");
-          const plays = top.listen_count || 0;
-          const pct = Math.max(8, Math.round((plays / maxPlays) * 100));
-          const fallback = getFallbackAvatar(top.artist_name);
-          const url = buildListenBrainzSearchUrl(top.artist_name, "");
+      const frag = document.createDocumentFragment();
+      const thumbs: HTMLImageElement[] = [];
 
-          return `
-            <a href="${url}" target="_blank" rel="noopener" class="group flex items-center gap-3 pb-2.5 border-b border-border-warm last:border-b-0 last:pb-0 no-underline text-inherit transition-transform duration-200 hover:translate-x-0.5">
-              <div class="font-mono text-[0.82rem] font-bold w-6 shrink-0 ${
-                index === 0 ? "text-amber-eye" : "text-brown-muted"
-              }">${rank}</div>
-              <img src="${fallback}" class="top-artist-thumb w-10 h-10 rounded-full object-cover shrink-0 border-[1.5px] ${
-                index === 0 ? "border-amber-eye" : "border-border-warm"
-              } bg-[#2c2422]" alt="${escapeAttr(top.artist_name)}" loading="lazy" />
-              <div class="overflow-hidden flex-1">
-                <div class="flex justify-between items-baseline gap-2">
-                  <h6 class="font-bold mb-0 truncate text-[0.9rem] text-brown-dark">${top.artist_name}</h6>
-                  <span class="font-mono text-brown-muted text-[0.72rem] whitespace-nowrap">${plays.toLocaleString()}</span>
-                </div>
-                <div class="w-full h-1 bg-bg-warm rounded-full overflow-hidden mt-1.5">
-                  <div class="h-full rounded-full transition-all duration-500 ${
-                    index === 0 ? "bg-amber-eye" : "bg-accent"
-                  }" style="width: ${pct}%;"></div>
-                </div>
-              </div>
-            </a>`;
-        })
-        .join("");
+      artists.forEach((top: any, index: number) => {
+        const rank = String(index + 1).padStart(2, "0");
+        const plays = top.listen_count || 0;
+        const pct = Math.max(6, Math.round((plays / maxPlays) * 100));
+        const fallback = getFallbackAvatar(top.artist_name);
 
-      const thumbs = listEl.querySelectorAll<HTMLImageElement>(".top-artist-thumb");
+        const row = document.createElement("a");
+        row.href = buildListenBrainzSearchUrl(top.artist_name, "");
+        row.target = "_blank";
+        row.rel = "noopener noreferrer";
+        row.className =
+          "group flex items-center gap-3.5 py-3 first:pt-0 last:pb-0 no-underline text-inherit";
+
+        const rankEl = document.createElement("span");
+        rankEl.className = `font-mono text-[0.74rem] w-5 shrink-0 ${
+          index === 0 ? "text-amber-eye font-medium" : "text-brown-muted"
+        }`;
+        rankEl.textContent = rank;
+
+        const img = document.createElement("img");
+        img.src = fallback;
+        img.alt = top.artist_name;
+        img.loading = "lazy";
+        img.className = "w-9 h-9 rounded-full object-cover shrink-0 bg-bg-warm";
+        attachImgFallback(img, fallback);
+        thumbs.push(img);
+
+        const body = document.createElement("div");
+        body.className = "min-w-0 flex-1";
+
+        const head = document.createElement("div");
+        head.className = "flex items-baseline justify-between gap-2";
+
+        const nameEl = document.createElement("span");
+        nameEl.className =
+          "font-medium text-[0.88rem] text-brown-dark group-hover:text-accent transition-colors truncate";
+        nameEl.textContent = top.artist_name;
+
+        const playsEl = document.createElement("span");
+        playsEl.className = "font-mono text-[0.72rem] text-brown-muted shrink-0";
+        playsEl.textContent = plays.toLocaleString();
+
+        head.append(nameEl, playsEl);
+
+        const barTrack = document.createElement("div");
+        barTrack.className = "w-full h-[2px] bg-border-warm/70 rounded-full overflow-hidden mt-2";
+        const barFill = document.createElement("div");
+        barFill.className = `h-full rounded-full ${
+          index === 0 ? "bg-amber-eye" : "bg-brown-muted/55"
+        }`;
+        barFill.style.width = `${pct}%`;
+        barTrack.appendChild(barFill);
+
+        body.append(head, barTrack);
+        row.append(rankEl, img, body);
+        frag.appendChild(row);
+      });
+
+      listEl.replaceChildren(frag);
+
       for (let i = 0; i < artists.length; i++) {
+        if (runId !== activeRunId || !isAudioPage()) return;
         const realImg = await getArtistImage(artists[i].artist_name);
         if (thumbs[i]) thumbs[i].src = realImg;
-        await sleep(90);
+        await sleep(80);
       }
     })
     .catch(() => {});
@@ -1160,6 +1404,7 @@ async function updateDashboard() {
       const tagCounts: Record<string, number> = {};
 
       for (const art of artists) {
+        if (runId !== activeRunId || !isAudioPage()) return;
         try {
           const mbRes = await fetch(
             `${MB_BASE}/artist/?query=artist:${encodeURIComponent(art.artist_name)}&limit=1&fmt=json`,
@@ -1178,6 +1423,8 @@ async function updateDashboard() {
         } catch {}
       }
 
+      if (runId !== activeRunId || !isAudioPage()) return;
+
       const sortedTags = Object.entries(tagCounts)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 5);
@@ -1192,29 +1439,60 @@ async function updateDashboard() {
     .catch(() => {});
 }
 
-// Event Bindings
+function cleanupAudioStation() {
+  activeRunId += 1;
+  if (dashboardTimer) {
+    clearInterval(dashboardTimer);
+    dashboardTimer = null;
+  }
+  if (genreChart) {
+    genreChart.destroy();
+    genreChart = null;
+  }
+  if (frequencyChart) {
+    frequencyChart.destroy();
+    frequencyChart = null;
+  }
+  themeObserver?.disconnect();
+  themeObserver = null;
+  stopPreviewPlayer(true);
+}
+
+// --- INIT & EVENT BINDINGS ---
 export function initAudioStation() {
-  document.addEventListener("click", (e) => {
-    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-preview-url]");
-    if (!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
+  if (!isAudioPage()) return;
 
-    toggleTrackPreview(
-      btn.dataset.previewUrl || "",
-      btn.dataset.previewTitle || "Unknown Track",
-      btn.dataset.previewArtist || "Unknown Artist",
-      btn.dataset.previewCover || "",
-    );
-  });
+  cleanupAudioStation();
+  const runId = activeRunId;
 
+  // Global preview click handler (bound once)
+  if (!(window as any).__yogAudioGlobalBound) {
+    (window as any).__yogAudioGlobalBound = true;
+
+    document.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+        "[data-preview-url]",
+      );
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      toggleTrackPreview(
+        btn.dataset.previewUrl || "",
+        btn.dataset.previewTitle || "Unknown Track",
+        btn.dataset.previewArtist || "Unknown Artist",
+        btn.dataset.previewCover || "",
+      );
+    });
+
+    document.addEventListener("astro:before-swap", cleanupAudioStation);
+  }
+
+  // Mini player controls
   $id("miniPlayerToggleBtn")?.addEventListener("click", () => {
     if (!previewAudio) return;
-    if (previewAudio.paused) {
-      previewAudio.play().catch(() => {});
-    } else {
-      previewAudio.pause();
-    }
+    if (previewAudio.paused) previewAudio.play().catch(() => {});
+    else previewAudio.pause();
   });
 
   $id("miniPlayerCloseBtn")?.addEventListener("click", () => {
@@ -1228,6 +1506,7 @@ export function initAudioStation() {
     previewAudio.currentTime = ratio * previewAudio.duration;
   });
 
+  // Pagination
   $id("prev-page")?.addEventListener("click", () => {
     if (currentPage > 1) renderRecentPage(currentPage - 1);
   });
@@ -1238,60 +1517,70 @@ export function initAudioStation() {
     }
   });
 
-  document.querySelectorAll<HTMLButtonElement>(".fav-tab-btn").forEach((btn) => {
+  // Favorite tabs
+  const favTabs = document.querySelectorAll<HTMLButtonElement>(".fav-tab-btn");
+  favTabs.forEach((btn) => {
     btn.addEventListener("click", () => {
-      document
-        .querySelectorAll(".fav-tab-btn")
-        .forEach((b) => b.classList.remove("active", "bg-accent", "text-white", "border-accent"));
-      btn.classList.add("active", "bg-accent", "text-white", "border-accent");
+      setActiveTab(favTabs, btn);
       const mode = (btn.dataset.mode as "loved" | "top7d") || "loved";
-      loadFavoriteTracks(mode);
+      loadFavoriteTracks(mode, activeRunId);
     });
   });
 
-  document.querySelectorAll<HTMLButtonElement>("[data-collage-type]").forEach((btn) => {
+  // Collage type & period tabs
+  const collageTypeTabs = document.querySelectorAll<HTMLButtonElement>("[data-collage-type]");
+  collageTypeTabs.forEach((btn) => {
     btn.addEventListener("click", () => {
-      document
-        .querySelectorAll("[data-collage-type]")
-        .forEach((b) => b.classList.remove("active", "bg-accent", "text-white"));
-      btn.classList.add("active", "bg-accent", "text-white");
+      setActiveTab(collageTypeTabs, btn);
       collageType = (btn.dataset.collageType as "albums" | "artists") || "albums";
-      loadCollage();
+      loadCollage(activeRunId);
     });
   });
 
-  document.querySelectorAll<HTMLButtonElement>("[data-collage-period]").forEach((btn) => {
+  const collagePeriodTabs = document.querySelectorAll<HTMLButtonElement>("[data-collage-period]");
+  collagePeriodTabs.forEach((btn) => {
     btn.addEventListener("click", () => {
-      document
-        .querySelectorAll("[data-collage-period]")
-        .forEach((b) => b.classList.remove("active", "bg-accent", "text-white"));
-      btn.classList.add("active", "bg-accent", "text-white");
+      setActiveTab(collagePeriodTabs, btn);
       collagePeriod = btn.dataset.collagePeriod || "1month";
-      loadCollage();
+      loadCollage(activeRunId);
     });
   });
 
   $id("downloadCollageBtn")?.addEventListener("click", exportCollagePNG);
 
-  document.querySelectorAll<HTMLButtonElement>("[data-freq-mode]").forEach((btn) => {
+  // Frequency mode tabs
+  const freqTabs = document.querySelectorAll<HTMLButtonElement>("[data-freq-mode]");
+  freqTabs.forEach((btn) => {
     btn.addEventListener("click", () => {
-      document
-        .querySelectorAll("[data-freq-mode]")
-        .forEach((b) => b.classList.remove("active", "bg-accent", "text-white"));
-      btn.classList.add("active", "bg-accent", "text-white");
+      setActiveTab(freqTabs, btn);
       freqMode = (btn.dataset.freqMode as "daily" | "hourly") || "daily";
       renderFrequencyChart();
     });
   });
 
-  (async function boot() {
-    loadUserProfile();
-    await updateDashboard();
-    loadObsession();
-    loadFrequencyGraph();
-    await sleep(600);
-    await loadFavoriteTracks("loved");
+  // Keep charts synced with theme toggle
+  themeObserver = new MutationObserver(() => {
+    if (!isAudioPage()) return;
+    if (freqDailyData && freqHourlyData) renderFrequencyChart();
+    if (lastGenreData) renderGenreChart(lastGenreData.labels, lastGenreData.values);
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+
+  // Boot
+  (async () => {
+    loadUserProfile(runId);
+    await updateDashboard(runId, true);
+    loadObsession(runId);
+    loadFrequencyGraph(runId);
+    await sleep(500);
+    if (runId === activeRunId && isAudioPage()) {
+      await loadFavoriteTracks("loved", runId);
+    }
   })();
 
-  setInterval(updateDashboard, 50000);
+  // Poll only live playback + recent plays every 50s (hemat API call)
+  dashboardTimer = setInterval(() => updateDashboard(runId, false), 50000);
 }

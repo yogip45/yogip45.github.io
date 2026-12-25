@@ -1,271 +1,190 @@
 ---
-const heroActions = [
-  {
-    label: "Resume",
-    href: "/assets/download/cv-yog.pdf",
-    icon: "fa-solid fa-download",
-    variant: "primary",
-    external: true,
-  },
-  {
-    label: "Audio Station",
-    href: "/audio-showcase",
-    icon: "fa-solid fa-headphones",
-    variant: "accent",
-    external: false,
-  },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/narindra-yogi/",
-    icon: "fa-brands fa-linkedin",
-    variant: "outline",
-    external: true,
-  },
-  {
-    label: "GitHub",
-    href: "https://github.com/yogip45",
-    icon: "fa-brands fa-github",
-    variant: "outline",
-    external: true,
-  },
+const secondaryLinks = [
+  { label: "Audio Station", href: "/audio-showcase", external: false },
+  { label: "GitHub", href: "https://github.com/yogip45", external: true },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/narindra-yogi/", external: true },
 ] as const;
-
-const baseBtnClass =
-  "inline-flex items-center px-5 py-2.5 rounded-lg text-sm font-semibold border-[1.5px] transition-all duration-300 hover:-translate-y-0.5";
-
-const variantClasses = {
-  primary:
-    "bg-brown-dark text-white border-brown-dark dark:bg-accent dark:text-[#181413] dark:border-accent hover:bg-accent hover:border-accent dark:hover:bg-accent-hover shadow-sm",
-  accent:
-    "bg-accent text-white border-accent hover:bg-accent-hover hover:border-accent-hover shadow-sm",
-  outline:
-    "bg-transparent text-brown-dark border-[#d5cbc3] dark:border-[#423734] hover:bg-brown-dark hover:border-brown-dark hover:text-white dark:hover:bg-accent-soft dark:hover:border-accent dark:hover:text-brown-dark",
-};
 ---
 
 <section
   id="home"
-  class="min-h-screen flex items-center pt-24 pb-14 lg:py-20 relative overflow-hidden bg-bg-main"
-  style="background-image: radial-gradient(circle at 85% 20%, rgba(212, 118, 51, 0.07), transparent 45%);">
+  class="relative bg-bg-main pt-28 pb-16 sm:pt-32 sm:pb-20 lg:min-h-[86svh] flex items-center overflow-hidden">
+  <!-- Watermark JP tipis & tenang -->
   <span
-    class="font-jp font-black text-jp-text absolute select-none pointer-events-none leading-none z-0"
-    style="font-size: clamp(6.5rem, 18vw, 14rem); top: 4%; right: -3%;">
+    aria-hidden="true"
+    class="font-jp font-black text-jp-text opacity-45 absolute select-none pointer-events-none leading-none z-0"
+    style="font-size: clamp(4.2rem, 11vw, 8.5rem); top: 8%; right: -1%;">
     プレーダナ
   </span>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 w-full relative z-10">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-center">
+  <div class="max-w-4xl mx-auto px-5 sm:px-6 w-full relative z-10">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 items-center">
       <!-- Left Content -->
-      <div class="lg:col-span-7 reveal-up">
-        <!-- <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[1.6px] text-brown-mid bg-bg-warm border border-border-warm px-3.5 py-1.5 rounded-full mb-4">
-          <span class="w-[7px] h-[7px] rounded-full bg-amber-eye shadow-[0_0_0_3px_rgba(212,118,51,0.16)]"></span>
-          <span>WEB DEVELOPER & CYBER SECURITY ENTHUSIAST</span>
-        </div> -->
-
-        <h1 class="font-extrabold text-[clamp(2.6rem,6vw,4.1rem)] leading-[1.08] tracking-[-1.8px] text-brown-dark mb-4">
-          Narindra
-          <br />
-          <span class="text-accent">Yogi Pradana</span>
+      <div class="md:col-span-7">
+        <h1 class="font-bold text-[clamp(2rem,4.5vw,3rem)] leading-[1.12] tracking-[-0.03em] text-brown-dark mb-2.5">
+          Narindra <br />
+          Yogi Pradana
         </h1>
 
-        <div class="text-xl font-medium text-brown-mid tracking-wide mb-4 min-h-[1.75rem]">
-          I'm a{" "}
-          <span id="typed" class="text-accent font-bold ml-1">
-            Web Developer
-          </span>
-          <span aria-hidden="true" class="text-accent font-bold animate-pulse">
-            _
-          </span>
-        </div>
+        <p class="text-[0.98rem] sm:text-[1.05rem] font-medium text-brown-mid mb-4">
+          Web Developer & System Implementer
+        </p>
 
-        <p class="text-brown-muted text-[1rem] max-w-[600px] leading-[2] mb-6">
+        <p class="text-brown-muted text-[0.95rem] sm:text-[0.98rem] max-w-[490px] leading-[1.78] mb-6">
           Working on healthcare web applications, from developing new features and fixing issues to
           improving existing systems.
         </p>
 
-        <div class="flex flex-wrap gap-3 pt-1">
-          {heroActions.map((btn) => (
+        <!-- Primary + Quiet Text Actions -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mb-8">
+          <a
+            href="/assets/download/cv-yog.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center px-4 py-2 rounded-md text-[0.84rem] font-semibold bg-brown-dark text-bg-main border border-brown-dark hover:bg-accent hover:border-accent transition-colors duration-200 no-underline">
+            Resume
+          </a>
+
+          {secondaryLinks.map((link) => (
             <a
-              href={btn.href}
-              target={btn.external ? "_blank" : undefined}
-              rel={btn.external ? "noopener noreferrer" : undefined}
-              class:list={[baseBtnClass, variantClasses[btn.variant]]}>
-              <i class={`${btn.icon} mr-2`}></i>
-              {btn.label}
+              href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
+              class="text-[0.84rem] font-medium text-brown-mid hover:text-accent border-b border-border-warm hover:border-accent pb-0.5 transition-colors duration-200 no-underline">
+              {link.label}
             </a>
           ))}
         </div>
-      </div>
 
-      <!-- Right Interactive Photo Stack + Floating Speech Bubble (Mobile & Desktop) -->
-      <div class="lg:col-span-5 reveal-up mt-4 lg:mt-0" data-delay="150">
-        <div
-          id="heroTiltZone"
-          class="hero-img-wrapper group relative max-w-[270px] sm:max-w-[315px] lg:max-w-[370px] mx-auto"
-          style="perspective: 1000px;">
-          <!-- Floating Speech Bubble (Now Playing / Last Played) -->
-          <a
-            id="heroNpBubble"
-            href="/audio-showcase"
-            title="Open Audio Station"
-            class="hidden opacity-0 scale-95 -translate-y-1 absolute -top-9 -right-2 sm:-right-3 z-30 max-w-[225px] sm:max-w-[250px] items-center gap-2.5 py-2 px-3 rounded-2xl rounded-bl-sm bg-bg-card/95 backdrop-blur-md border border-border-warm shadow-xl hover:-translate-y-0.5 hover:border-amber-eye transition-all duration-300 no-underline group/np">
-            <img
-              id="heroNpCover"
-              src=""
-              alt="Track Cover"
-              class="w-9 h-9 rounded-lg object-cover shrink-0 bg-[#2c2422] border border-border-warm"
-            />
-            <div class="min-w-0 flex-1">
-              <div
-                id="heroNpStatusRow"
-                class="flex items-center gap-1.5 font-mono text-[0.58rem] font-bold tracking-wider text-amber-eye uppercase leading-none mb-1 whitespace-nowrap">
-                <span id="heroNpEq" class="inline-flex items-end gap-[2px] h-2 shrink-0">
-                  <span class="w-[2px] bg-amber-eye rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-2"></span>
-                  <span class="w-[2px] bg-amber-eye rounded-full animate-[pulse_1.1s_ease-in-out_infinite] h-1"></span>
-                  <span class="w-[2px] bg-amber-eye rounded-full animate-[pulse_0.9s_ease-in-out_infinite] h-1.5"></span>
-                </span>
-                <!-- <i
-                  id="heroNpHistoryIcon"
-                  class="hidden fa-solid fa-clock-rotate-left text-[0.58rem] shrink-0"></i> -->
-                <span id="heroNpStatusText" class="truncate">
-                  LISTENING TO
-                </span>
-              </div>
-              <p
-                id="heroNpTitle"
-                class="font-bold text-[0.76rem] text-brown-dark truncate mb-0 leading-tight group-hover/np:text-amber-eye transition-colors">
-                Track Title
-              </p>
-              <p
-                id="heroNpArtist"
-                class="font-mono text-[0.65rem] text-brown-muted truncate mb-0 leading-tight">
-                Artist Name
-              </p>
-            </div>
-            <!-- Ekor speech bubble menunjuk ke arah foto -->
+        <!-- Inline ListenBrainz Status (Now Playing / Last Played) -->
+        <a
+          id="heroNpBar"
+          href="/audio-showcase"
+          title="Open Audio Station"
+          class="flex items-center gap-3 max-w-[420px] px-3 py-2.5 rounded-lg bg-bg-warm/60 border border-border-warm hover:border-accent/60 transition-colors duration-200 no-underline group/np">
+          <div class="w-10 h-10 rounded-md overflow-hidden shrink-0 bg-bg-card border border-border-warm flex items-center justify-center">
+            <img id="heroNpCover" alt="Track cover" class="hidden w-full h-full object-cover" />
             <span
+              id="heroNpCoverFallback"
               aria-hidden="true"
-              class="absolute -bottom-[6px] left-4 w-3 h-3 bg-bg-card border-r border-b border-border-warm rotate-45 group-hover/np:border-amber-eye transition-colors"></span>
-          </a>
-
-          <!-- Decorative Frame -->
-          <div
-            id="heroImgFrame"
-            class="absolute inset-[12px_-12px_-12px_12px] sm:inset-[14px_-14px_-14px_14px] border-2 border-accent rounded-tl-[52px] rounded-br-[52px] lg:rounded-tl-[64px] lg:rounded-br-[64px] opacity-35 z-0 transition-transform duration-200 ease-out"></div>
-
-          <!-- Interactive Photo Container -->
-          <div
-            id="heroImgContainer"
-            class="hero-img-container relative z-10 overflow-visible rounded-tl-[52px] rounded-br-[52px] lg:rounded-tl-[64px] lg:rounded-br-[64px] cursor-pointer select-none transition-transform duration-200 ease-out active:scale-[0.98]">
-            <img
-              src="/assets/img/new-paap-original.jpg"
-              alt="Yog - Cybersecurity & Networking Enthusiast"
-              draggable="false"
-              class="hero-img-original w-full h-auto object-cover block rounded-tl-[52px] rounded-br-[52px] lg:rounded-tl-[64px] lg:rounded-br-[64px] shadow-xl select-none"
-            />
-            <img
-              src="/assets/img/new-pp.jpg"
-              alt="Narindra Yogi Pradana - Web Developer"
-              draggable="false"
-              class="hero-img-hover w-full h-auto object-cover block rounded-tl-[52px] rounded-br-[52px] lg:rounded-tl-[64px] lg:rounded-br-[64px] shadow-xl select-none"
-            />
-            <span
-              id="shuffleHint"
-              class="absolute bottom-3 right-3 sm:bottom-3.5 sm:right-3.5 z-10 text-[0.68rem] sm:text-[0.7rem] font-semibold tracking-wide text-white bg-[#2c2422]/75 backdrop-blur-md border border-white/20 px-2.5 sm:px-3 py-1 rounded-full pointer-events-none opacity-85 transition-all duration-300 group-hover:opacity-100 group-hover:bg-accent/90 group-hover:-translate-y-0.5">
-              <i class="fa-solid fa-layer-group mr-1"></i> Tap to shuffle
+              class="font-mono text-xs font-bold text-accent">
+              ♪
             </span>
           </div>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 font-mono text-[0.62rem] uppercase tracking-[0.08em] text-brown-muted leading-none mb-1 whitespace-nowrap">
+              <span
+                id="heroNpDot"
+                class="w-1.5 h-1.5 rounded-full bg-brown-muted/50 shrink-0"></span>
+              <span id="heroNpStatusText" class="truncate">
+                audio station
+              </span>
+            </div>
+            <p
+              id="heroNpTitle"
+              class="text-[0.83rem] font-semibold text-brown-dark truncate leading-tight mb-0 group-hover/np:text-accent transition-colors">
+              Listening log & gear
+            </p>
+            <p
+              id="heroNpArtist"
+              class="font-mono text-[0.68rem] text-brown-muted truncate leading-tight mb-0">
+              ListenBrainz
+            </p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Right Interactive Photo Stack (Datar, tanpa 3D tilt, shuffle & Squad 404 tetap aktif) -->
+      <div class="md:col-span-5">
+        <div class="hero-img-wrapper max-w-[230px] sm:max-w-[255px] md:max-w-[275px] mx-auto md:ml-auto md:mr-0">
+          <div class="relative">
+            <!-- Thin Offset Frame -->
+            <div
+              id="heroImgFrame"
+              class="absolute inset-[10px_-10px_-10px_10px] border border-accent/35 rounded-xl z-0 transition-colors duration-200"></div>
+
+            <!-- Photo Stack -->
+            <div
+              id="heroImgContainer"
+              class="hero-img-container relative z-10 overflow-visible rounded-xl cursor-pointer select-none active:scale-[0.99] transition-transform duration-150">
+              <img
+                src="/assets/img/new-paap-original.jpg"
+                alt="Yog - Cybersecurity & Networking Enthusiast"
+                draggable="false"
+                loading="eager"
+                class="hero-img-original w-full h-auto object-cover block rounded-xl border border-border-warm shadow-sm select-none"
+              />
+              <img
+                src="/assets/img/new-pp.jpg"
+                alt="Narindra Yogi Pradana - Web Developer"
+                draggable="false"
+                loading="eager"
+                class="hero-img-hover w-full h-auto object-cover block rounded-xl border border-border-warm shadow-sm select-none"
+              />
+            </div>
+          </div>
+
+          <p
+            id="shuffleHint"
+            class="font-mono text-[0.66rem] text-brown-muted/65 text-center md:text-right mt-5 mb-0 transition-opacity duration-300">
+            click photo to swap
+          </p>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Minimalist Scroll Hint (Desktop only agar mobile tetap rapat) -->
+  <!-- <button
+    type="button"
+    id="heroScrollHint"
+    aria-label="Scroll to next section"
+    class="hidden lg:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-2 text-brown-muted/65 hover:text-accent transition-all duration-300 cursor-pointer focus:outline-none">
+    <span class="font-mono text-[0.58rem] tracking-[0.24em] uppercase leading-none">scroll</span>
+    <span class="relative block w-px h-7 bg-border-warm overflow-hidden">
+      <span class="scroll-line-drop absolute left-0 top-0 w-full h-3 bg-accent"></span>
+    </span>
+  </button> -->
 </section>
 
+<style>
+  @keyframes heroScrollDrop {
+    0% {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(250%);
+      opacity: 0;
+    }
+  }
+
+  .scroll-line-drop {
+    animation: heroScrollDrop 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-line-drop {
+      animation: none;
+      transform: translateY(0);
+      height: 100%;
+      opacity: 0.55;
+    }
+  }
+</style>
+
 <script>
-  const tiltZone = document.getElementById("heroTiltZone");
-  const container = document.getElementById("heroImgContainer");
-  const frame = document.getElementById("heroImgFrame");
-  const shuffleHint = document.getElementById("shuffleHint");
-  let isShuffling = false;
-
-  // --- 1. NATIVE LIGHTWEIGHT TYPEWRITER (ZERO CDN) ---
-  const roles = [
-    "Web Developer",
-    "System Implementer",
-    "Certified Network Associate",
-    "Cybersecurity Enthusiast",
-    "Personal Audio Enthusiast",
-  ];
-
-  function initNativeTypewriter() {
-    const target = document.getElementById("typed");
-    if (!target) return;
-
-    if ((window as any).__yogTypedTimer) {
-      clearTimeout((window as any).__yogTypedTimer);
-    }
-
-    let roleIdx = 0;
-    let charIdx = roles[0].length;
-    let isDeleting = true;
-
-    function tick() {
-      if (!target) return;
-      const currentWord = roles[roleIdx];
-
-      if (isDeleting) {
-        charIdx--;
-        target.textContent = currentWord.slice(0, charIdx);
-        if (charIdx === 0) {
-          isDeleting = false;
-          roleIdx = (roleIdx + 1) % roles.length;
-          (window as any).__yogTypedTimer = setTimeout(tick, 320);
-          return;
-        }
-        (window as any).__yogTypedTimer = setTimeout(tick, 28);
-      } else {
-        charIdx++;
-        target.textContent = currentWord.slice(0, charIdx);
-        if (charIdx === currentWord.length) {
-          isDeleting = true;
-          (window as any).__yogTypedTimer = setTimeout(tick, 2200);
-          return;
-        }
-        (window as any).__yogTypedTimer = setTimeout(tick, 48);
-      }
-    }
-
-    (window as any).__yogTypedTimer = setTimeout(tick, 2000);
-  }
-
-  initNativeTypewriter();
-  document.addEventListener("astro:page-load", initNativeTypewriter);
-
-  // --- 2. SUBTLE 3D TILT PARALLAX ON HERO IMAGE ---
-  if (tiltZone && container && frame && window.matchMedia("(pointer: fine)").matches) {
-    tiltZone.addEventListener("mousemove", (e) => {
-      if (isShuffling) return;
-      const rect = tiltZone.getBoundingClientRect();
-      const relX = (e.clientX - rect.left) / rect.width - 0.5;
-      const relY = (e.clientY - rect.top) / rect.height - 0.5;
-
-      const rotY = relX * 7;
-      const rotX = -relY * 7;
-      container.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-      frame.style.transform = `translate(${(-relX * 10).toFixed(1)}px, ${(-relY * 10).toFixed(1)}px)`;
-    });
-
-    tiltZone.addEventListener("mouseleave", () => {
-      container.style.transform = "";
-      frame.style.transform = "";
-    });
-  }
-
-  // --- 3. SQUAD 404 EASTER EGG & SHUFFLE ---
-  let clickCount = 0;
-  let phase = 1;
-  let pauseTimer: ReturnType<typeof setTimeout> | null = null;
-  let resetTimer: ReturnType<typeof setTimeout> | null = null;
+  const LB_USER = import.meta.env.PUBLIC_LISTENBRAINZ_USER || "yogip45";
+  const coverCache = new Map<string, string>();
+  let lastTrackKey = "";
+  let musicFetchSeq = 0;
 
   const squad404Quotes = [
     {
@@ -281,103 +200,6 @@ const variantClasses = {
       sender: "— UMP45 // ENCRYPTED CHANNEL",
     },
   ];
-
-  function triggerSquad404EasterEgg() {
-    const pick = squad404Quotes[Math.floor(Math.random() * squad404Quotes.length)];
-    const quoteEl = document.getElementById("squad404Quote");
-    const senderEl = document.getElementById("squad404Sender");
-    if (quoteEl) quoteEl.textContent = pick.text;
-    if (senderEl) senderEl.textContent = pick.sender;
-    document.getElementById("squad404Modal")?.classList.add("is-shown");
-  }
-
-  function reset45Sequence() {
-    clickCount = 0;
-    phase = 1;
-    if (pauseTimer) clearTimeout(pauseTimer);
-    if (resetTimer) clearTimeout(resetTimer);
-    if (frame) {
-      frame.style.borderColor = "";
-      frame.style.opacity = "";
-      frame.style.boxShadow = "";
-    }
-  }
-
-  function register45Pattern() {
-    if (pauseTimer) clearTimeout(pauseTimer);
-    if (resetTimer) clearTimeout(resetTimer);
-    clickCount++;
-
-    if (phase === 1) {
-      if (clickCount === 4) {
-        pauseTimer = setTimeout(() => {
-          phase = 2;
-          clickCount = 0;
-          if (frame) {
-            frame.style.borderColor = "var(--eye-amber)";
-            frame.style.opacity = "0.95";
-            frame.style.boxShadow = "0 0 18px rgba(212, 118, 51, 0.35)";
-          }
-          resetTimer = setTimeout(reset45Sequence, 4500);
-        }, 900);
-      } else if (clickCount > 4) {
-        clickCount = 1;
-      }
-
-      if (clickCount < 4) {
-        resetTimer = setTimeout(reset45Sequence, 1200);
-      }
-    } else if (phase === 2) {
-      if (clickCount === 5) {
-        reset45Sequence();
-        triggerSquad404EasterEgg();
-        return;
-      }
-      resetTimer = setTimeout(reset45Sequence, 1200);
-    }
-  }
-
-  function triggerShuffle() {
-    if (!container || isShuffling) return;
-    isShuffling = true;
-    container.style.transform = "";
-    shuffleHint?.classList.add("opacity-0", "translate-y-1.5");
-
-    const isSwapped = container.classList.contains("is-swapped");
-    const origImg = container.querySelector(".hero-img-original");
-    const hoverImg = container.querySelector(".hero-img-hover");
-    const frontImg = isSwapped ? hoverImg : origImg;
-    const backImg = isSwapped ? origImg : hoverImg;
-
-    frontImg?.classList.remove("card-front", "card-back");
-    backImg?.classList.remove("card-front", "card-back");
-
-    frontImg?.classList.add("card-front");
-    backImg?.classList.add("card-back");
-    container.classList.add("shuffling");
-
-    setTimeout(() => {
-      isShuffling = false;
-    }, 120);
-
-    setTimeout(() => {
-      container.classList.toggle("is-swapped");
-      container.classList.remove("shuffling");
-      frontImg?.classList.remove("card-front");
-      backImg?.classList.remove("card-back");
-    }, 520);
-  }
-
-  container?.addEventListener("click", () => {
-    register45Pattern();
-    triggerShuffle();
-  });
-
-  // --- 4. LIVE NOW PLAYING / LAST PLAYED SPEECH BUBBLE ---
-  const LB_USER = import.meta.env.PUBLIC_LISTENBRAINZ_USER || "yogip45";
-  const coverCache = new Map<string, string>();
-  let lastTrackKey = "";
-  let isBubbleShown = false;
 
   function getFallbackCover(name: string): string {
     const initials =
@@ -434,67 +256,38 @@ const variantClasses = {
     return getFallbackCover(artist);
   }
 
-  function setHeroBubbleVisible(visible: boolean) {
-    const bubble = document.getElementById("heroNpBubble");
-    if (!bubble) {
-      isBubbleShown = false;
-      return;
-    }
-
-    const domVisible = !bubble.classList.contains("hidden");
-    if (isBubbleShown === visible && domVisible === visible) return;
-    isBubbleShown = visible;
-
-    if (visible) {
-      bubble.classList.remove("hidden");
-      bubble.classList.add("flex");
-      requestAnimationFrame(() => {
-        bubble.classList.remove("opacity-0", "scale-95", "-translate-y-1");
-        bubble.classList.add("opacity-100", "scale-100", "translate-y-0");
-      });
-    } else {
-      bubble.classList.add("opacity-0", "scale-95", "-translate-y-1");
-      bubble.classList.remove("opacity-100", "scale-100", "translate-y-0");
-      setTimeout(() => {
-        if (!isBubbleShown) {
-          bubble.classList.add("hidden");
-          bubble.classList.remove("flex");
-        }
-      }, 300);
-    }
+  function setCoverSource(src: string) {
+    const coverEl = document.getElementById("heroNpCover") as HTMLImageElement | null;
+    const fallbackEl = document.getElementById("heroNpCoverFallback");
+    if (!coverEl) return;
+    coverEl.src = src;
+    coverEl.classList.remove("hidden");
+    fallbackEl?.classList.add("hidden");
   }
 
-  function updateBubbleMode(isLive: boolean, listenedAt?: number | null) {
-    const statusRow = document.getElementById("heroNpStatusRow");
-    const eqEl = document.getElementById("heroNpEq");
-    const historyIcon = document.getElementById("heroNpHistoryIcon");
+  function updateStatusMode(isLive: boolean, listenedAt?: number | null) {
+    const dotEl = document.getElementById("heroNpDot");
     const statusText = document.getElementById("heroNpStatusText");
 
     if (isLive) {
-      statusRow?.classList.add("text-amber-eye");
-      statusRow?.classList.remove("text-brown-muted");
-      eqEl?.classList.remove("hidden");
-      eqEl?.classList.add("inline-flex");
-      historyIcon?.classList.add("hidden");
-      if (statusText) statusText.textContent = "LISTENING TO";
+      dotEl?.classList.add("bg-amber-eye", "animate-pulse");
+      dotEl?.classList.remove("bg-brown-muted/50");
+      if (statusText) statusText.textContent = "listening now";
     } else {
-      statusRow?.classList.remove("text-amber-eye");
-      statusRow?.classList.add("text-brown-muted");
-      eqEl?.classList.add("hidden");
-      eqEl?.classList.remove("inline-flex");
-      historyIcon?.classList.remove("hidden");
+      dotEl?.classList.remove("bg-amber-eye", "animate-pulse");
+      dotEl?.classList.add("bg-brown-muted/50");
       const rel = formatRelativeTime(listenedAt);
-      if (statusText) statusText.textContent = rel ? `LAST PLAYED · ${rel}` : "LAST PLAYED";
+      if (statusText) statusText.textContent = rel ? `last played · ${rel}` : "last played";
     }
   }
 
   async function checkHeroMusicStatus() {
-    if (document.hidden || !document.getElementById("heroNpBubble")) return;
+    if (document.hidden || !document.getElementById("heroNpBar")) return;
+    const seq = ++musicFetchSeq;
 
     let listen: any = null;
     let isLive = false;
 
-    // 1. Cek lagu yang sedang diputar sekarang
     try {
       const resNow = await fetch(`https://api.listenbrainz.org/1/user/${LB_USER}/playing-now`);
       if (resNow.ok) {
@@ -507,7 +300,6 @@ const variantClasses = {
       }
     } catch {}
 
-    // 2. Jika sedang tidak memutar lagu, ambil last played terbaru
     if (!listen) {
       try {
         const resLast = await fetch(
@@ -524,11 +316,7 @@ const variantClasses = {
       } catch {}
     }
 
-    if (!listen) {
-      lastTrackKey = "";
-      setHeroBubbleVisible(false);
-      return;
-    }
+    if (seq !== musicFetchSeq || !document.getElementById("heroNpBar") || !listen) return;
 
     const title = listen.track_metadata.track_name;
     const artist = listen.track_metadata.artist_name || "Unknown Artist";
@@ -540,32 +328,175 @@ const variantClasses = {
 
     if (titleEl) titleEl.textContent = title;
     if (artistEl) artistEl.textContent = artist;
-    updateBubbleMode(isLive, listen.listened_at);
+    updateStatusMode(isLive, listen.listened_at);
 
     const needsCover = trackKey !== lastTrackKey || !coverEl?.getAttribute("src");
     if (needsCover) {
       lastTrackKey = trackKey;
       const cached = coverCache.get(trackKey);
-      if (coverEl) coverEl.src = cached || getFallbackCover(artist);
+      setCoverSource(cached || getFallbackCover(artist));
       if (!cached) {
         const cover = await fetchTrackCover(title, artist);
-        if (coverEl && lastTrackKey === trackKey) {
-          coverEl.src = cover;
+        if (seq === musicFetchSeq && lastTrackKey === trackKey) {
+          setCoverSource(cover);
         }
       }
     }
-
-    setHeroBubbleVisible(true);
   }
 
-  function initHeroMusicBubble() {
-    if (!document.getElementById("heroNpBubble")) return;
-    isBubbleShown = false;
-    checkHeroMusicStatus();
+  function triggerSquad404EasterEgg() {
+    const pick = squad404Quotes[Math.floor(Math.random() * squad404Quotes.length)];
+    const quoteEl = document.getElementById("squad404Quote");
+    const senderEl = document.getElementById("squad404Sender");
+    if (quoteEl) quoteEl.textContent = pick.text;
+    if (senderEl) senderEl.textContent = pick.sender;
+    document.getElementById("squad404Modal")?.classList.add("is-shown");
+  }
 
+  function initHeroPhotoStack() {
+    const container = document.getElementById("heroImgContainer");
+    const frame = document.getElementById("heroImgFrame");
+    const shuffleHint = document.getElementById("shuffleHint");
+    if (!container || container.dataset.shuffleBound) return;
+    container.dataset.shuffleBound = "1";
+
+    let isShuffling = false;
+    let clickCount = 0;
+    let phase = 1;
+    let pauseTimer: ReturnType<typeof setTimeout> | null = null;
+    let resetTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const reset45Sequence = () => {
+      clickCount = 0;
+      phase = 1;
+      if (pauseTimer) clearTimeout(pauseTimer);
+      if (resetTimer) clearTimeout(resetTimer);
+      if (frame) {
+        frame.style.borderColor = "";
+        frame.style.boxShadow = "";
+      }
+    };
+
+    const register45Pattern = () => {
+      if (pauseTimer) clearTimeout(pauseTimer);
+      if (resetTimer) clearTimeout(resetTimer);
+      clickCount++;
+
+      if (phase === 1) {
+        if (clickCount === 4) {
+          pauseTimer = setTimeout(() => {
+            phase = 2;
+            clickCount = 0;
+            if (frame) {
+              frame.style.borderColor = "var(--eye-amber)";
+              frame.style.boxShadow = "0 0 14px rgba(212, 118, 51, 0.28)";
+            }
+            resetTimer = setTimeout(reset45Sequence, 4500);
+          }, 900);
+        } else if (clickCount > 4) {
+          clickCount = 1;
+        }
+        if (clickCount < 4) {
+          resetTimer = setTimeout(reset45Sequence, 1200);
+        }
+      } else if (phase === 2) {
+        if (clickCount === 5) {
+          reset45Sequence();
+          triggerSquad404EasterEgg();
+          return;
+        }
+        resetTimer = setTimeout(reset45Sequence, 1200);
+      }
+    };
+
+    const triggerShuffle = () => {
+      if (isShuffling) return;
+      isShuffling = true;
+      shuffleHint?.classList.add("opacity-35");
+
+      const isSwapped = container.classList.contains("is-swapped");
+      const origImg = container.querySelector(".hero-img-original");
+      const hoverImg = container.querySelector(".hero-img-hover");
+      const frontImg = isSwapped ? hoverImg : origImg;
+      const backImg = isSwapped ? origImg : hoverImg;
+
+      frontImg?.classList.remove("card-front", "card-back");
+      backImg?.classList.remove("card-front", "card-back");
+      frontImg?.classList.add("card-front");
+      backImg?.classList.add("card-back");
+      container.classList.add("shuffling");
+
+      setTimeout(() => {
+        isShuffling = false;
+      }, 120);
+
+      setTimeout(() => {
+        container.classList.toggle("is-swapped");
+        container.classList.remove("shuffling");
+        frontImg?.classList.remove("card-front");
+        backImg?.classList.remove("card-back");
+      }, 480);
+    };
+
+    container.addEventListener("click", () => {
+      register45Pattern();
+      triggerShuffle();
+    });
+  }
+
+  function initHeroScrollHint() {
+    const hint = document.getElementById("heroScrollHint");
+    const home = document.getElementById("home");
+    if (!hint) return;
+
+    const syncVisibility = () => {
+      const scrolled = window.scrollY > 40;
+      hint.classList.toggle("opacity-0", scrolled);
+      hint.classList.toggle("pointer-events-none", scrolled);
+      hint.classList.toggle("translate-y-2", scrolled);
+    };
+
+    if (!hint.dataset.scrollBound) {
+      hint.dataset.scrollBound = "1";
+      hint.addEventListener("click", () => {
+        const nextSection = home?.nextElementSibling as HTMLElement | null;
+        if (nextSection) {
+          nextSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.scrollBy({ top: window.innerHeight * 0.85, behavior: "smooth" });
+        }
+      });
+    }
+
+    if ((window as any).__yogScrollHintHandler) {
+      window.removeEventListener("scroll", (window as any).__yogScrollHintHandler);
+    }
+    (window as any).__yogScrollHintHandler = syncVisibility;
+    window.addEventListener("scroll", syncVisibility, { passive: true });
+    syncVisibility();
+  }
+
+  function cleanupHeroTimers() {
     if ((window as any).__yogNpTimer) {
       clearInterval((window as any).__yogNpTimer);
+      (window as any).__yogNpTimer = null;
     }
+  }
+
+  function initHero() {
+    if (!document.getElementById("home")) {
+      cleanupHeroTimers();
+      return;
+    }
+
+    initHeroPhotoStack();
+    initHeroScrollHint();
+
+    // Reset cache reference agar cover langsung sinkron setelah balik dari halaman lain
+    lastTrackKey = "";
+    checkHeroMusicStatus();
+
+    cleanupHeroTimers();
     (window as any).__yogNpTimer = setInterval(checkHeroMusicStatus, 30000);
 
     if (!(window as any).__yogNpVisBound) {
@@ -573,9 +504,10 @@ const variantClasses = {
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) checkHeroMusicStatus();
       });
+      document.addEventListener("astro:before-swap", cleanupHeroTimers);
     }
   }
 
-  initHeroMusicBubble();
-  document.addEventListener("astro:page-load", initHeroMusicBubble);
+  initHero();
+  document.addEventListener("astro:page-load", initHero);
 </script>

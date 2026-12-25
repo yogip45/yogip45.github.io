@@ -3,93 +3,99 @@
   role="dialog"
   aria-modal="true"
   aria-labelledby="cmdPaletteLabel"
-  class="fixed inset-0 z-[1080] hidden items-start justify-center bg-[#120e0d]/70 px-4 pt-[10vh] sm:pt-[12vh] backdrop-blur-sm transition-opacity duration-200">
+  class="fixed inset-0 z-[1080] hidden items-start justify-center bg-[#120e0d]/60 px-4 pt-[11vh] sm:pt-[14vh] backdrop-blur-[2px]">
   <div
     id="cmdPaletteDialog"
-    class="bg-bg-card text-brown-dark border-border-warm relative w-full max-w-[540px] overflow-hidden rounded-xl border shadow-2xl">
-    <!-- Tactical Corner Accents -->
-    <span class="border-amber-eye pointer-events-none absolute top-0 left-0 h-2.5 w-2.5 border-t-2 border-l-2"></span>
-    <span class="border-amber-eye pointer-events-none absolute top-0 right-0 h-2.5 w-2.5 border-t-2 border-r-2"></span>
-
+    class="bg-bg-card text-brown-dark border-border-warm w-full max-w-[500px] overflow-hidden rounded-lg border shadow-xl">
     <!-- Search Header -->
-    <div class="border-border-warm bg-bg-warm/60 flex items-center gap-3 border-b px-4 py-3.5">
+    <div class="border-border-warm flex items-center gap-3 border-b px-4 py-3">
       <span
         id="cmdPaletteLabel"
-        class="text-amber-eye bg-amber-eye/15 rounded px-1.5 py-0.5 font-mono text-xs font-bold">
-        >_
+        aria-hidden="true"
+        class="text-brown-muted font-mono text-sm leading-none select-none">
+        /
       </span>
       <input
         type="text"
         id="cmdSearchInput"
         autocomplete="off"
         spellcheck="false"
-        placeholder="Type a command or search..."
-        class="text-brown-dark placeholder:text-brown-muted/70 w-full bg-transparent font-sans text-sm focus:outline-none"
+        placeholder="Jump to page or run a command..."
+        class="text-brown-dark placeholder:text-brown-muted/65 w-full bg-transparent text-[0.9rem] focus:outline-none"
       />
       <button
         type="button"
         id="cmdCloseBtn"
         aria-label="Close command palette"
-        class="text-brown-muted bg-bg-main border-border-warm hover:border-accent hover:text-brown-dark rounded border px-2 py-0.5 font-mono text-[0.68rem] cursor-pointer transition-colors">
-        <span class="hidden sm:inline">ESC</span>
-        <span class="sm:hidden">X</span>
+        class="text-brown-muted border-border-warm hover:border-accent hover:text-brown-dark shrink-0 rounded border px-1.5 py-0.5 font-mono text-[0.66rem] leading-tight cursor-pointer transition-colors">
+        <span class="hidden sm:inline">esc</span>
+        <span class="sm:hidden">close</span>
       </button>
     </div>
 
     <!-- Command List -->
-    <div id="cmdResultsList" class="max-h-[340px] space-y-1 overflow-y-auto p-2"></div>
+    <div id="cmdResultsList" class="max-h-[340px] overflow-y-auto px-2 pb-2 pt-1"></div>
 
     <!-- Footer Hints -->
-    <div class="border-border-warm bg-bg-warm/50 text-brown-muted flex items-center justify-between border-t px-4 py-2 font-mono text-[0.68rem]">
+    <div class="border-border-warm bg-bg-warm/45 text-brown-muted flex items-center justify-between border-t px-4 py-2 font-mono text-[0.66rem]">
       <div class="flex items-center gap-3">
         <span class="hidden sm:inline">
-          <strong class="text-brown-dark">↑↓</strong> Navigate
+          <strong class="font-medium text-brown-dark">↑↓</strong> navigate
         </span>
         <span>
-          <strong class="text-brown-dark">Tap / ↵</strong> Execute
+          <strong class="font-medium text-brown-dark">↵</strong> select
         </span>
       </div>
-      <span>Command Center</span>
+      <span>/ or ctrl+k</span>
     </div>
   </div>
 </div>
 
-<!-- Mini Toast Feedback -->
+<!-- Minimal Toast -->
 <div
   id="cmdToast"
-  class="border-amber-eye/60 pointer-events-none fixed bottom-20 left-1/2 z-[1100] -translate-x-1/2 translate-y-2 rounded-lg border bg-[#1e1917] px-4 py-2 font-mono text-xs text-[#f2ece9] opacity-0 shadow-xl transition-all duration-250"></div>
+  role="status"
+  aria-live="polite"
+  class="bg-brown-dark text-bg-main pointer-events-none fixed bottom-6 left-1/2 z-[1100] -translate-x-1/2 translate-y-2 rounded-md px-3.5 py-2 font-mono text-[0.74rem] opacity-0 shadow-lg transition-all duration-200"></div>
 
 <script>
+  import { navigate } from "astro:transitions/client";
+
+  type CommandGroup = "Navigation" | "Actions" | "Links" | "Classified";
+
   interface CommandItem {
     id: string;
-    group: string;
+    group: CommandGroup;
     label: string;
     hint: string;
-    icon: string;
     keywords: string;
     secret?: boolean;
     action: () => void;
   }
 
-  const overlay = document.getElementById("cmdPaletteOverlay");
-  const input = document.getElementById("cmdSearchInput") as HTMLInputElement | null;
-  const closeBtn = document.getElementById("cmdCloseBtn");
-  const listEl = document.getElementById("cmdResultsList");
-  const toastEl = document.getElementById("cmdToast");
+  const GROUP_ORDER: CommandGroup[] = ["Navigation", "Actions", "Links", "Classified"];
 
   let selectedIndex = 0;
   let filteredCommands: CommandItem[] = [];
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
+  const getOverlay = () => document.getElementById("cmdPaletteOverlay");
+  const getInput = () => document.getElementById("cmdSearchInput") as HTMLInputElement | null;
+  const getCloseBtn = () => document.getElementById("cmdCloseBtn");
+  const getList = () => document.getElementById("cmdResultsList");
+  const getToast = () => document.getElementById("cmdToast");
+
   function showToast(msg: string) {
+    const toastEl = getToast();
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.remove("opacity-0", "translate-y-2");
     toastEl.classList.add("opacity-100", "translate-y-0");
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      toastEl.classList.add("opacity-0", "translate-y-2");
-      toastEl.classList.remove("opacity-100", "translate-y-0");
+      const activeToast = getToast();
+      activeToast?.classList.add("opacity-0", "translate-y-2");
+      activeToast?.classList.remove("opacity-100", "translate-y-0");
     }, 2200);
   }
 
@@ -98,11 +104,11 @@
     if (isHome) {
       const target = document.querySelector<HTMLElement>(hash);
       if (target) {
-        window.scrollTo({ top: target.offsetTop - 72, behavior: "smooth" });
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
     }
-    window.location.href = `/${hash}`;
+    navigate(`/${hash}`);
   }
 
   function openSquad404() {
@@ -130,203 +136,179 @@
 
   const commands: CommandItem[] = [
     {
-      id: "audio-station",
-      group: "NAVIGATION",
-      label: "Open Audio Station",
-      hint: "/audio-showcase",
-      icon: "fa-solid fa-headphones",
-      keywords: "music lastfm listenbrainz scrobble iem gear audio station",
-      action: () => {
-        setTimeout(() => (window.location.href = "/audio-showcase"), 120);
-      },
-    },
-    {
       id: "home",
-      group: "NAVIGATION",
-      label: "Go to Home / Hero",
+      group: "Navigation",
+      label: "Home",
       hint: "#home",
-      icon: "fa-solid fa-house",
-      keywords: "home top start main",
+      keywords: "home top start main hero",
       action: () => navigateToSection("#home"),
     },
     {
+      id: "about",
+      group: "Navigation",
+      label: "About",
+      hint: "#about",
+      keywords: "about bio profile summary",
+      action: () => navigateToSection("#about"),
+    },
+    {
       id: "experience",
-      group: "NAVIGATION",
+      group: "Navigation",
       label: "Experience & Education",
       hint: "#resume",
-      icon: "fa-solid fa-briefcase",
       keywords: "work career simrs technomedic resume experience education",
       action: () => navigateToSection("#resume"),
     },
     {
       id: "showcase",
-      group: "NAVIGATION",
-      label: "Projects & Credentials Showcase",
+      group: "Navigation",
+      label: "Showcase",
       hint: "#gallery",
-      icon: "fa-solid fa-layer-group",
-      keywords: "projects portfolio certificates cisco mtcna showcase",
+      keywords: "projects portfolio certificates cisco mtcna showcase credentials",
       action: () => navigateToSection("#gallery"),
     },
     {
       id: "github-activity",
-      group: "NAVIGATION",
-      label: "Github Activity",
+      group: "Navigation",
+      label: "GitHub Activity",
       hint: "#github-telemetry",
-      icon: "fa-brands fa-github",
-      keywords: "github git repos code yogip45",
+      keywords: "github git repos code yogip45 telemetry",
       action: () => navigateToSection("#github-telemetry"),
     },
     {
       id: "skills",
-      group: "NAVIGATION",
-      label: "Tools & Tech Stack",
+      group: "Navigation",
+      label: "Tech Stack",
       hint: "#skills",
-      icon: "fa-solid fa-terminal",
-      keywords: "php codeigniter postgresql mysql docker linux tech stack",
+      keywords: "php codeigniter postgresql mysql docker linux tech stack skills",
       action: () => navigateToSection("#skills"),
     },
     {
       id: "contact",
-      group: "NAVIGATION",
-      label: "Contact & Message Form",
+      group: "Navigation",
+      label: "Contact",
       hint: "#contact",
-      icon: "fa-solid fa-paper-plane",
       keywords: "contact message form connect hire",
       action: () => navigateToSection("#contact"),
     },
     {
+      id: "audio-station",
+      group: "Navigation",
+      label: "Audio Station",
+      hint: "/audio-showcase",
+      keywords: "music lastfm listenbrainz scrobble iem gear audio station",
+      action: () => navigate("/audio-showcase"),
+    },
+    {
+      id: "now-page",
+      group: "Navigation",
+      label: "Blog",
+      hint: "/now",
+      keywords: "now status log current focus field notes",
+      action: () => navigate("/now"),
+    },
+    {
+      id: "qr-studio",
+      group: "Navigation",
+      label: "QR Art Studio",
+      hint: "/qr-generator",
+      keywords: "qr code generator art blend halftone image barcode",
+      action: () => navigate("/qr-generator"),
+    },
+    {
+      id: "time-capsule",
+      group: "Navigation",
+      label: "Birthday Time Capsule",
+      hint: "/time-capsule",
+      keywords: "birthday birth date time capsule history nostalgia",
+      action: () => navigate("/time-capsule"),
+    },
+    {
       id: "toggle-theme",
-      group: "ACTIONS",
-      label: "Toggle Dark / Light Theme",
-      hint: "Night Ops",
-      icon: "fa-solid fa-circle-half-stroke",
-      keywords: "dark light mode theme night ops",
+      group: "Actions",
+      label: "Toggle dark / light theme",
+      hint: "theme",
+      keywords: "dark light mode theme night daylight",
       action: () => {
+        const willBeDark = document.documentElement.getAttribute("data-theme") !== "dark";
         document.getElementById("themeToggle")?.click();
-        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-        showToast(isDark ? "[ THEME: NIGHT OPS ]" : "[ THEME: DAYLIGHT ]");
+        showToast(willBeDark ? "Theme: dark" : "Theme: light");
       },
     },
     {
       id: "download-cv",
-      group: "ACTIONS",
-      label: "Download Resume / CV (PDF)",
+      group: "Actions",
+      label: "Download resume",
       hint: "cv-yog.pdf",
-      icon: "fa-solid fa-file-arrow-down",
       keywords: "cv resume pdf download",
-      action: () => window.open("/assets/download/cv-yog.pdf", "_blank"),
+      action: () => window.open("/assets/download/cv-yog.pdf", "_blank", "noopener,noreferrer"),
     },
     {
       id: "copy-email",
-      group: "ACTIONS",
-      label: "Copy Email Address",
-      hint: "narindrayogipradana@gmail.com",
-      icon: "fa-solid fa-copy",
+      group: "Actions",
+      label: "Copy email address",
+      hint: "gmail",
       keywords: "email mail gmail copy clipboard",
       action: async () => {
-        await navigator.clipboard.writeText("narindrayogipradana@gmail.com");
-        showToast("[ COPIED: narindrayogipradana@gmail.com ]");
+        const email = "narindrayogipradana@gmail.com";
+        try {
+          await navigator.clipboard.writeText(email);
+          showToast(`Copied: ${email}`);
+        } catch {
+          showToast("Could not copy email");
+        }
       },
     },
     {
       id: "github",
-      group: "EXTERNAL",
-      label: "Open GitHub Profile",
+      group: "Links",
+      label: "GitHub profile",
       hint: "@yogip45",
-      icon: "fa-brands fa-github",
       keywords: "github git repos code yogip45",
-      action: () => window.open("https://github.com/yogip45", "_blank"),
+      action: () => window.open("https://github.com/yogip45", "_blank", "noopener,noreferrer"),
     },
     {
       id: "linkedin",
-      group: "EXTERNAL",
-      label: "Open LinkedIn Profile",
+      group: "Links",
+      label: "LinkedIn profile",
       hint: "narindra-yogi",
-      icon: "fa-brands fa-linkedin",
       keywords: "linkedin profile network",
-      action: () => window.open("https://www.linkedin.com/in/narindra-yogi/", "_blank"),
+      action: () =>
+        window.open("https://www.linkedin.com/in/narindra-yogi/", "_blank", "noopener,noreferrer"),
     },
     {
       id: "squad-404",
-      group: "CLASSIFIED",
-      label: "Open Squad 404 Channel",
-      hint: "FREQ 40.4 MHz",
-      icon: "fa-solid fa-satellite-dish",
+      group: "Classified",
+      label: "Squad 404 channel",
+      hint: "40.4 MHz",
       keywords: "404 ump45 squad 404 gfl secret easter egg",
       secret: true,
       action: () => openSquad404(),
     },
-    {
-      id: "now-page",
-      group: "NAVIGATION",
-      label: "What I'm Doing Now",
-      hint: "/now",
-      icon: "fa-solid fa-satellite",
-      keywords: "now status log current focus field notes",
-      action: () => {
-        setTimeout(() => (window.location.href = "/now"), 120);
-      },
-    },
-    {
-      id: "qr-studio",
-      group: "NAVIGATION",
-      label: "QR Art Studio",
-      hint: "/qr-generator",
-      icon: "fa-solid fa-qrcode",
-      keywords: "qr code generator art blend halftone image barcode",
-      action: () => {
-        document.body.classList.add("page-leaving");
-        setTimeout(() => (window.location.href = "/qr-generator"), 120);
-      },
-    },
-    {
-      id: "time-capsule",
-      group: "NAVIGATION",
-      label: "Birthday Time Capsule",
-      hint: "/time-capsule",
-      icon: "fa-solid fa-clock-rotate-left",
-      keywords: "birthday birth date time capsule history nostalgia",
-      action: () => {
-        setTimeout(() => (window.location.href = "/time-capsule"), 120);
-      },
-    },
   ];
 
-  // Update highlight tanpa menghancurkan DOM tombol (mencegah click/tap batal!)
   function updateSelectionUI(scrollIntoView = false) {
+    const listEl = getList();
     if (!listEl) return;
-    const buttons = listEl.querySelectorAll<HTMLButtonElement>(".cmd-item");
 
+    const buttons = listEl.querySelectorAll<HTMLButtonElement>(".cmd-item");
     buttons.forEach((btn, idx) => {
       const isActive = idx === selectedIndex;
       const isSecret = btn.dataset.secret === "true";
-      const iconBox = btn.querySelector<HTMLElement>("[data-cmd-icon]");
-      const groupEl = btn.querySelector<HTMLElement>("[data-cmd-group]");
+      const labelEl = btn.querySelector<HTMLElement>("[data-cmd-label]");
       const hintEl = btn.querySelector<HTMLElement>("[data-cmd-hint]");
 
-      btn.classList.toggle("bg-accent", isActive);
-      btn.classList.toggle("text-white", isActive);
-      btn.classList.toggle("text-brown-dark", !isActive);
-      btn.classList.toggle("hover:bg-bg-warm", !isActive);
+      btn.classList.toggle("bg-accent-soft", isActive);
+      btn.classList.toggle("hover:bg-bg-warm/65", !isActive);
 
-      if (iconBox) {
-        iconBox.className = `inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs ${
-          isActive
-            ? "bg-white/20 text-white"
-            : isSecret
-              ? "bg-amber-eye/15 text-amber-eye"
-              : "bg-bg-warm text-accent border-border-warm border"
-        }`;
-      }
-      if (groupEl) {
-        groupEl.className = `font-mono text-[0.65rem] ${
-          isActive ? "text-white/80" : "text-brown-muted"
-        }`;
+      if (labelEl) {
+        labelEl.classList.toggle("text-amber-eye", isSecret);
+        labelEl.classList.toggle("text-brown-dark", !isSecret && isActive);
+        labelEl.classList.toggle("text-brown-mid", !isSecret && !isActive);
       }
       if (hintEl) {
-        hintEl.className = `shrink-0 font-mono text-[0.7rem] ${
-          isActive ? "text-white/90" : "text-brown-muted"
-        }`;
+        hintEl.classList.toggle("text-brown-mid", isActive);
+        hintEl.classList.toggle("text-brown-muted/75", !isActive);
       }
     });
 
@@ -336,55 +318,96 @@
   }
 
   function renderCommands(query = "") {
+    const listEl = getList();
     if (!listEl) return;
-    const q = query.trim().toLowerCase();
 
-    filteredCommands = commands.filter((cmd) => {
+    const q = query.trim().toLowerCase();
+    const matched = commands.filter((cmd) => {
       if (cmd.secret && !q) return false;
       if (!q) return true;
       return (
         cmd.label.toLowerCase().includes(q) ||
         cmd.hint.toLowerCase().includes(q) ||
+        cmd.group.toLowerCase().includes(q) ||
         cmd.keywords.toLowerCase().includes(q)
       );
     });
 
+    filteredCommands = GROUP_ORDER.flatMap((group) => matched.filter((cmd) => cmd.group === group));
+
     if (selectedIndex >= filteredCommands.length) selectedIndex = 0;
 
     if (!filteredCommands.length) {
-      listEl.innerHTML = `
-        <div class="py-8 text-center font-mono text-xs text-brown-muted">
-          No matching command for "${query}"
-        </div>`;
+      const empty = document.createElement("div");
+      empty.className = "py-8 text-center font-mono text-xs text-brown-muted";
+      empty.textContent = `No matching command for "${query.trim()}"`;
+      listEl.replaceChildren(empty);
       return;
     }
 
-    listEl.innerHTML = filteredCommands
-      .map(
-        (cmd, idx) => `
-          <button
-            type="button"
-            data-cmd-idx="${idx}"
-            data-secret="${cmd.secret ? "true" : "false"}"
-            class="cmd-item flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors text-brown-dark hover:bg-bg-warm"
-          >
-            <div class="flex min-w-0 items-center gap-3 pointer-events-none">
-              <span data-cmd-icon class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs">
-                <i class="${cmd.icon}"></i>
-              </span>
-              <div class="truncate">
-                <div class="truncate text-sm font-semibold">${cmd.label}</div>
-                <div data-cmd-group class="font-mono text-[0.65rem]">${cmd.group}</div>
-              </div>
-            </div>
-            <span data-cmd-hint class="shrink-0 font-mono text-[0.7rem] pointer-events-none">
-              ${cmd.hint}
-            </span>
-          </button>`,
-      )
-      .join("");
+    const frag = document.createDocumentFragment();
+    let lastGroup: CommandGroup | null = null;
 
+    filteredCommands.forEach((cmd, idx) => {
+      if (cmd.group !== lastGroup) {
+        lastGroup = cmd.group;
+        const heading = document.createElement("div");
+        heading.className =
+          "px-2.5 pt-2.5 pb-1 font-mono text-[0.64rem] uppercase tracking-[0.08em] text-brown-muted/75 select-none";
+        heading.textContent = cmd.group;
+        frag.appendChild(heading);
+      }
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.cmdIdx = String(idx);
+      btn.dataset.secret = cmd.secret ? "true" : "false";
+      btn.className =
+        "cmd-item flex w-full cursor-pointer items-center justify-between gap-4 rounded-md px-2.5 py-2 text-left transition-colors";
+
+      const label = document.createElement("span");
+      label.dataset.cmdLabel = "";
+      label.className = "truncate text-[0.86rem] font-medium pointer-events-none";
+      label.textContent = cmd.label;
+
+      const hint = document.createElement("span");
+      hint.dataset.cmdHint = "";
+      hint.className = "shrink-0 font-mono text-[0.7rem] pointer-events-none";
+      hint.textContent = cmd.hint;
+
+      btn.appendChild(label);
+      btn.appendChild(hint);
+      frag.appendChild(btn);
+    });
+
+    listEl.replaceChildren(frag);
     updateSelectionUI(false);
+  }
+
+  function isPaletteOpen(): boolean {
+    const overlay = getOverlay();
+    return Boolean(overlay && !overlay.classList.contains("hidden"));
+  }
+
+  function openPalette() {
+    const overlay = getOverlay();
+    const input = getInput();
+    if (!overlay || !input) return;
+    overlay.classList.remove("hidden");
+    overlay.classList.add("flex");
+    document.body.style.overflow = "hidden";
+    input.value = "";
+    selectedIndex = 0;
+    renderCommands("");
+    requestAnimationFrame(() => input.focus());
+  }
+
+  function closePalette() {
+    const overlay = getOverlay();
+    if (!overlay) return;
+    overlay.classList.add("hidden");
+    overlay.classList.remove("flex");
+    document.body.style.overflow = "";
   }
 
   function executeCommand(idx: number) {
@@ -393,100 +416,111 @@
     closePalette();
     cmd.action();
   }
-  const floatingTrigger = document.getElementById("cmdFloatingTrigger");
 
-  function openPalette() {
-    if (!overlay || !input) return;
-    overlay.classList.remove("hidden");
-    overlay.classList.add("flex");
-    floatingTrigger?.classList.add("opacity-0", "pointer-events-none", "scale-90");
-    input.value = "";
-    selectedIndex = 0;
-    renderCommands("");
-    requestAnimationFrame(() => input.focus());
+  function initCommandPalette() {
+    const overlay = getOverlay();
+    const input = getInput();
+    const closeBtn = getCloseBtn();
+    const listEl = getList();
+
+    if (listEl && !listEl.dataset.cmdBound) {
+      listEl.dataset.cmdBound = "1";
+      listEl.addEventListener("click", (e) => {
+        const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(".cmd-item");
+        if (!btn) return;
+        e.preventDefault();
+        executeCommand(Number(btn.dataset.cmdIdx));
+      });
+      listEl.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(".cmd-item");
+        if (!btn) return;
+        const idx = Number(btn.dataset.cmdIdx);
+        if (idx !== selectedIndex) {
+          selectedIndex = idx;
+          updateSelectionUI(false);
+        }
+      });
+    }
+
+    if (input && !input.dataset.cmdBound) {
+      input.dataset.cmdBound = "1";
+      input.addEventListener("input", () => {
+        selectedIndex = 0;
+        renderCommands(input.value);
+      });
+    }
+
+    if (closeBtn && !closeBtn.dataset.cmdBound) {
+      closeBtn.dataset.cmdBound = "1";
+      closeBtn.addEventListener("click", closePalette);
+    }
+
+    if (overlay && !overlay.dataset.cmdBound) {
+      overlay.dataset.cmdBound = "1";
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closePalette();
+      });
+    }
+
+    if (!(window as any).__yogCmdGlobalBound) {
+      (window as any).__yogCmdGlobalBound = true;
+
+      document.addEventListener("keydown", (e) => {
+        const target = e.target as HTMLElement | null;
+        const isTypingField = Boolean(
+          target?.closest("input, textarea, select, [contenteditable='true']"),
+        );
+
+        if (
+          e.key === "/" &&
+          !isTypingField &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          !e.isComposing
+        ) {
+          e.preventDefault();
+          if (isPaletteOpen()) closePalette();
+          else openPalette();
+          return;
+        }
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !e.isComposing) {
+          e.preventDefault();
+          if (isPaletteOpen()) closePalette();
+          else openPalette();
+          return;
+        }
+
+        if (!isPaletteOpen()) return;
+
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closePalette();
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (filteredCommands.length) {
+            selectedIndex = (selectedIndex + 1) % filteredCommands.length;
+            updateSelectionUI(true);
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (filteredCommands.length) {
+            selectedIndex = (selectedIndex - 1 + filteredCommands.length) % filteredCommands.length;
+            updateSelectionUI(true);
+          }
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          executeCommand(selectedIndex);
+        }
+      });
+
+      window.addEventListener("open-command-palette", openPalette);
+      document.addEventListener("astro:before-swap", closePalette);
+    }
   }
 
-  function closePalette() {
-    if (!overlay) return;
-    overlay.classList.add("hidden");
-    overlay.classList.remove("flex");
-    floatingTrigger?.classList.remove("opacity-0", "pointer-events-none", "scale-90");
-  }
-  floatingTrigger?.addEventListener("click", openPalette);
-
-  const isPaletteOpen = () => overlay && !overlay.classList.contains("hidden");
-
-  // Event delegation: klik / tap langsung dieksekusi tanpa terganggu re-render
-  listEl?.addEventListener("click", (e) => {
-    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(".cmd-item");
-    if (!btn) return;
-    e.preventDefault();
-    executeCommand(Number(btn.dataset.cmdIdx));
-  });
-
-  // Hover hanya untuk pointer mouse (bukan touch di HP)
-  listEl?.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") return;
-    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>(".cmd-item");
-    if (!btn) return;
-    const idx = Number(btn.dataset.cmdIdx);
-    if (idx !== selectedIndex) {
-      selectedIndex = idx;
-      updateSelectionUI(false);
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    const target = e.target as HTMLElement | null;
-    const isTypingField =
-      target &&
-      (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
-
-    if (e.key === "/" && !isTypingField && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      e.preventDefault();
-      isPaletteOpen() ? closePalette() : openPalette();
-      return;
-    }
-
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      isPaletteOpen() ? closePalette() : openPalette();
-      return;
-    }
-
-    if (!isPaletteOpen()) return;
-
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closePalette();
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      if (filteredCommands.length) {
-        selectedIndex = (selectedIndex + 1) % filteredCommands.length;
-        updateSelectionUI(true);
-      }
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      if (filteredCommands.length) {
-        selectedIndex = (selectedIndex - 1 + filteredCommands.length) % filteredCommands.length;
-        updateSelectionUI(true);
-      }
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      executeCommand(selectedIndex);
-    }
-  });
-
-  input?.addEventListener("input", () => {
-    selectedIndex = 0;
-    renderCommands(input.value);
-  });
-
-  closeBtn?.addEventListener("click", closePalette);
-
-  overlay?.addEventListener("click", (e) => {
-    if (e.target === overlay) closePalette();
-  });
-
-  window.addEventListener("open-command-palette", openPalette);
+  initCommandPalette();
+  document.addEventListener("astro:page-load", initCommandPalette);
 </script>
